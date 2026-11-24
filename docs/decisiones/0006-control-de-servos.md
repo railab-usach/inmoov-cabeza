@@ -44,6 +44,18 @@ Camilo siempre pensó la Pi conectada a un microcontrolador (Uno o ESP32), y la 
 
 **Decisión del enlace:** USB serial a 115200 baudios. Si más adelante se cambia el Uno por un ESP32 (lógica de 3,3 V, dos buses I2C, más RAM y la opción de Wi-Fi), el protocolo serial no cambia y la Pi no se entera.
 
+**Si el Uno no alcanza: un ESP32.** El plan B es una placa ESP32-WROOM DevKit ($8.990 a $9.990 en MCI; desde unos $1.100 en AliExpress, 24 nov 2026). **Una sola basta** para los dos PCA9685: los dos van en el mismo bus I2C con direcciones distintas (0x40 y 0x41), y el ESP32 tiene unos 520 KB de RAM, contra los 2 KB del Uno. ServoEasing funciona en ESP32. El PCA9685 acepta lógica de 3,3 V (su VCC va de 2,3 a 5,5 V según la hoja de datos de NXP), así que no hace falta adaptar niveles. Con dos ESP32 (por ejemplo, uno para la cara y otro para el cuello) se aísla una falla, pero se gasta otro puerto USB y hay que coordinar dos firmwares: no se recomienda mientras uno alcance.
+
+**Puertos USB de la Pi 3B.** Tiene 4 puertos USB 2.0, que comparten un solo bus con la red cableada; en total, los aparatos USB pueden pedir hasta 1,2 A con la fuente oficial de 2,5 A (**no verificado** en esta Pi).
+
+| Configuración | Puertos usados | Libres |
+|---|---|---|
+| Cámara + tarjeta de sonido (o micrófono USB) + Uno o ESP32 | 3 | 1 |
+| Lo mismo con dos ESP32 | 4 | 0: no queda puerto para un teclado ni para depurar |
+| Cámara + arreglo XVF3800 (micrófono y parlante en uno) + ESP32 | 3 | 1 |
+
+El ancho de banda alcanza: el video MJPEG a 640×480 usa decenas de Mbit/s (**no verificado**), y el audio y el serial, casi nada.
+
 **Alimentación separada:** los servos se alimentan de la fuente, por el borne V+ de cada PCA; **nunca** desde la Pi ni desde el pin de 5 V del Uno. El USB solo alimenta la lógica del Uno. Las tierras de la fuente, los PCA, el Uno y la Pi van unidas, porque la señal PWM necesita una referencia común. Así, aunque los servos tiren corriente de golpe, la Pi no se reinicia.
 
 ## Cómo se valida
