@@ -8,6 +8,9 @@ tags: [especificacion, orquestador, ejemplo]
 > [!TIP]
 > Es la especificación de ejemplo: muestra el nivel de detalle que deben tener todas.
 
+> [!NOTE]
+> Desde la [revisión de arquitectura](../revision-arquitectura.md) del 24 nov, el turno de voz (frase, STT, LLM y TTS) lo manejaría Pipecat ([ADR-0007](../decisiones/0007-voz-y-conversacion.md)). Si se acepta, esta especificación se reduce a los estados del robot. Se deja completa como ejemplo del nivel de detalle.
+
 | Campo | Valor |
 |---|---|
 | Propósito | Decide en qué estado está el robot y coordina la mirada, la expresión y la voz |

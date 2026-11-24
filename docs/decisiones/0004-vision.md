@@ -25,10 +25,11 @@ En OpenCV 5 los detectores Haar se movieron al paquete `contrib`. YuNet (detecto
 | MediaPipe | Además entrega los puntos de los labios (sirve para saber quién habla) | Pesado para la Pi 3B; ruedas para `aarch64` **no verificadas** |
 | Reconocer con SFace (OpenCV, Apache-2.0) | Misma librería; CPU; licencia libre | Algo menos preciso que ArcFace (**no verificado**) |
 | Reconocer con ArcFace (InsightFace) | Muy preciso | Los modelos preentrenados son solo para uso no comercial; conviene GPU |
+| Reconocer con AuraFace v1 (Apache-2.0) | Entrenada como ArcFace (ResNet100), pero con licencia libre | Más pesada que SFace; su paquete trae el detector SCRFD de InsightFace, de uso no comercial, que no se usa |
 
 ## Decisión
 - **Detectar con YuNet en la Pi** a 320×240, si da 8 cuadros por segundo o más. Si no los da, la detección pasa al servidor ([ADR-0005](0005-video.md)).
-- **Reconocer con SFace en el servidor**, una vez por persona, con [consentimiento](0008-identidad-y-privacidad.md).
+- **Reconocer en el servidor con SFace o AuraFace**, lo que gane en el reto E4-1, una vez por persona y con [consentimiento](0008-identidad-y-privacidad.md).
 - El color queda como reto didáctico para aprender OpenCV.
 - MediaPipe (labios) se evalúa en la etapa E3, en el servidor.
 

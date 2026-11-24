@@ -50,6 +50,9 @@ El documento del equipo dice que todos parten en 90°. En párpados, labio y man
 ## Carcasa de la Pi
 Ya hay una carcasa impresa; falta comprar el ventilador. La Pi 3B baja su velocidad al pasar los 80 °C, y con cámara, audio y detección va a trabajar cargada. Ojo con el micrófono: un ventilador cerca mete ruido que confunde al detector de voz y a la transcripción. Conviene poner el micrófono lejos del ventilador, o encenderlo solo sobre cierta temperatura con el overlay `gpio-fan` de Raspberry Pi OS (**no verificado** en esta carcasa).
 
+## Audio
+Falta el micrófono definitivo: se propone un arreglo de micrófonos con cancelación de eco y dirección de la voz, con el parlante conectado al mismo arreglo ([ADR-0010](../decisiones/0010-audio-de-la-cabeza.md)).
+
 ## Alimentación
 Por ahora, la fuente de un compañero. Mínimo recomendado: 6 V y 10 A, con cable grueso al borne V+ de cada PCA, un condensador de 1000 µF en cada uno y la tierra común con el Arduino y la Pi (**no verificado** contra el consumo real; medirlo con la pinza amperimétrica del lab).
 

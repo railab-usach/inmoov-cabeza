@@ -15,9 +15,12 @@ Cada decisión de arquitectura queda en un archivo numerado. La regla: **nada se
 | [0004](0004-vision.md) | YuNet en la Pi y SFace en el servidor | Detección por color | propuesta |
 | [0005](0005-video.md) | La mirada no depende del video; MJPEG directo de la cámara si es posible | Flask con MJPEG | propuesta |
 | [0006](0006-control-de-servos.md) | El Arduino mueve los dos PCA9685; la Pi manda poses | MyRobotLab y arquitectura v2 | propuesta |
-| [0007](0007-voz-y-conversacion.md) | Servicios en `hp-node-01`; STT y TTS elegidos midiendo | Voz en un notebook | propuesta (falta ver el código) |
+| [0007](0007-voz-y-conversacion.md) | Pipecat para el turno de voz; STT y TTS por sherpa-onnx, elegidos midiendo | Voz en un notebook | propuesta |
 | [0008](0008-identidad-y-privacidad.md) | Solo integrantes con consentimiento; visitantes sin biométricos | QR y símbolos | propuesta |
 | [0009](0009-estructura-del-codigo.md) | Monorepo, `uv`, configuración validada, CI | Scripts sueltos | propuesta |
+| [0010](0010-audio-de-la-cabeza.md) | Arreglo de micrófonos con cancelación de eco y dirección de la voz | — (faltaba) | propuesta |
+
+La [revisión de arquitectura](../revision-arquitectura.md) del 24 nov compara cada decisión con las alternativas vigentes y explica qué se cambió.
 
 ## Cómo proponer una decisión
 1. Copia la [plantilla](0000-plantilla.md) con el número siguiente.

@@ -60,6 +60,6 @@ Es la frontera entre las partes. Si cada mensaje respeta este formato, cada mód
 {"v":1,"t":1764000000000,"temp_c":61.5,"cpu":0.43,"ram_libre_mb":512,"fps":9.5}
 ```
 
-Lo que **no** va por MQTT: el audio. Las frases grabadas van por `POST /frase` al orquestador, y las respuestas se bajan con `GET` desde la URL que llega en `inmoov/voz/reproducir`.
+Lo que **no** va por MQTT: el audio. Las frases grabadas van por `POST /frase` al orquestador, y las respuestas se bajan con `GET` desde la URL que llega en `inmoov/voz/reproducir`. *Si se acepta Pipecat ([ADR-0007](../decisiones/0007-voz-y-conversacion.md)), el audio va continuo por WebSocket y estos temas de voz se rehacen.*
 
 Relacionado: [ADR-0003](../decisiones/0003-mensajeria.md) · [orquestador](orquestador.md) · Up: [especificaciones](README.md)

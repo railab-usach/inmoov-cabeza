@@ -12,14 +12,15 @@ Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
 ## E0 · Base: saber qué tenemos y medir
 | Reto | ★ | Qué aprendes | Entregable |
 |---|---|---|---|
-| E0-1 Subir a `legado/` el código que ya existe (visión, voz), tal como está | ★ | git, GitHub | Código en el repo, sin cambios |
+| E0-1 Prototipo del turno de voz en `hp-node-01`: Pipecat contra `speech-to-speech`, con un micrófono | ★★★ | Agentes de voz, *streaming*, interrupciones | Tiempo hasta la primera palabra y si se deja interrumpir ([ADR-0007](decisiones/0007-voz-y-conversacion.md)) |
 | E0-2 Inventario de `hp-node-01` y de la Pi con `herramientas/inventario.sh` | ★ | Linux, SSH | Fichas de hardware completas |
 | E0-3 Formatos de la cámara (`v4l2-ctl`) y CPU de la Pi con el stream abierto | ★ | Video en Linux | Datos para [ADR-0005](decisiones/0005-video.md) |
-| E0-4 Medición de LLM en el Xeon: 5 modelos, 10 preguntas en español | ★★ | API estándar, medir rendimiento | Tabla con tiempo al primer token, tokens/s y calidad |
-| E0-5 Medición de voz a texto: whisper.cpp vs faster-whisper | ★★ | STT, CPU sin AVX2 | Tabla de tiempo y errores en 20 frases |
-| E0-6 Escuchar las voces de Piper en español y elegir una | ★ | TTS, licencias de voces | Voz elegida y su licencia |
+| E0-4 Medición de LLM en el Xeon: 8 modelos (Ollama contra `llama-server`), 10 preguntas en español | ★★ | API estándar, medir rendimiento | Tabla con tiempo al primer token, tokens/s y calidad |
+| E0-5 Medición de voz a texto con sherpa-onnx: Parakeet v3, Canary 180M y Whisper `small` | ★★ | STT, CPU sin AVX2 | Tabla de tiempo y errores en 20 frases |
+| E0-6 Escuchar las voces de Piper y de Kokoro en español (con sherpa-onnx) y elegir una | ★ | TTS, licencias de voces | Voz elegida y su licencia |
 | E0-7 Mosquitto en `hp-node-01` y un «hola» MQTT desde tu notebook | ★ | Publicar y suscribir | Mensaje visto en `mosquitto_sub` |
 | E0-8 Escribir una especificación pendiente con la [plantilla](especificaciones/plantilla-modulo.md) | ★★ | Diseño antes de programar | Especificación en estado «borrador» |
+| E0-9 ServoEasing con los dos PCA9685 en el Uno: RAM libre y suavidad | ★★ | Arduino, I2C, curvas de movimiento | Dato para [ADR-0006](decisiones/0006-control-de-servos.md): ¿caben 20 servos en el Uno? |
 
 ## E1 · Vida: que parezca vivo, sin IA
 | Reto | ★ | Qué aprendes | Entregable |
@@ -37,21 +38,22 @@ Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
 | E2-2 Seguir la cara: ojos rápidos, cuello lento, sin oscilar | ★★★ | Control (PID o filtro), cinemática del cuello de 3 servos | Sigue a una persona a 1 m |
 | E2-3 Convergencia de los ojos según la distancia | ★★ | Geometría, estimación de distancia | Los ojos convergen al acercarse alguien |
 | E2-4 Orquestador, versión mínima: reposo ↔ atención | ★★ | Máquinas de estado | [Orquestador](especificaciones/orquestador.md) en marcha |
+| E2-5 Girar hacia quien habla con la dirección de llegada del arreglo | ★★ | Audio espacial, fusión con la cámara | Mira a quien habla aunque esté fuera de cámara ([ADR-0010](decisiones/0010-audio-de-la-cabeza.md)) |
 
 ## E3 · Voz: escuchar y responder
 | Reto | ★ | Qué aprendes | Entregable |
 |---|---|---|---|
-| E3-1 Micrófono y VAD (silero) en la Pi; subir cada frase | ★★ | Audio digital, detección de voz | Frases WAV que llegan al servidor |
-| E3-2 Servicio de voz a texto en `hp-node-01` | ★★ | Servicios HTTP, STT | `POST /transcribir` funcionando |
-| E3-3 Orquestador completo con LLM en *streaming* | ★★★ | Asincronía, LLM | Turno completo en menos de 3 s |
-| E3-4 Voz de Piper oración por oración y reproducción en la Pi | ★★ | TTS, colas | El robot habla mientras sigue pensando |
+| E3-1 Arreglo de micrófonos en la Pi y audio continuo al servidor | ★★ | Audio digital, cancelación de eco | Audio limpio en el servidor, sin la voz del robot ([ADR-0010](decisiones/0010-audio-de-la-cabeza.md)) |
+| E3-2 Voz a texto con sherpa-onnx dentro del turno de voz | ★★ | STT, *pipelines* | Transcripción en vivo en `hp-node-01` |
+| E3-3 Turno completo con LLM en *streaming*, fin de turno con Smart Turn e interrupciones | ★★★ | Asincronía, LLM | Turno completo en menos de 3 s |
+| E3-4 Voz (sherpa-onnx) oración por oración y reproducción en la Pi | ★★ | TTS, colas | El robot habla mientras sigue pensando |
 | E3-5 Mandíbula según la envolvente del audio | ★★ | Procesamiento de señales | Boca sincronizada con la voz |
 | E3-6 Emoción de la respuesta → expresión | ★★ | *Prompting*, salidas estructuradas | Pone cara según lo que dice |
 
 ## E4 · Memoria: reconocer y recordar
 | Reto | ★ | Qué aprendes | Entregable |
 |---|---|---|---|
-| E4-1 Enrolar integrantes con consentimiento (SFace) | ★★★ | Vectores de cara, privacidad | Reconoce y saluda a 5 integrantes |
+| E4-1 Enrolar integrantes con consentimiento (SFace contra AuraFace) | ★★★ | Vectores de cara, privacidad | Reconoce y saluda a 5 integrantes; gana el que menos se equivoque |
 | E4-2 Fichas por persona escritas por el LLM | ★★ | Memoria estructurada | Recuerda de qué se habló la vez anterior |
 | E4-3 Visitantes temporales y borrado al final del día | ★★ | Ley de datos personales | Revisión: cero biométricos de visitantes |
 

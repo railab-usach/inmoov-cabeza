@@ -21,10 +21,11 @@ Hoy, la visión le avisa al servidor con HTTP, de punto a punto: la Pi tiene que
 | MQTT (Mosquitto 2.x + paho-mqtt 2.2.0) | Publicar y suscribir: quien publica no sabe quién escucha; mensajes chicos; se depura con `mosquitto_sub`; funciona sobre Tailscale | Un servicio más (el broker) |
 | ROS 2 | Estándar de la robótica; se aprende algo que sirve afuera | Pesado para la Pi de 1 GB; curva alta para quien recién llega |
 | ZeroMQ | Rápido, sin broker | Hay que inventar el patrón de descubrimiento; menos didáctico |
+| Zenoh 1.10.2 | Sin broker; puentes a MQTT y ROS 2; middleware alternativo de ROS 2 | Menos material para aprender; para eventos chicos no aporta frente a MQTT. Es el camino si se integra ROS 2 |
 
 ## Decisión
 - **MQTT** para eventos y órdenes, con un broker Mosquitto en `hp-node-01`.
-- **HTTP** solo para mover archivos de audio.
+- **HTTP** solo para mover archivos de audio. *Si se acepta Pipecat ([ADR-0007](0007-voz-y-conversacion.md)), el audio va continuo por WebSocket y este punto se ajusta.*
 - Los nombres de los equipos van por MagicDNS (`hp-node-01`) y se leen de la [configuración](../especificaciones/configuracion.md); no se escriben IPs en el código.
 - Si más adelante se quiere ROS 2, se conecta con un puente MQTT↔ROS 2 en el servidor.
 

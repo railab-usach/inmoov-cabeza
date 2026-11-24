@@ -6,8 +6,8 @@ tags: [adr, voz, llm, stt, tts]
 ---
 # ADR-0007: voz y conversación
 
-- **Estado:** propuesta. El código del cerebro se revisó el 24 nov; faltan los servicios de voz a texto y de texto a voz, que corren en `hp-voz-01` (estaba apagado).
-- **Propone:** Camilo (auditoría del 24 nov 2026)
+- **Estado:** propuesta. Rehecha el 24 nov según la [revisión de arquitectura](../revision-arquitectura.md); el código anterior queda fuera.
+- **Propone:** Camilo (auditoría y revisión de arquitectura del 24 nov 2026)
 - **Validado por:** —
 - **Evidencia:** chat del equipo del 17 y 18 nov. Balter armó voz → texto → texto → voz en un notebook; las librerías que usó están **no verificadas** porque el código no está en git. El 24 nov (tarde) se leyó por SSH el código que está en `hp-node-01`: `~/serverinmoov/cerebro_inmoov_v7.py` y `~/inmoov_cliente_hp.py` (ver «Revisión del código»). Del Mac en casa a `hp-node-01` hay unos 195 ms, por relay (24 nov).
 
@@ -27,25 +27,37 @@ Lo que importa es cuánto tarda el robot en **empezar** a hablar. Un notebook no
 | `hp-node-01` en CPU | Es del lab y está 24/7 | Sin AVX2: el LLM y el STT van lentos (**no verificado** cuánto) |
 | norea-node (GTX 1060), compartido por Tailscale | Rápido; sirve aunque siga en la casa de Camilo (unos 0,2–0,4 s extra por turno) | Depende de un equipo personal |
 
+## Opciones de motor del turno
+Lo difícil de una conversación no son los modelos, sino el turno: saber cuándo la persona terminó, empezar a hablar antes de tener la respuesta completa y callarse si lo interrumpen.
+
+| Opción | A favor | En contra |
+|---|---|---|
+| Turno propio en el [orquestador](../especificaciones/orquestador.md) (FastAPI + MQTT) | Se aprende todo; control total | Lo más difícil (interrupciones, fin de turno, *streaming*) lo resolveríamos solos |
+| **Pipecat 1.17.0** (BSD-2-Clause, Python ≥ 3.11) | Ya resuelve *streaming*, interrupciones y fin de turno con Smart Turn; los servicios de STT, LLM y TTS son intercambiables | Cambia rápido (de la 1.3 en mayo a la 1.17 en noviembre de 2026): hay que fijar la versión |
+| `speech-to-speech` 1.1.0 de Hugging Face (Apache-2.0) | Es la cascada que usa Reachy Mini en modo local; expone la API *Realtime* por WebSocket | Su configuración recomendada usa GPU; en CPU está **no verificado** |
+
 ## Opciones de librerías
 | Paso | Candidatas (versión al 24 nov) | Nota |
 |---|---|---|
-| VAD | silero-vad 6.3 (con onnxruntime 1.32.0) | Corre en la Pi; corta la frase al final |
-| STT | whisper.cpp 1.9.6 (vía pywhispercpp 1.5.1) · faster-whisper 1.2.1 | Gana la que mejor rinda en el Xeon sin AVX2 |
+| VAD y fin de turno | silero-vad 6.3 + Smart Turn v3.2 (8 MB, CPU, con español) | En el servidor, sobre el audio continuo de la Pi |
+| STT | Parakeet TDT 0.6B v3 · Canary 180M flash · Whisper `small`, los tres por sherpa-onnx 2.0.3 (Apache-2.0); whisper.cpp 1.9.6 y faster-whisper 1.2.1 de respaldo | Gana la que mejor rinda en el Xeon sin AVX2; Parakeet es la favorita |
 | LLM | Ollama con la API estándar ([ADR-0004 del servidor](https://github.com/railab-usach/railab-servidor/blob/main/docs/decisiones/0004-servidor-llm.md)) | El modelo se elige midiendo |
-| TTS | Kokoro, el que ya usa el cliente de voz (versión **no verificada**) · Piper 1.8.0 (GPL-3.0) | Corre como proceso aparte, así su licencia no alcanza a nuestro código MIT; voz es_MX o es_ES, elegida escuchando |
+| TTS | Voces de Piper en español (es_ES, es_MX, es_AR) y Kokoro multilingüe v1.1 (`ef_dora`, `em_alex`, `em_santa`), las dos por sherpa-onnx | sherpa-onnx corre los modelos de Piper sin su código GPL; cada voz tiene su licencia. Se elige escuchando |
 
 ## Decisión
-- Los servicios van en `hp-node-01`, y el LLM, donde diga la medición (`LLM_BASE_URL`).
+- El turno de voz lo maneja **Pipecat** en `hp-node-01`, salvo que el prototipo de E0 muestre que `speech-to-speech` rinde mejor. El orquestador propio queda para los estados del robot y se entera del turno por MQTT.
+- La Pi transmite el audio continuo del arreglo de micrófonos ([ADR-0010](0010-audio-de-la-cabeza.md)) y reproduce la respuesta; ya no corta frases.
+- STT y TTS van por **sherpa-onnx**; el LLM, donde diga la medición (`LLM_BASE_URL`).
 - La voz se arma **oración por oración** mientras el LLM sigue escribiendo.
 - A los 0,3 s, el robot pone la expresión «pensando».
-- Antes de elegir STT y TTS se mide; el código de Balter se sube a git tal como está y se compara con estas opciones.
+- STT y TTS se eligen midiendo alternativas. El código hecho hasta ahora queda fuera por el momento (decisión del 24 nov): no es una de las opciones de partida.
 
 ## Cómo se valida
-Meta: menos de 3 s desde que la persona calla hasta que el robot empieza a hablar, medidos en 20 turnos (**meta, no verificado**). Si en el Xeon no se cumple, el LLM pasa a norea-node.
+1. **Prototipo de E0:** el mismo turno con Pipecat y con `speech-to-speech`, con un micrófono en `hp-node-01`. Se miden el tiempo hasta la primera palabra y si se deja interrumpir.
+2. Meta: menos de 3 s desde que la persona calla hasta que el robot empieza a hablar, medidos en 20 turnos (**meta, no verificado**). Si en el Xeon no se cumple, el LLM pasa a norea-node.
 
-## Revisión del código (24 nov, tarde)
-Lo que hay hoy, leído sin ejecutarlo:
+## Antecedente: el código anterior (revisado el 24 nov, tarde)
+Queda fuera del diseño; se deja solo como registro de lo que se probó. Leído sin ejecutarlo:
 - **Cerebro** (`hp-node-01`, Flask en el puerto 5000). La cámara abre y cierra la sesión (`POST /presencia` con `llego` o `se_fue`); el texto de la persona entra por `POST /voz-texto`. Llama a Ollama en streaming con `qwen3:1.7b`, sin modo «thinking», y **manda la respuesta oración por oración** a la voz, como propone este ADR. Si la persona se va, corta la generación. Tras 25 s de silencio, ofrece un tema (dos veces como máximo). Recuerda los últimos 4 turnos.
 - **Memoria:** busca por palabras clave en las notas `.md` de `memoria/` y pega hasta unos 3200 caracteres en el prompt. Solo lee: no escribe nada de lo conversado.
 - **Cliente de voz** (pensado para `hp-voz-01`). Se graba apretando ENTER, sin VAD. La voz a texto (Whisper) y el texto a voz (Kokoro, 24 kHz) son servicios locales por TCP, y su código no está en `hp-node-01`.
@@ -57,6 +69,6 @@ Problemas encontrados (deducidos leyendo, **no verificados** corriendo):
 3. Las IPs de Tailscale están escritas a mano en los dos archivos ([ADR-0003](0003-mensajeria.md)).
 4. El encabezado y `/salud` dicen «v6» en el archivo v7, y no hay git para saber qué cambió entre versiones.
 
-Qué se propone rescatar: el corte por oraciones, la sesión abierta por presencia con cancelación y los empujones por silencio. Pasan al [orquestador](../especificaciones/orquestador.md), con MQTT en vez de HTTP para los eventos.
+Este código queda fuera por ahora (decisión del 24 nov): primero se cierra la arquitectura. La revisión queda solo como antecedente de lo que ya se probó.
 
 Relacionado: [orquestador](../especificaciones/orquestador.md) · [índice](README.md)

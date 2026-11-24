@@ -31,6 +31,8 @@ Carga del Arduino en la opción B: 20 servos × 50 Hz = 1000 escrituras I2C por 
 
 La Pi decide **qué** pose quiere (animación, mirada, boca) y el Arduino decide **cómo** llegar. MyRobotLab ya no hace falta: la calibración se hace con el mismo firmware desde un panel.
 
+**Cómo se escribe el firmware** ([revisión de arquitectura](../revision-arquitectura.md), 24 nov): la interpolación no se programa desde cero. Se usa **ServoEasing 3.6.0**, que trae curvas de suavizado, mueve varios servos sincronizados y maneja PCA9685. Lo propio es el protocolo serial, los límites de `servos.yaml` y el *watchdog*. Si los 20 servos no caben en los 2 KB de RAM del Uno (**no verificado**), se pasa a un ESP32 sin cambiar el protocolo.
+
 ## Enlace Pi ↔ microcontrolador
 Camilo siempre pensó la Pi conectada a un microcontrolador (Uno o ESP32), y la alimentación de los servos separada de la Pi.
 
@@ -49,6 +51,7 @@ Se registra el periodo real del ciclo con la Pi cargada (cámara y audio encendi
 
 ## Consecuencias
 - El protocolo serial queda en la [especificación del firmware](../especificaciones/README.md).
+- ServoEasing es GPL-3.0, así que la carpeta `firmware/` lleva esa licencia; el resto del repo sigue en MIT.
 - Fuente de los servos: la de un compañero, mientras tanto; 6 V y al menos 10 A, con tierra común y 1000 µF en cada PCA (**no verificado** para el consumo real).
 
 Relacionado: [servos.yaml](../../config/servos.yaml) · [hardware](../hardware/README.md) · [índice](README.md)

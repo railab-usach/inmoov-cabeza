@@ -26,7 +26,7 @@ El código vive en cada equipo, sin git ni versiones fijas. Cuando alguien egres
 - **Configuración fuera del código:** un `.env` por equipo (que no se sube a git; se sube un `.env.ejemplo`), validado con pydantic 2.14.4 al arrancar. Si falta una variable, el programa se detiene con un mensaje claro.
 - **Calidad:** `ruff` 0.17.6 para estilo y `pytest` 9.2.0 para pruebas. GitHub Actions las corre en cada *push*, gratis porque el repo es público.
 - **Registros** con `logging` (nada de `print`), en el nivel que diga `LOG_LEVEL`.
-- **Primer paso:** subir el código existente de Emilio y Balter tal como está a `legado/`, para auditarlo y decidir qué se reutiliza.
+- **El código hecho hasta el 21 nov queda fuera del repo por ahora** (decisión del 24 nov): primero se cierra la arquitectura y después se escribe el código nuevo según las especificaciones.
 
 ## Opciones descartadas
 - *pip + requirements.txt*: no fija las dependencias de las dependencias, así que la instalación cambia según el día.
