@@ -1,0 +1,24 @@
+---
+title: Documentación de la cabeza del InMoov
+date: 2026-11-24
+tags: [indice]
+---
+# Documentación de la cabeza del InMoov
+
+Este `docs/` es un vault de Obsidian y también se lee en GitHub: los enlaces son markdown relativos. Para abrirlo en Obsidian, usa «Abrir carpeta como vault» sobre la raíz del repo. Si quieres ver también el servidor en el mismo grafo, abre la carpeta que contiene los dos repos.
+
+## Secciones
+- [Etapas y retos](etapas.md): qué se hace y en qué orden; elige tu reto aquí.
+- [Decisiones (ADR)](decisiones/README.md): qué se decidió, por qué y qué falta validar.
+- [Especificaciones](especificaciones/README.md): el diseño a nivel de pseudocódigo, versiones y variables.
+- [Hardware](hardware/README.md): estado de la cabeza, piezas modificadas, servos y alimentación.
+- [Ruta de aprendizaje](guias/ruta-de-aprendizaje.md): para quien llega.
+- [Bitácora](bitacora/README.md): qué se hizo cada jornada.
+
+## Cómo se trabaja
+1. **Decidir:** un ADR con opciones y criterios; se valida en reunión.
+2. **Especificar:** entradas, salidas, librerías, variables y pseudocódigo del módulo.
+3. **Programar:** según la especificación, con pruebas.
+4. **Medir y anotar:** en la bitácora, con el comando que produjo cada número.
+
+Up: [README del repo](../README.md)

@@ -1,0 +1,63 @@
+---
+title: Etapas y retos
+date: 2026-11-24
+tags: [plan, etapas, retos]
+---
+# Etapas y retos
+
+No hay fecha fija. Cada etapa se corta en **retos** independientes: cualquiera toma el que quiera, solo o con alguien más, y lo avisa en el grupo para no duplicar trabajo. No hay presión. Si un reto se estanca, quien coordina lo toma y el proyecto sigue avanzando. Cada reto dice qué se aprende, para que sirva también como ruta para quien llega.
+
+Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
+
+## E0 · Base: saber qué tenemos y medir
+| Reto | ★ | Qué aprendes | Entregable |
+|---|---|---|---|
+| E0-1 Subir a `legado/` el código que ya existe (visión, voz), tal como está | ★ | git, GitHub | Código en el repo, sin cambios |
+| E0-2 Inventario de `hp-node-01` y de la Pi con `herramientas/inventario.sh` | ★ | Linux, SSH | Fichas de hardware completas |
+| E0-3 Formatos de la cámara (`v4l2-ctl`) y CPU de la Pi con el stream abierto | ★ | Video en Linux | Datos para [ADR-0005](decisiones/0005-video.md) |
+| E0-4 Medición de LLM en el Xeon: 5 modelos, 10 preguntas en español | ★★ | API estándar, medir rendimiento | Tabla con tiempo al primer token, tokens/s y calidad |
+| E0-5 Medición de voz a texto: whisper.cpp vs faster-whisper | ★★ | STT, CPU sin AVX2 | Tabla de tiempo y errores en 20 frases |
+| E0-6 Escuchar las voces de Piper en español y elegir una | ★ | TTS, licencias de voces | Voz elegida y su licencia |
+| E0-7 Mosquitto en `hp-node-01` y un «hola» MQTT desde tu notebook | ★ | Publicar y suscribir | Mensaje visto en `mosquitto_sub` |
+| E0-8 Escribir una especificación pendiente con la [plantilla](especificaciones/plantilla-modulo.md) | ★★ | Diseño antes de programar | Especificación en estado «borrador» |
+
+## E1 · Vida: que parezca vivo, sin IA
+| Reto | ★ | Qué aprendes | Entregable |
+|---|---|---|---|
+| E1-1 Firmware del Arduino: 2 PCA9685, interpolación, límites y watchdog | ★★★ | C++ embebido, I2C, tiempo real | `firmware/` y su especificación |
+| E1-2 Calibrar los 20 servos y llenar `servos.yaml` | ★★ | Límites mecánicos, cuidado de piezas | [`servos.yaml`](../config/servos.yaml) completo |
+| E1-3 Fuente de los servos, cableado y tierra común documentados | ★ | Potencia, seguridad eléctrica | Diagrama y fotos en [hardware](hardware/README.md) |
+| E1-4 Mezclador de animación en la Pi: parpadeo, microsacadas, «respiración» | ★★ | Animación por capas, ruido suave | Cabeza en reposo que parece viva |
+| E1-5 Expresiones por unidades de acción (FACS): atento, pensando, contento, sorpresa, duda | ★★ | Cómo se describe una cara | Cinco expresiones que se llaman por nombre |
+
+## E2 · Mirada: mirar a quien tiene al frente
+| Reto | ★ | Qué aprendes | Entregable |
+|---|---|---|---|
+| E2-1 Detectar caras con YuNet en la Pi y medir los cuadros por segundo | ★★ | OpenCV, redes neuronales en CPU | `inmoov/vision/caras` publicado |
+| E2-2 Seguir la cara: ojos rápidos, cuello lento, sin oscilar | ★★★ | Control (PID o filtro), cinemática del cuello de 3 servos | Sigue a una persona a 1 m |
+| E2-3 Convergencia de los ojos según la distancia | ★★ | Geometría, estimación de distancia | Los ojos convergen al acercarse alguien |
+| E2-4 Orquestador, versión mínima: reposo ↔ atención | ★★ | Máquinas de estado | [Orquestador](especificaciones/orquestador.md) en marcha |
+
+## E3 · Voz: escuchar y responder
+| Reto | ★ | Qué aprendes | Entregable |
+|---|---|---|---|
+| E3-1 Micrófono y VAD (silero) en la Pi; subir cada frase | ★★ | Audio digital, detección de voz | Frases WAV que llegan al servidor |
+| E3-2 Servicio de voz a texto en `hp-node-01` | ★★ | Servicios HTTP, STT | `POST /transcribir` funcionando |
+| E3-3 Orquestador completo con LLM en *streaming* | ★★★ | Asincronía, LLM | Turno completo en menos de 3 s |
+| E3-4 Voz de Piper oración por oración y reproducción en la Pi | ★★ | TTS, colas | El robot habla mientras sigue pensando |
+| E3-5 Mandíbula según la envolvente del audio | ★★ | Procesamiento de señales | Boca sincronizada con la voz |
+| E3-6 Emoción de la respuesta → expresión | ★★ | *Prompting*, salidas estructuradas | Pone cara según lo que dice |
+
+## E4 · Memoria: reconocer y recordar
+| Reto | ★ | Qué aprendes | Entregable |
+|---|---|---|---|
+| E4-1 Enrolar integrantes con consentimiento (SFace) | ★★★ | Vectores de cara, privacidad | Reconoce y saluda a 5 integrantes |
+| E4-2 Fichas por persona escritas por el LLM | ★★ | Memoria estructurada | Recuerda de qué se habló la vez anterior |
+| E4-3 Visitantes temporales y borrado al final del día | ★★ | Ley de datos personales | Revisión: cero biométricos de visitantes |
+
+## Después
+- **Feria:** modo degradado si cae la red o la GPU, y un kit probado fuera del lab.
+- **Piel de silicona** y detalles de los ojos (iris pintado, retina de acrílico).
+- **Clúster** con los tres Z420, cuando haya fuentes ([railab-servidor](https://github.com/railab-usach/railab-servidor)).
+
+Relacionado: [ADR-0001](decisiones/0001-objetivo-y-principios.md) · [ruta de aprendizaje](guias/ruta-de-aprendizaje.md) · Up: [documentación](README.md)
