@@ -8,6 +8,8 @@ tags: [indice]
 Este `docs/` es un vault de Obsidian y también se lee en GitHub: los enlaces son markdown relativos. Para abrirlo en Obsidian, usa «Abrir carpeta como vault» sobre la raíz del repo. Si quieres ver también el servidor en el mismo grafo, abre la carpeta que contiene los dos repos.
 
 ## Secciones
+- [Hoja de ruta](hoja-de-ruta.md): los hitos, en qué orden y qué depende de qué. **Empieza aquí.**
+- [Requisitos](requisitos.md): qué tiene que hacer el robot y cómo se comprueba cada cosa.
 - [Plan de trabajo](plan-de-trabajo.md): cómo se toma un reto, quién hace qué y las incógnitas que hay que resolver antes de construir.
 - [Misiones de lab](misiones/README.md): tareas prácticas de una tarde, paso a paso, para partir sin saber programar.
 - [Etapas y retos](etapas.md): qué se hace y en qué orden; elige tu reto aquí.

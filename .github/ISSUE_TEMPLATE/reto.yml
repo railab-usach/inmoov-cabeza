@@ -3,11 +3,27 @@ description: Un reto de docs/etapas.md que alguien toma
 title: "E?-? · "
 labels: [reto]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrirlo, mira en la [hoja de ruta](https://github.com/railab-usach/inmoov-cabeza/blob/main/docs/hoja-de-ruta.md) a qué hito pertenece el reto y qué tiene que estar listo antes.
   - type: input
     id: reto
     attributes:
       label: Reto (código de docs/etapas.md)
       placeholder: E0-4
+    validations: {required: true}
+  - type: input
+    id: hito
+    attributes:
+      label: Hito de la hoja de ruta
+      placeholder: H2 · Firmware de servos
+    validations: {required: true}
+  - type: input
+    id: requisitos
+    attributes:
+      label: Requisitos que cumple (docs/requisitos.md)
+      placeholder: RF-01, RNF-02
     validations: {required: true}
   - type: textarea
     id: plan
@@ -19,7 +35,7 @@ body:
     id: hecho
     attributes:
       label: Cómo sabemos que está listo
-      description: El entregable de la tabla y cómo se comprueba (una medición, un video, un comando).
+      description: Copia los criterios de los requisitos que cumple, como lista de casillas (- [ ] …), y agrega los propios del reto.
     validations: {required: true}
   - type: textarea
     id: riesgos

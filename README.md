@@ -6,7 +6,10 @@ La cabeza y el cuello del [InMoov](https://inmoov.fr/headi2/) (i2Head, 20 servos
 > Estado (24 nov 2026): diseño. Las decisiones están como «propuesta» hasta validarlas en reunión, y todavía no hay código nuevo. El código hecho hasta el 21 nov queda fuera por ahora: primero se revisa la arquitectura y se eligen las herramientas comparando alternativas.
 
 ## Empieza aquí
-- [Etapas y retos](docs/etapas.md): elige qué hacer.
+- [Hoja de ruta](docs/hoja-de-ruta.md): los hitos y en qué orden van. El activo es **H1 · Cableado definitivo**.
+- [Requisitos](docs/requisitos.md): qué tiene que cumplir el robot, con la prueba de cada cosa.
+- [Tablero de tareas](https://github.com/orgs/railab-usach/projects/1): qué hay por hacer y quién está en qué.
+- [Etapas y retos](docs/etapas.md): la lista completa de retos y lo que se aprende con cada uno.
 - [Ruta de aprendizaje](docs/guias/ruta-de-aprendizaje.md): si recién llegas.
 - [Decisiones](docs/decisiones/README.md), [revisión de arquitectura](docs/revision-arquitectura.md) y [especificaciones](docs/especificaciones/README.md): el diseño.
 - Infraestructura (servidor, red, LLM): [railab-servidor](https://github.com/railab-usach/railab-servidor).

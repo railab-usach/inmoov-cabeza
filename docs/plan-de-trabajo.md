@@ -7,11 +7,11 @@ tags: [plan, proceso, riesgos]
 
 Este documento existe porque hasta ahora construimos antes de planear. Funcionó para la demo, pero dejó código sin git que nadie más entiende, decisiones que no quedaron escritas y errores que aparecieron recién al probar. La meta es que **los errores que aparezcan sean solo los de ejecución**, no los que se podían prever al planear.
 
-## 1. El ciclo de cada reto
-Cada pieza del proyecto es un reto de [etapas](etapas.md). Todos siguen los mismos cinco pasos:
+## 1. El ciclo de cada tarea
+El orden lo da la [hoja de ruta](hoja-de-ruta.md): hitos que dependen unos de otros. Lo que cada tarea tiene que cumplir está en los [requisitos](requisitos.md). Cada tarea del [tablero](https://github.com/orgs/railab-usach/projects/1) nombra su hito y sus requisitos, y sigue los mismos cinco pasos:
 
-1. **Tomarlo.** Abres un *issue* con la plantilla «Reto» en GitHub. Así nadie duplica trabajo y queda a la vista quién está en qué.
-2. **Planear antes de construir.** En el issue escribes qué harás, con qué herramienta y versión ([versiones](especificaciones/versiones.md)), qué ADR sigues y cómo se comprueba que está listo. Revisa la lista de incógnitas (sección 4) y anota las que tocan tu reto. Si el reto es un módulo nuevo, primero va su especificación ([plantilla](especificaciones/plantilla-modulo.md)).
+1. **Tomarla.** Te asignas el *issue* en el tablero y lo mueves a «En curso». Si quieres tomar un reto de [etapas](etapas.md) que todavía no es tarea, abre un issue con la plantilla «Reto». Así nadie duplica trabajo y queda a la vista quién está en qué.
+2. **Planear antes de construir.** Lee los requisitos que cumple la tarea: sus criterios son tu definición de «listo». En el issue escribes qué harás, con qué herramienta y versión ([versiones](especificaciones/versiones.md)), qué ADR sigues y cómo se comprueba que está listo. Revisa la lista de incógnitas (sección 4) y anota las que tocan tu reto. Si el reto es un módulo nuevo, primero va su especificación ([plantilla](especificaciones/plantilla-modulo.md)).
 3. **Construir en una rama.** Nada directo a `main`. Rama `reto/E0-4-medir-llm`, por ejemplo.
 4. **Pull request.** El CI revisa solo lo mecánico: si `servos.yaml` es válido, si el firmware compila, si el Python tiene errores, si los enlaces de la documentación funcionan. Quien coordina revisa el resto. Se une a `main` cuando el CI está en verde y hay una revisión.
 5. **Bitácora.** Lo que mediste o aprendiste va a [bitácora](bitacora/README.md), aunque haya salido mal. Una medición fallida también es dato.
@@ -23,14 +23,12 @@ Si una decisión cambia, se escribe un ADR nuevo. No se cambia en silencio en el
 |---|---|---|
 | Encargado del proyecto | Vicente | Prioriza, consigue materiales, representa al proyecto ante el lab |
 | Arquitectura y revisión | Camilo | Mantiene ADR y especificaciones, revisa los PR, toma los retos estancados |
-| Retos | Emilio, Balter y quien se sume | Toman retos libremente, solos o en pareja, sin plazo impuesto |
+| Tareas | Emilio, Balter y quien se sume | Toman una tarea del tablero a la vez, sin plazo impuesto; las dudas van en el issue |
 
 Nadie es dueño exclusivo de una parte: si solo una persona sabe cómo funciona algo, ese conocimiento va a la documentación.
 
 ## 3. Orden de avance
-1. **Reunión de validación de ADR** (60 min por Discord, agenda en la nota del proyecto). Sin ADR aceptados, los retos de E1 en adelante no parten.
-2. **E0 completa.** Son mediciones, no construcción: definen qué modelo de lenguaje, qué voz y qué control de servos se usan. Varios retos de E0 se pueden hacer en paralelo y desde la casa.
-3. **E1 → E4** en orden. Dentro de cada etapa, los retos son independientes.
+El orden está en la [hoja de ruta](hoja-de-ruta.md): H1 cableado → H2 firmware → H3 parece viva → H4 mira → H5 conversa → H6 recuerda, con el servidor (hitos SH1 y SH2) en paralelo. Cada hito dice qué ADR tienen que estar aceptados antes de empezarlo. Las tareas de bajo arrepentimiento (las que sirven sea cual sea la decisión, como M-01 o las del servidor en SH1) no esperan la validación. Las mediciones de E0 que no necesitan el robot (modelo de lenguaje, voz) se pueden hacer antes y desde la casa.
 
 Lo hecho antes del 24 nov (`~/serverinmoov` y el código de voz) queda fuera por ahora: se rescatan las ideas buenas cuando su reto llegue, no se parte de ese código.
 
@@ -53,6 +51,10 @@ Lo que todavía no sabemos y podría romper algo. Cada fila dice cómo se resuel
 | 12 | Privacidad | Guardar caras o voces de visitas es dato biométrico | Problema ético y legal | Sin biométricos de visitas; consentimiento escrito para integrantes (ADR-0008) | E4 |
 | 13 | Licencias | ServoEasing es GPL-3.0 y algunas voces tienen licencias restrictivas | No se puede publicar el proyecto como se quiere | `firmware/` en GPL-3.0; revisar la licencia de cada voz | E0-6 |
 | 14 | Secretos | Claves compartidas que circularon por chat | Cualquiera con el historial entra al servidor o al GitHub | Cuentas personales, cambiar las claves que circularon, nada de secretos en el chat ni en el repo | railab-servidor ADR-0003 |
+| 15 | Servos | Algunos servos podrían ser de 270° (JX PDI 6221MG) y no de 180° | El mismo ángulo pedido los deja en otra posición y la calibración sale mal | Anotar el modelo y el rango de cada servo antes de calibrar | M-02 |
+| 16 | MyRobotLab | Al pasar el cuello al PCA nuevo, MyRobotLab deja de moverlo, y cargar otro sketch borra su firmware del Uno | Una demo con MyRobotLab falla sin aviso | Avisarle a Vicente antes de M-01; para volver, recargar MRLComm y configurar el PCA `0x41` | M-01 |
+| 17 | Feria | La mirada pasaba por el servidor, que en una feria queda lejos | En la feria la cabeza mira tarde o se queda quieta si cae la red | La Pi maneja sola la vida, la mirada y la atención ([ADR-0011](decisiones/0011-la-cabeza-funciona-sola.md)) | H4 |
+| 18 | Servidor | La BIOS del Z420 podría venir configurada para quedarse apagada después de un corte de luz (**no verificado**) | Tras un corte, nadie enciende el servidor y el robot no lo encuentra | Configurar el encendido automático en la BIOS y probar un corte real | railab-servidor S-07 |
 
 ## 5. Comunicación
 La discusión técnica de cada reto va en su issue de GitHub; el grupo de WhatsApp queda para avisos. Zulip (ADR-0007 de `railab-servidor`) está en pausa hasta que el lab tenga UPS. Las decisiones no se toman en el chat: se proponen en un ADR o en el issue.

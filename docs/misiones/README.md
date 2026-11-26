@@ -13,6 +13,7 @@ Para tomar una, asígnate su issue y muévelo a «En curso» en el [tablero del 
 | Misión | Qué se hace | ★ | Estado |
 |---|---|---|---|
 | [M-01](M-01-cuello-al-pca.md) | Pasar los 4 servos del cuello al segundo PCA9685 | ★ | disponible ([issue #1](https://github.com/railab-usach/inmoov-cabeza/issues/1)) |
+| [M-02](M-02-ficha-electrica.md) | Ficha eléctrica: modelo y rango de cada servo, fuente, tierra común y consumo | ★ | después de M-01 |
 
 ## Plantilla
 Copia este bloque en `M-XX-nombre.md`:
@@ -26,6 +27,7 @@ nivel: tecnico
 ---
 # M-XX: <nombre>
 **Objetivo:** una frase. **Por qué importa:** una frase.
+**Para qué:** hito H? de la hoja de ruta. Cumple RF-xx o RNF-xx (criterios de requisitos.md). Depende de M-xx. Desbloquea M-xx.
 **Tiempo:** ~N h · **Dificultad:** ★ · **Personas:** 1–2
 
 ## Materiales

@@ -9,7 +9,7 @@ tags: [adr, servos, arduino, tiempo-real]
 - **Estado:** propuesta. **Revisa** lo que proponía la arquitectura v2 del 19 nov (que la Pi moviera los servos directo por I2C).
 - **Propone:** Camilo (auditoría del 24 nov 2026)
 - **Validado por:** —
-- **Evidencia:** documento «02 - Diagrama eléctrico» del equipo (19 nov). Hoy, MyRobotLab corre en un PC y mueve 16 servos en un PCA9685 (0x40) y 4 del cuello en pines del Arduino Uno. Camilo tiene un segundo PCA9685. La cabeza ya tiene servos, soporte y cuello; falta la silicona.
+- **Evidencia:** documento «02 - Diagrama eléctrico» del equipo (19 nov). Hoy, MyRobotLab corre en un PC y mueve 16 servos en un PCA9685 (0x40) y 4 del cuello en pines del Arduino Uno. Hay un segundo PCA9685 del lab, de un proyecto en desuso, que Vicente autorizó usar (26 nov). La cabeza ya tiene servos, soporte y cuello; falta la silicona.
 
 ## Contexto
 Para que la cara se vea viva, cada servo debe moverse suave, con velocidad limitada y a ritmo constante (50 veces por segundo). Linux no es un sistema de tiempo real: si la Pi 3B está ocupada con la cámara, el audio y la detección, el ciclo de animación puede atrasarse y el movimiento se ve a tirones (**no verificado**: hay que medirlo).

@@ -5,6 +5,9 @@ tags: [plan, etapas, retos]
 ---
 # Etapas y retos
 
+> [!NOTE]
+> Esta página es la lista completa de retos y lo que se aprende con cada uno. **El orden y lo que tiene que cumplir cada reto** están en la [hoja de ruta](hoja-de-ruta.md) y los [requisitos](requisitos.md). Cuando un hito se activa, sus retos pasan al [tablero](https://github.com/orgs/railab-usach/projects/1) como tareas pautadas (código `M-xx`).
+
 No hay fecha fija. Cada etapa se corta en **retos** independientes: cualquiera toma el que quiera, solo o con alguien más, y lo avisa en el grupo para no duplicar trabajo. No hay presión. Si un reto se estanca, quien coordina lo toma y el proyecto sigue avanzando. Cada reto dice qué se aprende, para que sirva también como ruta para quien llega.
 
 Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
