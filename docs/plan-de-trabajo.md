@@ -55,4 +55,4 @@ Lo que todavía no sabemos y podría romper algo. Cada fila dice cómo se resuel
 | 14 | Secretos | Claves compartidas que circularon por chat | Cualquiera con el historial entra al servidor o al GitHub | Cuentas personales, cambiar las claves que circularon, nada de secretos en el chat ni en el repo | railab-servidor ADR-0003 |
 
 ## 5. Comunicación
-Las conversaciones de trabajo pasan a Zulip (ADR-0007 de `railab-servidor`): un canal por proyecto y un tema por reto, con el nombre del issue. Las decisiones no se toman en el chat: se proponen en un ADR o en el issue.
+La discusión técnica de cada reto va en su issue de GitHub; el grupo de WhatsApp queda para avisos. Zulip (ADR-0007 de `railab-servidor`) está en pausa hasta que el lab tenga UPS. Las decisiones no se toman en el chat: se proponen en un ADR o en el issue.

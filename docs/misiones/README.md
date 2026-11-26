@@ -6,9 +6,9 @@ nivel: tecnico
 ---
 # Misiones de lab
 
-Una misión es una tarea práctica de una tarde: vas al lab con la guía, montas o conectas algo, verificas que quedó bien y subes la evidencia al tema de Zulip de la misión. No necesitas saber programar. Es el nivel 1 de la [metodología del lab](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md).
+Una misión es una tarea práctica de una tarde: vas al lab con la guía, montas o conectas algo, verificas que quedó bien y subes la evidencia al issue de la misión. No necesitas saber programar. Es el nivel 1 de la [metodología del lab](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md).
 
-Para tomar una, abre un issue «Reto» con el código de la misión (por ejemplo `M-01`) y avisa en Zulip.
+Para tomar una, abre un issue «Reto» con el código de la misión (por ejemplo `M-01`) y avisa en el grupo.
 
 | Misión | Qué se hace | ★ | Estado |
 |---|---|---|---|

@@ -16,7 +16,7 @@ nivel: tecnico
 |---|---|---|
 | PCA9685 (16 canales) | 2 (uno es de Camilo) | caja del InMoov |
 | Arduino Uno R3 y su cable USB | 1 | caja del InMoov |
-| Fuente de 5 a 6 V, 10 A como mínimo | 1 | la presta un compañero (preguntar en Zulip) |
+| Fuente de 5 a 6 V, 10 A como mínimo | 1 | la presta un compañero (preguntar en el grupo) |
 | Condensador electrolítico de 1000 µF, 16 V o más | 2 | cajas de componentes |
 | Cables dupont hembra-macho | 8 | cajas de componentes |
 | Cable grueso (18 AWG o más) rojo y negro | 1 m | cajas de componentes |
@@ -62,10 +62,10 @@ flowchart LR
 | Aparece solo `0x40` | El puente A0 del segundo no quedó soldado, o falta la cadena I2C | Revisa con lupa; mide continuidad en A0 |
 | Aparecen dos veces la misma dirección o direcciones raras | Los dos PCA quedaron con A0 soldado | Desuelda uno |
 | El Uno se reinicia al enchufar la fuente | Hay potencia entrando por el 5V del Uno | Desenchufa todo y revisa que V+ no toque VCC |
-Si algo se calienta o huele a quemado: desenchufa la fuente al tiro y avisa en Zulip antes de seguir.
+Si algo se calienta o huele a quemado: desenchufa la fuente al tiro y avisa en el grupo antes de seguir.
 
 ## Entrega
-En el tema `M-01 bus de servos` del canal `inmoov`:
+Como comentario en el issue de la misión M-01:
 - Una foto del montaje.
 - Una captura del escáner con las direcciones.
 - El voltaje medido en cada V+.
