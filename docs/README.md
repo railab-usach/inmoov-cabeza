@@ -8,6 +8,7 @@ tags: [indice]
 Este `docs/` es un vault de Obsidian y también se lee en GitHub: los enlaces son markdown relativos. Para abrirlo en Obsidian, usa «Abrir carpeta como vault» sobre la raíz del repo. Si quieres ver también el servidor en el mismo grafo, abre la carpeta que contiene los dos repos.
 
 ## Secciones
+- [Plan de trabajo](plan-de-trabajo.md): cómo se toma un reto, quién hace qué y las incógnitas que hay que resolver antes de construir.
 - [Etapas y retos](etapas.md): qué se hace y en qué orden; elige tu reto aquí.
 - [Decisiones (ADR)](decisiones/README.md): qué se decidió, por qué y qué falta validar.
 - [Revisión de arquitectura](revision-arquitectura.md): cada pieza comparada con las alternativas vigentes (24 nov 2026).

@@ -1,0 +1,56 @@
+# Revisión automática en cada push y pull request (gratis en repos públicos).
+# Atrapa los errores de siempre antes de que lleguen al robot: config rota,
+# código que no compila, enlaces muertos en la documentación.
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  config:
+    name: Valida servos.yaml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --python 3.12 --with pyyaml herramientas/validar_servos.py
+
+  python:
+    name: Revisa el Python (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          args: check --select E9,F63,F7,F82
+
+  firmware:
+    name: Compila el firmware (si existe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: hay
+        run: |
+          if ls firmware/*/*.ino >/dev/null 2>&1; then echo "si=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.hay.outputs.si == 'true'
+        uses: arduino/compile-sketches@v1
+        with:
+          fqbn: arduino:avr:uno
+          sketch-paths: firmware
+          libraries: |
+            - name: Adafruit PWM Servo Driver Library
+              version: 3.0.3
+            - name: ServoEasing
+              version: 3.6.0
+          enable-warnings-report: true
+
+  enlaces:
+    name: Revisa los enlaces de la documentación
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress '**/*.md'
+          fail: true
