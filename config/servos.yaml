@@ -5,7 +5,7 @@
 version: 1
 pca:
   "0x40": cara      # PCA actual, 16 canales
-  "0x41": cuello    # PCA nuevo (de Camilo); hoy el cuello va en pines del Uno
+  "0x41": cuello    # segundo PCA (del lab, sacado de un proyecto en desuso); hoy el cuello va en pines del Uno
 servos:
   mandibula:        {codigo: 19, pca: "0x40", canal: 0,  min: null, max: null, neutro: null, vel_max_gps: 400}
   labio_superior:   {codigo: 6,  pca: "0x40", canal: 1,  min: null, max: null, neutro: null, vel_max_gps: 300}

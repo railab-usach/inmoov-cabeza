@@ -12,7 +12,7 @@ Para tomar una, asígnate su issue y muévelo a «En curso» en el [tablero del 
 
 | Misión | Qué se hace | ★ | Estado |
 |---|---|---|---|
-| [M-01](M-01-bus-de-servos.md) | Montar el bus de servos: fuente, dos PCA9685 y el Uno, sin servos todavía | ★ | disponible ([issue #1](https://github.com/railab-usach/inmoov-cabeza/issues/1)) |
+| [M-01](M-01-cuello-al-pca.md) | Pasar los 4 servos del cuello al segundo PCA9685 | ★ | disponible ([issue #1](https://github.com/railab-usach/inmoov-cabeza/issues/1)) |
 
 ## Plantilla
 Copia este bloque en `M-XX-nombre.md`:
