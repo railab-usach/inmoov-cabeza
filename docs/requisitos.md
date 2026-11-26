@@ -41,7 +41,7 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 | [RF-12](#rf-12-responder-sobre-los-proyectos-del-lab) | Responder sobre los proyectos del lab | H6 |
 | [RNF-01](#rnf-01-cableado-seguro) | Cableado seguro | H1 |
 | [RNF-02](#rnf-02-movimiento-sin-tirones) | Movimiento sin tirones | H2 |
-| [RNF-03](#rnf-03-funciona-sin-servidor) | Funciona sin servidor | H4 |
+| [RNF-03](#rnf-03-si-se-corta-la-red-no-se-congela) | Si se corta la red, no se congela | H4 |
 | [RNF-04](#rnf-04-la-pi-no-se-ahoga) | La Pi no se ahoga | H3 y H4 |
 | [RNF-05](#rnf-05-responde-rápido) | Responde rápido | H5 |
 | [RNF-06](#rnf-06-privacidad) | Privacidad | H5 y H6 |
@@ -142,13 +142,13 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 - **Qué:** los servos se actualizan a ritmo fijo, y los lazos que deben responder en menos de 100 ms (servos, boca, mirada) no pasan por la red.
 - **Se cumple cuando:**
   1. El firmware actualiza los servos 50 veces por segundo, con una desviación menor a 2 ms medida con la Pi cargada.
-  2. La cara detectada llega a los ojos sin pasar por el servidor ([ADR-0011](decisiones/0011-la-cabeza-funciona-sola.md)).
+  2. La cara detectada llega a los ojos sin pasar por el servidor, en menos de 100 ms desde que se captura el cuadro ([ADR-0011](decisiones/0011-la-mirada-se-cierra-en-la-pi.md)).
 - **Viene de:** [ADR-0001](decisiones/0001-objetivo-y-principios.md) (principio 2) y [ADR-0006](decisiones/0006-control-de-servos.md). **Hito:** H2 (punto 1) y H4 (punto 2).
 
-### RNF-03 Funciona sin servidor
-- **Qué:** si se cae la red o el servidor, la cabeza sigue parpadeando, mirando y poniendo atención. Solo pierde la conversación. En una feria, el servidor queda en el lab.
-- **Se cumple cuando:** con el cable de red desconectado durante 10 minutos, la cabeza sigue en reposo vivo y sigue a quien se le acerca, y al volver la red se reconecta sola.
-- **Viene de:** [ADR-0011](decisiones/0011-la-cabeza-funciona-sola.md) (propuesta). **Hito:** H4.
+### RNF-03 Si se corta la red, no se congela
+- **Qué:** el servidor está siempre encendido en el lab y la cabeza lo alcanza por Tailscale, también desde una feria. Si la red se corta un rato (por ejemplo, el Wi-Fi del recinto), la cabeza sigue parpadeando, mirando y poniendo atención, y se reconecta sola. Solo la conversación espera a que vuelva la red.
+- **Se cumple cuando:** con la red de la Pi cortada 2 minutos, la cabeza sigue en reposo vivo y sigue a quien se le acerca; al volver la red, conversa de nuevo sin reiniciar nada.
+- **Viene de:** [ADR-0011](decisiones/0011-la-mirada-se-cierra-en-la-pi.md) (propuesta). **Hito:** H4.
 
 ### RNF-04 La Pi no se ahoga
 - **Qué:** la Pi 3B tiene 1 GB de RAM y se frena con el calor. Con todo corriendo, tiene que quedarle margen.
@@ -157,7 +157,7 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 
 ### RNF-05 Responde rápido
 - **Qué:** una pausa larga antes de responder rompe la conversación.
-- **Se cumple cuando:** en 20 turnos, la mediana desde que la persona calla hasta que el robot empieza a hablar es menor a 3 s, y a los 0,3 s ya pone la expresión «pensando».
+- **Se cumple cuando:** en 20 turnos, la mediana desde que la persona calla hasta que el robot empieza a hablar es menor a 3 s, y a los 0,3 s ya pone la expresión «pensando». Se mide dos veces: en el lab y con la Pi conectada desde fuera del lab por Tailscale, como en una feria.
 - **Viene de:** [ADR-0007](decisiones/0007-voz-y-conversacion.md). **Hito:** H5.
 
 ### RNF-06 Privacidad
@@ -182,7 +182,7 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 
 ### RNF-10 Lista para feria
 - **Qué:** la demo no puede depender de la suerte ni de una sola persona.
-- **Se cumple cuando:** la demo funciona 3 veces seguidas sin tocar nada, al menos 2 personas del equipo la saben explicar y el kit de `docs/demo/` está completo ([cómo trabajamos](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md), sección 6).
+- **Se cumple cuando:** la demo, conectada al servidor del lab por Tailscale desde el recinto, funciona 3 veces seguidas sin tocar nada; al menos 2 personas del equipo la saben explicar y el kit de `docs/demo/` está completo ([cómo trabajamos](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md), sección 6).
 - **Hito:** Feria.
 
 ## Cómo se cambia un requisito

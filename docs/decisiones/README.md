@@ -19,7 +19,7 @@ Cada decisión de arquitectura queda en un archivo numerado. La regla: **nada se
 | [0008](0008-identidad-y-privacidad.md) | Solo integrantes con consentimiento; visitantes sin biométricos | QR y símbolos | propuesta |
 | [0009](0009-estructura-del-codigo.md) | Monorepo, `uv`, configuración validada, CI | Scripts sueltos | propuesta |
 | [0010](0010-audio-de-la-cabeza.md) | Arreglo de micrófonos con cancelación de eco y dirección de la voz | — (faltaba) | propuesta |
-| [0011](0011-la-cabeza-funciona-sola.md) | La Pi maneja sola la vida, la mirada y la atención; el servidor, solo la conversación y la memoria | El orquestador en el servidor | propuesta |
+| [0011](0011-la-mirada-se-cierra-en-la-pi.md) | La Pi cierra los lazos rápidos (mirada, parpadeo, atención); el servidor, siempre encendido y por Tailscale, maneja la conversación y la memoria | El orquestador en el servidor | propuesta |
 
 La [revisión de arquitectura](../revision-arquitectura.md) del 24 nov compara cada decisión con las alternativas vigentes y explica qué se cambió.
 

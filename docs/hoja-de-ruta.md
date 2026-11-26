@@ -13,14 +13,14 @@ flowchart LR
   H1["H1 · Cableado definitivo"] --> H2["H2 · Firmware de servos"]
   H2 --> H3["H3 · Parece viva"]
   H3 --> H4["H4 · Mira a quien tiene al frente"]
-  H4 --> F["Feria<br/>demo mínima: H3 + H4"]
+  H4 --> F["Feria<br/>conectada al servidor por Tailscale"]
   H3 --> H5["H5 · Conversa"]
   SH2["Servidor SH2<br/>MQTT y LLM"] --> H5
   H5 --> H6["H6 · Recuerda"]
-  H5 -. "si está lista" .-> F
+  H5 --> F
 ```
 
-**La idea en una frase:** primero que se mueva bien (H1, H2), después que parezca viva y mire (H3, H4), que es la demo de feria que no depende de nada externo, y recién ahí la voz y la memoria (H5, H6), que necesitan el servidor. Es el orden de [ADR-0001](decisiones/0001-objetivo-y-principios.md): lo que más humaniza no es la IA.
+**La idea en una frase:** primero que se mueva bien (H1, H2), después que parezca viva y mire (H3, H4), y recién ahí la voz y la memoria (H5, H6). El servidor está siempre encendido en el lab y la cabeza lo alcanza por Tailscale desde donde esté, también desde una feria; solo los lazos rápidos, como la mirada, se cierran en la Pi para no sumar la latencia de la red. Es el orden de [ADR-0001](decisiones/0001-objetivo-y-principios.md): lo que más humaniza no es la IA.
 
 **Hito activo: H1.** Las tareas de H1 son de bajo arrepentimiento: sirven sea cual sea la decisión final de los ADR abiertos.
 
@@ -49,21 +49,22 @@ flowchart LR
 ## H3 · Parece viva
 **Para qué:** que la cabeza en reposo parpadee, mueva los ojos y respire, y ponga cinco expresiones. Es lo que más se nota y casi no gasta cómputo.
 **Termina cuando:** se cumplen [RF-03](requisitos.md#rf-03-parecer-vivo-en-reposo), [RF-04](requisitos.md#rf-04-poner-expresiones-por-nombre) y [RNF-04](requisitos.md#rnf-04-la-pi-no-se-ahoga), con la validación de las 5 personas.
-**Decisiones:** [ADR-0002](decisiones/0002-so-de-la-pi.md), [ADR-0009](decisiones/0009-estructura-del-codigo.md) y [ADR-0011](decisiones/0011-la-cabeza-funciona-sola.md) aceptados; especificación del borde escrita (Camilo).
+**Decisiones:** [ADR-0002](decisiones/0002-so-de-la-pi.md), [ADR-0009](decisiones/0009-estructura-del-codigo.md) y [ADR-0011](decisiones/0011-la-mirada-se-cierra-en-la-pi.md) aceptados; especificación del borde escrita (Camilo).
 **Retos:** E0-2 (inventario de la Pi), E1-4 (mezclador de animación) y E1-5 (expresiones).
 
 ## H4 · Mira a quien tiene al frente
-**Para qué:** que ponga atención y siga con la mirada a quien se acerca, sin depender del servidor.
-**Termina cuando:** se cumplen [RF-05](requisitos.md#rf-05-detectar-caras-al-frente), [RF-06](requisitos.md#rf-06-mirar-a-quien-tiene-al-frente), el punto 2 de RNF-02 y [RNF-03](requisitos.md#rnf-03-funciona-sin-servidor).
+**Para qué:** que ponga atención y siga con la mirada a quien se acerca, con la mirada cerrada en la Pi para que no la atrase la red.
+**Termina cuando:** se cumplen [RF-05](requisitos.md#rf-05-detectar-caras-al-frente), [RF-06](requisitos.md#rf-06-mirar-a-quien-tiene-al-frente), el punto 2 de RNF-02 y [RNF-03](requisitos.md#rnf-03-si-se-corta-la-red-no-se-congela).
 **Decisiones:** [ADR-0004](decisiones/0004-vision.md), [ADR-0005](decisiones/0005-video.md) y ADR-0011 aceptados.
 **Retos:** E0-3 (formatos de la cámara), E2-1 (YuNet), E2-2 (seguir la cara), E2-3 (convergencia de los ojos) y E2-4 (reposo y atención, ahora en la Pi).
 
 ## H5 · Conversa
 **Para qué:** que escuche, responda con voz, mueva la boca y ponga cara según lo que dice.
 **Termina cuando:** se cumplen [RF-07](requisitos.md#rf-07-conversar-en-español), [RF-08](requisitos.md#rf-08-mover-la-boca-con-la-voz), [RF-10](requisitos.md#rf-10-poner-cara-según-lo-que-dice), [RNF-05](requisitos.md#rnf-05-responde-rápido) y la parte de audio de [RNF-06](requisitos.md#rnf-06-privacidad). [RF-09](requisitos.md#rf-09-dejarse-interrumpir) entra cuando se compre el arreglo de micrófonos.
-**Depende también de:** el hito SH2 del [servidor](https://github.com/railab-usach/railab-servidor/blob/main/docs/hoja-de-ruta.md) (MQTT y modelo de lenguaje).
+**Depende también de:** el hito SH2 del [servidor](https://github.com/railab-usach/railab-servidor/blob/main/docs/hoja-de-ruta.md) (MQTT y modelo de lenguaje, en `hp-node-01` o en norea-node compartido por Tailscale).
 **Decisiones:** [ADR-0007](decisiones/0007-voz-y-conversacion.md) y [ADR-0010](decisiones/0010-audio-de-la-cabeza.md) aceptados.
 **Retos:** E0-1, E0-5 y E0-6 (mediciones, que se pueden hacer antes y desde la casa porque no necesitan el robot), E2-5 y E3-1 a E3-6.
+**Se puede probar desde ya:** mientras norea-node (GTX 1060) no esté en el lab, se usa por Tailscale con `LLM_BASE_URL` apuntando a él. La latencia es mayor, pero alcanza para probar la conversación; mover norea al lab no cambia el código.
 
 ## H6 · Recuerda
 **Para qué:** que reconozca a los integrantes que aceptaron y responda sobre los proyectos del lab.
@@ -72,7 +73,7 @@ flowchart LR
 **Retos:** E4-1 a E4-3.
 
 ## Feria
-**Demo mínima:** H3 + H4, que corren sin servidor. La conversación (H5) se suma si funciona en el recinto: el servidor queda en el lab y la Pi lo alcanza por internet.
+**Cómo va:** la cabeza (Pi, Uno y servos) viaja al recinto y conversa con el servidor del lab por Tailscale, que está siempre encendido. Antes se mide la latencia desde fuera del lab ([RNF-05](requisitos.md#rnf-05-responde-rápido)). Si el Wi-Fi del recinto falla, la cabeza sigue viva ([RNF-03](requisitos.md#rnf-03-si-se-corta-la-red-no-se-congela)) y queda el video de respaldo del kit de demo.
 **Termina cuando:** se cumple [RNF-10](requisitos.md#rnf-10-lista-para-feria).
 
 ## De dónde salen las tareas

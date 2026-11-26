@@ -53,7 +53,7 @@ Lo que todavía no sabemos y podría romper algo. Cada fila dice cómo se resuel
 | 14 | Secretos | Claves compartidas que circularon por chat | Cualquiera con el historial entra al servidor o al GitHub | Cuentas personales, cambiar las claves que circularon, nada de secretos en el chat ni en el repo | railab-servidor ADR-0003 |
 | 15 | Servos | Algunos servos podrían ser de 270° (JX PDI 6221MG) y no de 180° | El mismo ángulo pedido los deja en otra posición y la calibración sale mal | Anotar el modelo y el rango de cada servo antes de calibrar | M-02 |
 | 16 | MyRobotLab | Al pasar el cuello al PCA nuevo, MyRobotLab deja de moverlo, y cargar otro sketch borra su firmware del Uno | Una demo con MyRobotLab falla sin aviso | Avisarle a Vicente antes de M-01; para volver, recargar MRLComm y configurar el PCA `0x41` | M-01 |
-| 17 | Feria | La mirada pasaba por el servidor, que en una feria queda lejos | En la feria la cabeza mira tarde o se queda quieta si cae la red | La Pi maneja sola la vida, la mirada y la atención ([ADR-0011](decisiones/0011-la-cabeza-funciona-sola.md)) | H4 |
+| 17 | Red | La mirada pasaba por el servidor: desde fuera del lab, cada vuelta por Tailscale suma unos 195 ms | En una feria, o con el servidor lejos, los ojos siguen a la persona con atraso | La Pi cierra la mirada; el servidor, siempre encendido, sigue manejando la conversación ([ADR-0011](decisiones/0011-la-mirada-se-cierra-en-la-pi.md)) | H4 |
 | 18 | Servidor | La BIOS del Z420 podría venir configurada para quedarse apagada después de un corte de luz (**no verificado**) | Tras un corte, nadie enciende el servidor y el robot no lo encuentra | Configurar el encendido automático en la BIOS y probar un corte real | railab-servidor S-07 |
 
 ## 5. Comunicación

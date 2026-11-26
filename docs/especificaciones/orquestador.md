@@ -9,7 +9,7 @@ tags: [especificacion, orquestador, ejemplo]
 > Es la especificación de ejemplo: muestra el nivel de detalle que deben tener todas.
 
 > [!NOTE]
-> Desde la [revisión de arquitectura](../revision-arquitectura.md) del 24 nov, el turno de voz (frase, STT, LLM y TTS) lo manejaría Pipecat ([ADR-0007](../decisiones/0007-voz-y-conversacion.md)). Si se acepta, esta especificación se reduce a los estados del robot. Se deja completa como ejemplo del nivel de detalle. Además, [ADR-0011](../decisiones/0011-la-cabeza-funciona-sola.md) (propuesta, 26 nov) pasa los estados `reposo` y `atencion` a la Pi, para que la mirada no cruce la red.
+> Desde la [revisión de arquitectura](../revision-arquitectura.md) del 24 nov, el turno de voz (frase, STT, LLM y TTS) lo manejaría Pipecat ([ADR-0007](../decisiones/0007-voz-y-conversacion.md)). Si se acepta, esta especificación se reduce a los estados del robot. Se deja completa como ejemplo del nivel de detalle. Además, [ADR-0011](../decisiones/0011-la-mirada-se-cierra-en-la-pi.md) (propuesta, 26 nov) pasa los estados `reposo` y `atencion` a la Pi, para que la mirada no cruce la red.
 
 | Campo | Valor |
 |---|---|
