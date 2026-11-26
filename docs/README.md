@@ -9,6 +9,7 @@ Este `docs/` es un vault de Obsidian y también se lee en GitHub: los enlaces so
 
 ## Secciones
 - [Plan de trabajo](plan-de-trabajo.md): cómo se toma un reto, quién hace qué y las incógnitas que hay que resolver antes de construir.
+- [Misiones de lab](misiones/README.md): tareas prácticas de una tarde, paso a paso, para partir sin saber programar.
 - [Etapas y retos](etapas.md): qué se hace y en qué orden; elige tu reto aquí.
 - [Decisiones (ADR)](decisiones/README.md): qué se decidió, por qué y qué falta validar.
 - [Revisión de arquitectura](revision-arquitectura.md): cada pieza comparada con las alternativas vigentes (24 nov 2026).
