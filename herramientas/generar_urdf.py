@@ -22,10 +22,10 @@ PIEZAS: dict[str, tuple[str, str, tuple[float, float, float], str, tuple[float, 
     "cuello_adelante":  ("cuello_giro", "0 1 0", (0, 0, 0.04),        "caja",   (0.05, 0.05, 0.04), "gris"),
     "cuello_izq":       ("cuello_adelante", "1 0 0", (0, 0, 0.04),    "caja",   (0.04, 0.04, 0.02), "gris"),
     "cuello_der":       ("cuello_izq", "1 0 0", (0, 0, 0.02),         "caja",   (0.16, 0.15, 0.20), "piel"),
-    "mandibula":        ("cuello_der", "0 1 0",  (0.04, 0, -0.06),    "caja",   (0.08, 0.10, 0.02), "piel"),
+    "mandibula":        ("cuello_der", "0 1 0",  (0.0, 0, -0.11),     "caja",   (0.085, 0.10, 0.02), "piel"),
     "labio_superior":   ("cuello_der", "0 1 0",  (0.085, 0, -0.04),   "caja",   (0.01, 0.05, 0.008), "labio"),
-    "mejilla_der":      ("cuello_der", "1 0 0",  (0.07, -0.05, -0.01), "caja",  (0.02, 0.03, 0.03), "piel"),
-    "mejilla_izq":      ("cuello_der", "1 0 0",  (0.07, 0.05, -0.01),  "caja",  (0.02, 0.03, 0.03), "piel"),
+    "mejilla_der":      ("cuello_der", "1 0 0",  (0.085, -0.05, -0.02), "caja", (0.012, 0.03, 0.03), "mejilla"),
+    "mejilla_izq":      ("cuello_der", "1 0 0",  (0.085, 0.05, -0.02),  "caja", (0.012, 0.03, 0.03), "mejilla"),
     "ojo_der_lateral":  ("cuello_der", "0 0 1",  (0.08, -0.03, 0.03),  "nada",  (), ""),
     "ojo_der_vertical": ("ojo_der_lateral", "0 1 0", (0, 0, 0),        "esfera", (0.012,), "ojo"),
     "ojo_izq_lateral":  ("cuello_der", "0 0 1",  (0.08, 0.03, 0.03),   "nada",  (), ""),
@@ -39,16 +39,19 @@ PIEZAS: dict[str, tuple[str, str, tuple[float, float, float], str, tuple[float, 
     "frente_der":       ("cuello_der", "0 1 0",  (0.08, -0.035, 0.08), "caja",  (0.005, 0.04, 0.02), "piel"),
     "frente_izq":       ("cuello_der", "0 1 0",  (0.08, 0.035, 0.08),  "caja",  (0.005, 0.04, 0.02), "piel"),
 }
-COLORES = {"gris": "0.5 0.5 0.5 1", "piel": "0.93 0.82 0.72 1", "labio": "0.75 0.4 0.4 1",
+# Corrimiento del dibujo respecto del eje de giro: la mandíbula gira desde su borde de atrás.
+CORRIMIENTO = {"mandibula": (0.0425, 0, 0)}
+
+COLORES = {"gris": "0.5 0.5 0.5 1", "piel": "0.93 0.82 0.72 1", "mejilla": "0.95 0.72 0.66 1", "labio": "0.75 0.4 0.4 1",
            "ojo": "0.95 0.95 0.95 1", "ceja": "0.2 0.15 0.1 1"}
 
 
-def forma_xml(forma: str, tam: tuple[float, ...], color: str) -> str:
+def forma_xml(forma: str, tam: tuple[float, ...], color: str, corr=(0, 0, 0)) -> str:
     if forma == "nada":
         return ""
     geom = (f'<box size="{tam[0]} {tam[1]} {tam[2]}"/>' if forma == "caja"
             else f'<sphere radius="{tam[0]}"/>')
-    return (f'<visual><geometry>{geom}</geometry>'
+    return (f'<visual><origin xyz="{corr[0]} {corr[1]} {corr[2]}"/><geometry>{geom}</geometry>'
             f'<material name="{color}"><color rgba="{COLORES[color]}"/></material></visual>')
 
 
@@ -63,7 +66,7 @@ def generar(servos: dict) -> str:
         lo = s.get("min") if s.get("min") is not None else neutro - 45
         hi = s.get("max") if s.get("max") is not None else neutro + 45
         vel = math.radians(s.get("vel_max_gps") or 60)
-        partes.append(f'<link name="{escape(nombre)}">{forma_xml(forma, tam, color)}</link>')
+        partes.append(f'<link name="{escape(nombre)}">{forma_xml(forma, tam, color, CORRIMIENTO.get(nombre, (0, 0, 0)))}</link>')
         partes.append(
             f'<joint name="{escape(nombre)}" type="revolute">'
             f'<parent link="{padre}"/><child link="{escape(nombre)}"/>'

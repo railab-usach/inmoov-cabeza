@@ -21,7 +21,8 @@ flowchart LR
 
 ## Cómo se usa (para todos)
 1. Conéctate a la red del lab con Tailscale ([guía](https://github.com/railab-usach/railab-servidor/blob/main/docs/guias/)).
-2. Abre `http://hp-node-01:8081` en el navegador.
+2. Abre `http://hp-node-01:8081` en el navegador (si el nombre corto no resuelve, usa el nombre completo que muestra Tailscale, `hp-node-01.<tu-tailnet>.ts.net`).
+   Si el panel de ajustes del visor tapa la cara, ciérralo con la **X**.
 3. Mueve los controles: la cara de la derecha se mueve.
 4. Escribe un nombre (por ejemplo `contento`) y tu nombre, y aprieta **Guardar**. Queda en `config/expresiones.yaml`.
 5. **Probar** pasa suave a una expresión guardada.
@@ -46,9 +47,11 @@ Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Dock
 |---|---|---|
 | `mqtt` | `eclipse-mosquitto:2.0.22` | 1884 (temporal, hasta S-05) |
 | `ros` | `ros:jazzy-ros-base` + `robot_state_publisher` + `foxglove_bridge` | 8765 |
-| `visor` | `ghcr.io/lichtblick-suite/lichtblick` | 8080 |
+| `visor` | `ghcr.io/lichtblick-suite/lichtblick` + vista `visor/layout-cara.json` | 8080 |
 | `editor` | `python:3.12-slim` + `paho-mqtt` 2.1.0 + `PyYAML` 6.0.2 | 8081 |
 
+- El visor abre directo en la cara con `visor/layout-cara.json`. Un navegador que ya guardó otra vista la conserva: se borra en *Layouts*.
+- `foxglove_bridge` 3.6.3 solo acepta el protocolo `foxglove.sdk.v1`; Lichtblick lo soporta.
 - El editor nunca manda un ángulo fuera de los límites de `servos.yaml`.
 - El tema `inmoov/servos/pose` está en el [contrato MQTT](../../docs/especificaciones/contrato-mqtt.md).
 - La geometría es aproximada (cajas y esferas). El cuello real usa dos servos laterales que trabajan juntos; el reto E1-6 corrige esa cinemática.
