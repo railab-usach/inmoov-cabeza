@@ -25,7 +25,7 @@ services:
       - ../../config:/app/config:ro
       - ../../herramientas:/app/herramientas:ro
     ports:
-      - "${BIND_IP:?}:${PUENTE_PUERTO:-8765}:8765"   # foxglove_bridge (lo lee el visor)
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${PUENTE_PUERTO:-8765}:8765"   # foxglove_bridge (lo lee el visor)
 
   visor:
     image: ghcr.io/lichtblick-suite/lichtblick:latest
@@ -33,7 +33,7 @@ services:
     volumes:
       - ./visor/layout-cara.json:/lichtblick/default-layout.json:ro   # abre directo en la cara
     ports:
-      - "${BIND_IP:?}:${VISOR_PUERTO:-8090}:8080"
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${VISOR_PUERTO:-8090}:8080"
 
   editor:
     build: ./editor
@@ -48,4 +48,4 @@ services:
     volumes:
       - ../../config:/app/config   # escribe config/expresiones.yaml
     ports:
-      - "${BIND_IP:?}:${EDITOR_PUERTO:-8091}:8081"
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${EDITOR_PUERTO:-8091}:8081"
