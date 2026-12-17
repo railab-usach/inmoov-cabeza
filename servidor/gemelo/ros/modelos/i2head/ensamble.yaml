@@ -1,0 +1,106 @@
+# Ensamble de la cabeza i2Head para el gemelo (GEMELO_MODELO=i2head). Lo lee herramientas/generar_urdf.py.
+# Origen de cada dato y licencias: README.md de esta carpeta.
+#
+# Marco de todo lo que sigue: NewHead_origin del modelo de Artur Fedjukevits, en mm.
+#   X = izquierda del robot, Y = atrás (la cara mira a -Y), Z = arriba.
+# piezas: pose de cada malla en ese marco (pose_mm y rpy; rpy en radianes, convención URDF).
+#   stl + componente: STL oficial de inmoov.fr; si trae varias piezas, separar.py la corta y
+#   `componente` es el índice (de mayor a menor n.º de triángulos); bbox_stl_mm la identifica.
+#   obj: malla de Artur (escala 0.10604, sin equivalente oficial). usar: false = se deja fuera.
+#   eslabon: cabeza (fija) o el servo que la mueve. grupo: color. capa: mecanismo o piel.
+# articulaciones: un servo nuestro por articulación de Artur. pivote_mm y eje en el marco de arriba;
+#   limite_rad = rango de la PIEZA (no del servo): la pieza gira mucho menos que el servo porque la
+#   mueve una biela. signo = +1 si subir el ángulo del servo lleva la pieza hacia «positivo»; -1 al revés.
+#   POR CALIBRAR (reto E1-2): hoy todos en +1.
+version: 1
+# La cabeza cuelga de cuello_der con un eslabón fijo «cabeza», girado +90° en Z para que la cara mire
+# hacia +X del robot, con el eje del MainGear (giro de la cabeza) sobre el eje del cuello y la base
+# de la placa NeckPlateHigh (z = -65 mm) apoyada en cuello_der.
+cabeza: {eje_giro_mm: [0.3, 71.9], base_mm: -65.0}
+colores:
+  estructura: 0.72 0.72 0.70 1
+  craneo: 0.86 0.86 0.83 1
+  engranaje: 0.95 0.75 0.2 1
+  mandibula: 0.92 0.5 0.18 1
+  dientes: 0.97 0.95 0.86 1
+  labio: 0.82 0.22 0.22 1
+  mejilla: 0.95 0.5 0.6 1
+  ceja: 0.15 0.55 0.25 1
+  frente: 0.5 0.82 0.35 1
+  ojo: 0.98 0.98 0.98 1
+  pupila: 0.06 0.06 0.08 1
+  parpado: 0.35 0.62 0.98 1
+  ojo_mecanismo: 0.18 0.35 0.8 1
+  piel: 0.93 0.8 0.7 1
+articulaciones:
+  mandibula: {padre: cabeza, pivote_mm: [-2.8, 42.8, -9.4], eje: [1.0, 0.0, 0.0], limite_rad: [0.0, 0.17453], signo: 1, positivo: 'baja, hacia atrás', artur: i02_head_jaw_joint}
+  labio_superior: {padre: cabeza, pivote_mm: [-13.6, -23.7, -25.6], eje: [-1.0, 0.0, 0.0], limite_rad: [0.0, 0.1], signo: 1, positivo: 'sube, hacia adelante', artur: i02_head_upper_lip_joint}
+  mejilla_der: {padre: cabeza, pivote_mm: [-41.6, -13.7, -52.3], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.33161, 0.31416], signo: 1, positivo: sube, artur: i02_head_right_cheek_joint}
+  mejilla_izq: {padre: cabeza, pivote_mm: [41.6, -13.7, -52.4], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.43633, 0.2618], signo: 1, positivo: sube, artur: i02_head_left_cheek_joint}
+  ojo_der_vertical: {padre: ojo_der_lateral, pivote_mm: [-25.0, -40.0, 11.3], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.2618, 0.2618], signo: 1, positivo: 'sube, hacia adelante', artur: i02_head_right_eye_vertical_joint}
+  ojo_izq_vertical: {padre: ojo_izq_lateral, pivote_mm: [25.4, -40.0, 11.3], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.34907, 0.17453], signo: 1, positivo: 'sube, hacia atrás', artur: i02_head_left_eye_vertical_joint}
+  ojo_der_lateral: {padre: cabeza, pivote_mm: [-34.9, -39.9, 8.2], eje: [0.0, 0.0, 1.0], limite_rad: [-0.17453, 0.17453], signo: 1, positivo: hacia la izq. del robot, artur: i02_head_right_eye_horizontal_joint}
+  ojo_izq_lateral: {padre: cabeza, pivote_mm: [35.3, -39.9, 8.2], eje: [0.0, 0.0, 1.0], limite_rad: [-0.17453, 0.17453], signo: 1, positivo: hacia la izq. del robot, artur: i02_head_left_eye_horizontal_joint}
+  parpado_der_sup: {padre: cabeza, pivote_mm: [-25.0, -40.0, 11.3], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.34907, 0.2618], signo: 1, positivo: 'sube, hacia atrás', artur: i02_head_right_top_eyelid_joint}
+  parpado_der_inf: {padre: cabeza, pivote_mm: [-25.0, -40.0, 11.3], eje: [1.0, 0.0, 0.0], limite_rad: [-0.2618, 0.17453], signo: 1, positivo: 'baja, hacia atrás', artur: i02_head_right_bottom_eyelid_joint}
+  parpado_izq_sup: {padre: cabeza, pivote_mm: [25.4, -40.0, 11.3], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.2618, 0.17453], signo: 1, positivo: 'sube, hacia atrás', artur: i02_head_left_top_eyelid_joint}
+  parpado_izq_inf: {padre: cabeza, pivote_mm: [25.4, -40.0, 11.3], eje: [1.0, 0.0, 0.0], limite_rad: [-0.17453, 0.17453], signo: 1, positivo: 'baja, hacia atrás', artur: i02_head_left_bottom_eyelid_joint}
+  ceja_der: {padre: cabeza, pivote_mm: [-37.6, -45.1, 43.8], eje: [0.0, -1.0, 0.0], limite_rad: [-0.17453, 0.43633], signo: 1, positivo: 'baja, hacia la izq. del robot', artur: i02_head_right_eyebrow_joint}
+  ceja_izq: {padre: cabeza, pivote_mm: [37.8, -43.6, 43.9], eje: [0.0, 1.0, 0.0], limite_rad: [-0.5236, 0.34907], signo: 1, positivo: 'baja, hacia la der. del robot', artur: i02_head_left_eyebrow_joint}
+  frente_der: {padre: cabeza, pivote_mm: [-11.1, -57.6, 63.6], eje: [0.0, -1.0, 0.0], limite_rad: [0.0, 0.34907], signo: 1, positivo: hacia la izq. del robot, artur: i02_head_right_forehead_joint}
+  frente_izq: {padre: cabeza, pivote_mm: [11.7, -57.6, 63.6], eje: [0.0, 1.0, 0.0], limite_rad: [0.0, 0.34907], signo: 1, positivo: hacia la der. del robot, artur: i02_head_left_forehead_joint}
+piezas:
+  JawV5: {stl: JawV5.stl, carpeta: i2Head, componente: null, eslabon: mandibula, pose_mm: [-58.077, 7.156, -96.891], rpy: [1.56962, -0.00034, 7.0e-05], grupo: mandibula, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.44}
+  BottomTeethV1: {stl: BottomTeethV1.stl, carpeta: i2Head, componente: null, eslabon: mandibula, pose_mm: [-28.067, -61.624, -74.531], rpy: [0.09825, 0.00046, 0.00073], grupo: dientes, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.26}
+  JawSupportV2#0: {stl: JawSupportV2.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[-14.0, -17.2, 0.0], [16.3, 85.1, 7.3]], eslabon: mandibula, pose_mm: [-44.407, 4.396, -44.231], rpy: [1.57037, -0.97901, -1.57048], grupo: mandibula, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.24}
+  JawSupportV2#1: {stl: JawSupportV2.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[20.5, -17.2, 0.0], [50.8, 85.1, 7.3]], eslabon: mandibula, pose_mm: [45.063, -16.144, -13.701], rpy: [1.57095, 0.97868, 1.57111], grupo: mandibula, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.25}
+  UpperLipV2: {stl: UpperLipV2.stl, carpeta: i2Head, componente: null, eslabon: labio_superior, pose_mm: [13.152, -63.533, -22.902], rpy: [3.14116, 0.00033, -3.14122], grupo: labio, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.18}
+  CheekPullerV3#0(der): {stl: CheekPullerV3.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[74.4, -23.8, -0.0], [89.1, 23.0, 9.8]], eslabon: mejilla_der, pose_mm: [-58.675, -29.576, 27.723], rpy: [-0.00073, 1.35923, -0.00063], grupo: mejilla, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.14}
+  CheekPullerV3#1(izq): {stl: CheekPullerV3.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[90.4, -23.8, 0.0], [105.1, 23.0, 9.8]], eslabon: mejilla_izq, pose_mm: [20.962, -29.628, -147.753], rpy: [-0.00186, -1.35904, 0.00217], grupo: mejilla, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.14}
+  EyebrowV3#0(der): {stl: EyebrowV3.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[-17.9, 3.7, 0.0], [17.9, 24.9, 14.3]], eslabon: ceja_der, pose_mm: [-33.495, -41.954, 28.371], rpy: [1.57133, 0.00022, -0.43725], grupo: ceja, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.2}
+  EyebrowV3#1(izq): {stl: EyebrowV3.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[-16.2, -21.2, 0.0], [19.6, -0.1, 14.3]], eslabon: ceja_izq, pose_mm: [31.974, -42.848, 53.282], rpy: [1.56257, 0.00379, 0.4786], grupo: ceja, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.46}
+  ForHeadsV4#0(der): {stl: ForHeadsV4.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[-8.4, -11.6, 0.0], [14.9, 1.0, 33.6]], eslabon: frente_der, pose_mm: [-12.899, -51.594, 66.356], rpy: [3.1412, 0.00052, -3.14122], grupo: frente, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.13}
+  ForHeadsV4#1(izq): {stl: ForHeadsV4.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[-9.2, 0.2, 0.0], [14.1, 12.8, 33.6]], eslabon: frente_izq, pose_mm: [19.144, -63.314, 66.356], rpy: [-3.14127, 0.0028, -3.14112], grupo: frente, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.18}
+  EyebrowSupportV3: {stl: EyebrowSupportV3.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [0.2, -23.25, 54.38], rpy: [3.14143, -0.00047, -7.0e-05], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.41}
+  ForHeadSupportV2: {stl: ForHeadSupportV2.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-41.73, -37.65, 54.37], rpy: [-0.0001, -0.00016, -0.00044], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.34}
+  FaceHolderLeftV5: {stl: FaceHolderLeftV5.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [31.82, 0.01, -32.04], rpy: [0.00029, 0.00044, -0.00076], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.37}
+  FaceHolderRightV5: {stl: FaceHolderRightV5.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-36.46, 0.05, -32.05], rpy: [0.00018, 0.00066, 0.00052], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.37}
+  GearHolderV3: {stl: GearHolderV3.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-26.7, -5.35, -32.11], rpy: [-0.00031, -0.00013, -0.00026], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.45}
+  JawHingeV4#0: {stl: JawHingeV4.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[0.0, 0.0, 0.0], [30.8, 34.9, 19.7]], eslabon: cabeza, pose_mm: [30.97, 15.86, -1.15], rpy: [1.88229, 1.56969, 1.88257], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.19}
+  JawHingeV4#1: {stl: JawHingeV4.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[34.1, 0.0, 0.0], [64.9, 34.9, 19.7]], eslabon: cabeza, pose_mm: [-30.39, 15.86, -65.99], rpy: [2.99204, -1.5699, -2.99241], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.18}
+  MainGearV2: {stl: MainGearV2.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [0.74, 72.13, -41.29], rpy: [-0.00042, -0.00087, 3.13948], grupo: engranaje, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.33}
+  RingV2: {stl: RingV2.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-21.73, 49.77, -17.56], rpy: [0.00044, 6.0e-05, 0.00153], grupo: engranaje, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.22}
+  NeckPlateHighV2: {stl: NeckPlateHighV2.stl, carpeta: Neck, componente: null, eslabon: cabeza, pose_mm: [-53.35, 99.13, -41.28], rpy: [-3.14095, 0.00012, -0.00202], grupo: estructura, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.66}
+  TopTeethV3: {stl: TopTeethV3.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-28.33, -35.44, -42.62], rpy: [-3.14136, 0.00072, 0.0002], grupo: dientes, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.27}
+  TeethTopHolderV3: {stl: TeethTopHolderV3.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [0.92, -23.51, -32.26], rpy: [-3.1413, -0.00025, 0.00045], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.34}
+  EarLockV1#0: {stl: EarLockV1.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[0.4, 15.7, 0.0], [95.2, 79.8, 12.7]], eslabon: cabeza, pose_mm: [-60.39, 0.04, 48.53], rpy: [-1.13559, 1.57041, -1.13568], grupo: craneo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.27}
+  LowBackV5: {stl: LowBackV5.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-68.02, 128.27, 25.42], rpy: [-3.14081, 0.00065, -0.00064], grupo: craneo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.65}
+  TopskullFrontV1#0(izq): {stl: TopskullFrontV1.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[28.1, 0.0, 0.0], [66.0, 88.8, 57.0]], eslabon: cabeza, pose_mm: [0.08, -54.34, 138.38], rpy: [0.12066, 1.56994, 0.11743], grupo: craneo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.43}
+  TopskullFrontV1#1(der): {stl: TopskullFrontV1.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[67.3, 0.0, 0.0], [105.3, 88.8, 57.0]], eslabon: cabeza, pose_mm: [-0.21, -54.3, 4.9], rpy: [1.24795, -1.56885, -1.2454], grupo: craneo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.44}
+  TopskullFrontV1#2(izq): {stl: TopskullFrontV1.stl, carpeta: i2Head, componente: 2, bbox_stl_mm: [[0.0, 14.6, 0.0], [39.0, 79.4, 51.1]], eslabon: cabeza, pose_mm: [53.36, -58.11, 88.26], rpy: [3.13553, 0.78296, -3.14079], grupo: craneo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.38}
+  TopskullFrontV1#3(der): {stl: TopskullFrontV1.stl, carpeta: i2Head, componente: 3, bbox_stl_mm: [[94.4, 14.6, 0.0], [133.4, 79.4, 51.1]], eslabon: cabeza, pose_mm: [41.2, -58.18, -5.73], rpy: [3.13546, -0.78227, 3.14062], grupo: craneo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.39}
+  Eye-L-BaseV5: {stl: Eye-L-BaseV5.stl, carpeta: i2Eyes, componente: null, eslabon: cabeza, pose_mm: [36.179, -8.967, -12.045], rpy: [-0.00098, 0.01453, 0.01563], grupo: estructura, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.85}
+  Eye-R-BaseV5: {stl: Eye-R-BaseV5.stl, carpeta: i2Eyes, componente: null, eslabon: cabeza, pose_mm: [-35.901, -8.967, -12.075], rpy: [-0.00021, -0.01798, -0.01542], grupo: estructura, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.86}
+  Eye-L-AllPartsV2#1(globo): {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 1, bbox_stl_mm: [[15.5, 29.8, 0.0], [46.9, 61.1, 19.9]], eslabon: ojo_izq_vertical, pose_mm: [5.309, -33.181, -34.714], rpy: [1.571583, -0.02445, -0.004866], grupo: ojo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.78}
+  Eye-L-AllPartsV2#2: {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 2, bbox_stl_mm: [[-20.4, -14.1, 0.0], [3.0, 9.7, 13.4]], eslabon: ojo_izq_vertical, pose_mm: [44.069, -46.311, 8.246], rpy: [-1.482893, 0.00294, -0.001726], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.76}
+  Eye-L-AllPartsV2#3(parpado_inf): {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 3, bbox_stl_mm: [[-26.3, 16.5, 0.0], [13.1, 39.0, 18.7]], eslabon: parpado_izq_inf, pose_mm: [40.969, -37.66, -24.614], rpy: [1.553928, 0.025946, -0.00225], grupo: parpado, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.7}
+  Eye-L-AllPartsV2#4(parpado_sup): {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 4, bbox_stl_mm: [[-25.9, 41.2, 0.0], [13.4, 63.5, 18.7]], eslabon: parpado_izq_sup, pose_mm: [42.789, -35.741, -32.525], rpy: [1.596886, -0.029674, 0.001701], grupo: parpado, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.69}
+  Eye-L-AllPartsV2#11: {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 11, bbox_stl_mm: [[29.7, -31.1, 0.0], [34.7, -8.5, 6.8]], eslabon: ojo_izq_lateral, pose_mm: [15.389, -72.075, 7.376], rpy: [0.00049, 0.00664, 1.56647], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.46}
+  Eye-L-AllPartsV2#12: {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 12, bbox_stl_mm: [[20.2, -21.2, 0.0], [24.2, -12.4, 3.0]], eslabon: ojo_izq_vertical, pose_mm: [18.479, -50.481, 33.596], rpy: [0.09236, 1.5686, 1.665656], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.45}
+  Eye-L-AllPartsV2#13: {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 13, bbox_stl_mm: [[44.8, -27.4, 0.0], [50.5, -3.7, 4.0]], eslabon: ojo_izq_vertical, pose_mm: [37.119, -15.081, -38.804], rpy: [0.091862, -1.5679, -0.092705], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.17}
+  Eye-L-AllPartsV2#15(base_lateral): {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 15, bbox_stl_mm: [[16.6, -27.4, 0.0], [42.5, 27.8, 5.9]], eslabon: cabeza, pose_mm: [57.579, -15.077, -28.585], rpy: [-3.03534, -1.56783, 3.04317], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.2}
+  Eye-R-AllPartsV2#1(globo): {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 1, bbox_stl_mm: [[-41.1, 29.8, 0.0], [-9.7, 61.1, 19.9]], eslabon: ojo_der_vertical, pose_mm: [-10.357, -32.951, -34.324], rpy: [1.57145, 0.0135, 0.014586], grupo: ojo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.79}
+  Eye-R-AllPartsV2#2: {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 2, bbox_stl_mm: [[2.8, -14.1, 0.0], [26.2, 9.7, 13.4]], eslabon: ojo_der_vertical, pose_mm: [-49.467, -46.231, 8.156], rpy: [-1.48667, -0.01048, -0.006434], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.76}
+  Eye-R-AllPartsV2#3(parpado_inf): {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 3, bbox_stl_mm: [[-7.3, 16.5, 0.0], [32.1, 39.0, 18.7]], eslabon: parpado_der_inf, pose_mm: [-46.387, -37.76, -24.724], rpy: [1.551999, -0.022576, 0.005661], grupo: parpado, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.7}
+  Eye-R-AllPartsV2#4(parpado_sup): {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 4, bbox_stl_mm: [[-7.7, 41.2, 0.0], [31.7, 63.5, 18.7]], eslabon: parpado_der_sup, pose_mm: [-48.637, -35.981, -32.205], rpy: [1.593832, 0.041644, 0.003012], grupo: parpado, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.7}
+  Eye-R-AllPartsV2#11: {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 11, bbox_stl_mm: [[-28.9, -31.1, 0.0], [-23.9, -8.5, 6.8]], eslabon: ojo_der_lateral, pose_mm: [-14.827, -66.175, 7.256], rpy: [-0.00087, -0.00497, -1.56123], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.46}
+  Eye-R-AllPartsV2#12: {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 12, bbox_stl_mm: [[-18.4, -21.2, 0.0], [-14.4, -12.4, 3.0]], eslabon: ojo_der_vertical, pose_mm: [-17.847, -50.131, 27.786], rpy: [-3.06381, -1.56074, 1.498086], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.45}
+  Eye-R-AllPartsV2#13: {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 13, bbox_stl_mm: [[-44.7, -27.4, 0.0], [-39.0, -3.7, 4.0]], eslabon: ojo_der_vertical, pose_mm: [-36.807, -15.101, -33.034], rpy: [-0.0733, 1.56972, -0.073264], grupo: ojo_mecanismo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.17}
+  Eye-R-AllPartsV2#15(base_lateral): {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 15, bbox_stl_mm: [[-36.7, -27.4, 0.0], [-10.8, 27.8, 5.9]], eslabon: cabeza, pose_mm: [-57.201, -15.077, -22.805], rpy: [-3.09421, 1.56583, -3.10324], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.2}
+  TopskullV5#0(izq): {stl: TopskullV5.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[-37.8, 74.1, -0.0], [95.9, 138.0, 53.6]], eslabon: cabeza, pose_mm: [-34.29, 18.51, -8.97], rpy: [0.65466, -0.79277, -1.31058], grupo: craneo, capa: mecanismo, origen: oficial, confianza: baja, error_mm: 1.14, usar: false, nota: 'tapa superior: alineación de confianza baja (1-4 mm); se deja fuera y la cabeza queda abierta arriba'}
+  TopskullV5#1(der): {stl: TopskullV5.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[-46.8, 57.5, -0.0], [82.5, 112.1, 53.6]], eslabon: cabeza, pose_mm: [16.15, 35.62, 1.87], rpy: [0.88302, 0.29116, 1.63742], grupo: craneo, capa: mecanismo, origen: oficial, confianza: baja, error_mm: 1.11, usar: false, nota: 'tapa superior: alineación de confianza baja (1-4 mm); se deja fuera y la cabeza queda abierta arriba'}
+  TopBackskullV4#0(izq): {stl: TopBackskullV4.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[1.0, 27.7, 0.0], [134.9, 81.7, 54.3]], eslabon: cabeza, pose_mm: [19.1, -9.17, 51.79], rpy: [2.42103, 0.32789, 1.95488], grupo: craneo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.69}
+  TopBackskullV4#1(der): {stl: TopBackskullV4.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[0.0, 0.0, 0.0], [133.6, 53.0, 54.3]], eslabon: cabeza, pose_mm: [10.21, 123.7, 24.8], rpy: [2.41801, -0.3429, -1.94172], grupo: craneo, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.6}
+  SkullServoFixV5: {stl: SkullServoFixV5.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [0.54, 39.95, 27.88], rpy: [-0.00031, -0.00013, -0.00026], grupo: estructura, capa: mecanismo, origen: oficial, confianza: media, error_mm: null}
+  Pupila-der: {obj: i02_head_right_eye_vertical_visual_2.obj, eslabon: ojo_der_vertical, pose_mm: [-34.813, -49.596, 11.433], rpy: [0.0, 0.0, -0.0], escala: 0.10604, grupo: pupila, capa: mecanismo, origen: artur, confianza: media, nota: cámara-pupila del ojo (i02.head.eyeCamera) en el modelo de Artur; la STL oficial del iris no tiene equivalente en su ensamble}
+  Pupila-izq: {obj: i02_head_left_eye_vertical_visual_2.obj, eslabon: ojo_izq_vertical, pose_mm: [35.224, -49.596, 11.433], rpy: [0.0, 0.0, -0.0], escala: 0.10604, grupo: pupila, capa: mecanismo, origen: artur, confianza: media, nota: cámara-pupila del ojo (i02.head.eyeCamera) en el modelo de Artur; la STL oficial del iris no tiene equivalente en su ensamble}
