@@ -2,6 +2,7 @@
 # Baja las mallas de la i2Head (no van en git: licencia CC BY-NC del diseño InMoov) y corta las STL
 # que traen varias piezas juntas. Se corre al construir el contenedor ros.
 # Destino: paquete ROS "inmoov_i2head" en $1 (por defecto /opt/modelos), con ensamble.yaml al lado.
+# La piel (piel_cara.stl, piel_mandibula.stl) la hace otra etapa del Dockerfile (piel/generar_piel.py).
 set -euo pipefail
 PREFIJO="${1:-/opt/modelos}"
 AQUI="$(cd "$(dirname "$0")" && pwd)"

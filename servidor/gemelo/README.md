@@ -25,7 +25,7 @@ flowchart LR
    Si el panel de ajustes del visor tapa la cara, ciérralo con la **X**.
 3. Mueve los controles: la cara de la derecha se mueve.
    **Lo que ves son las piezas impresas de la i2Head**, la cabeza del lab, en su lugar real: mandíbula (naranjo), labio (rojo), mejillas (rosado), cejas y frente (verde), párpados (azul), ojos (blanco), sobre la estructura gris. Cada servo mueve su pieza; la pieza gira menos que el servo porque la mueve una biela.
-   **Piel y mecanismo:** en el panel de ajustes del visor, bajo *Custom layers*, el ojo de **Piel (silicona)** prende y apaga la piel. Con la i2Head la piel todavía no está modelada, así que solo se ve el **Mecanismo (piezas impresas)**.
+   **Piel y mecanismo:** en el panel de ajustes del visor, bajo *Custom layers*, el ojo de **Piel (silicona)** prende y apaga la piel (sacada de los moldes oficiales, con los ojos y la boca abiertos); con ella apagada se ve el **Mecanismo (piezas impresas)** y el cuello.
 4. Escribe un nombre (por ejemplo `contento`) y tu nombre, y aprieta **Guardar**. Queda en `config/expresiones.yaml`.
 5. **Probar** pasa suave a una expresión guardada.
 
@@ -58,9 +58,10 @@ Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Dock
 - Las expresiones que se guardan quedan en `config/expresiones.yaml` del servidor, fuera de git. Para sumarlas al repo, copia el archivo y ábrelo en un PR.
 - El editor nunca manda un ángulo fuera de los límites de `servos.yaml`.
 - El tema `inmoov/servos/pose` está en el [contrato MQTT](../../docs/especificaciones/contrato-mqtt.md).
-- La cara usa la **i2Head** (`GEMELO_MODELO=i2head`, por defecto): 50 piezas de las STL oficiales de inmoov.fr, ubicadas con el ensamble de Artur Fedjukevits, más 2 pupilas de su modelo. Origen, licencias, confianza de cada pieza y lo que falta (piel, tapa superior) en [`ros/modelos/i2head/README.md`](ros/modelos/i2head/README.md). El contenedor `ros` baja las mallas al construirse (unos 37 MB); no van a git.
+- La cara usa la **i2Head** (`GEMELO_MODELO=i2head`, por defecto): 68 piezas de las STL oficiales de inmoov.fr (cabeza y cuello), 2 pupilas del modelo de Artur Fedjukevits y la piel, que el contenedor `ros` **genera** de los moldes al construirse. Origen, licencias, confianza de cada pieza y cómo se hace la piel en [`ros/modelos/i2head/README.md`](ros/modelos/i2head/README.md). Ninguna malla va a git.
+- La base del cuello de Vicente (6 STL del lab, no públicas) se monta desde una carpeta del servidor: `GEMELO_PIEZAS_LAB` en `.env` ([`ros/modelos/lab/README.md`](ros/modelos/lab/README.md)). Sin ella el cuello sale sin esa base.
 - Con `GEMELO_MODELO=i2head`, `generar_urdf.py --factores /tmp/factores.json` deja el rango de cada servo y de su pieza, y `puente.py` convierte el ángulo del servo al de la pieza (neutro → reposo, `max` → tope superior, `min` → tope inferior). Los límites del URDF son los de la pieza.
 - Alternativas: `GEMELO_MODELO=clasica` (cabeza InMoov clásica, [`ros/modelos/inmoov_clasica`](ros/modelos/inmoov_clasica/README.md)) o `cajas` (solo cajas, sin descargar nada).
-- El cuello real usa dos servos laterales que trabajan juntos y su base la diseñó Vicente: mientras llega ese CAD, el cuello son tres cilindros grises; el reto E1-6 corrige esa cinemática.
+- Cuello con la cinemática real (i2head): base → asiente → alabeo → giro arriba. Los dos servos laterales dan un solo alabeo (el puente los promedia) y el de giro es de 270° (`carrera_grados` en `servos.yaml`). Detalle en el README del modelo; los otros dos modelos siguen con la cadena aproximada (reto E1-6).
 
 Up: [documentación](../../docs/README.md)
