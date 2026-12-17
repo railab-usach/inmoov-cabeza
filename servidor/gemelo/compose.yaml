@@ -32,7 +32,7 @@ services:
     image: ghcr.io/lichtblick-suite/lichtblick:latest
     restart: unless-stopped
     volumes:
-      - ./visor/layout-cara.json:/lichtblick/default-layout.json:ro   # abre directo en la cara
+      - ./visor:/lichtblick   # carpeta, no archivo: así un git pull se ve al reiniciar (default-layout.json = vista de la cara)
     ports:
       - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${VISOR_PUERTO:-8090}:8080"
 

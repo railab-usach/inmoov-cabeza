@@ -48,10 +48,10 @@ Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Dock
 |---|---|---|
 | `mqtt` | `eclipse-mosquitto:2.0.22` | 1884 (`GEMELO_MQTT_PORT`, temporal hasta S-05) |
 | `ros` | `ros:jazzy-ros-base` + `robot_state_publisher` + `foxglove_bridge` | 8765 (`PUENTE_PUERTO`) |
-| `visor` | `ghcr.io/lichtblick-suite/lichtblick` + vista `visor/layout-cara.json` | 8090 (`VISOR_PUERTO`) |
+| `visor` | `ghcr.io/lichtblick-suite/lichtblick` + vista `visor/default-layout.json` | 8090 (`VISOR_PUERTO`) |
 | `editor` | `python:3.12-slim` + `paho-mqtt` 2.1.0 + `PyYAML` 6.0.2 | 8091 (`EDITOR_PUERTO`) |
 
-- El visor abre directo en la cara con `visor/layout-cara.json`. Un navegador que ya guardó otra vista la conserva: se borra en *Layouts*.
+- El visor abre directo en la cara con `visor/default-layout.json`. Un navegador que ya guardó otra vista la conserva: se borra en *Layouts*.
 - Dos capas, mismos marcos: `/robot_description` lleva el mecanismo (de ahí salen los `/tf` de `robot_state_publisher`) y `/piel_description` la piel (`publicar_capa.py`, sin `/tf` propio). Las dos usan los mismos eslabones, así que la piel se mueve con los mismos `/joint_states` sin duplicar marcos. Las separa `generar_urdf.py --capa mecanismo|piel|todo`. Una vista guardada antes de las capas no muestra la piel: bórrala en *Layouts*.
 - `foxglove_bridge` 3.6.3 solo acepta el protocolo `foxglove.sdk.v1`; Lichtblick lo soporta.
 - Las expresiones que se guardan quedan en `config/expresiones.yaml` del servidor, fuera de git. Para sumarlas al repo, copia el archivo y ábrelo en un PR.
