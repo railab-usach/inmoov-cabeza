@@ -24,6 +24,7 @@ flowchart LR
 2. Abre `http://hp-node-01:8091` en el navegador (si el nombre corto no resuelve, usa el nombre completo que muestra Tailscale, `hp-node-01.<tu-tailnet>.ts.net`).
    Si el panel de ajustes del visor tapa la cara, ciérralo con la **X**.
 3. Mueve los controles: la cara de la derecha se mueve.
+   **Piel y mecanismo:** como en la cabeza real, la piel de silicona recubre las piezas impresas que mueven los servos. En el panel de ajustes del visor, bajo *Custom layers*, el ojo de **Piel (silicona)** la apaga y deja ver el **Mecanismo (piezas impresas)**; otro clic la vuelve a mostrar.
 4. Escribe un nombre (por ejemplo `contento`) y tu nombre, y aprieta **Guardar**. Queda en `config/expresiones.yaml`.
 5. **Probar** pasa suave a una expresión guardada.
 
@@ -51,6 +52,7 @@ Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Dock
 | `editor` | `python:3.12-slim` + `paho-mqtt` 2.1.0 + `PyYAML` 6.0.2 | 8091 (`EDITOR_PUERTO`) |
 
 - El visor abre directo en la cara con `visor/layout-cara.json`. Un navegador que ya guardó otra vista la conserva: se borra en *Layouts*.
+- Dos capas, mismos marcos: `/robot_description` lleva el mecanismo (de ahí salen los `/tf` de `robot_state_publisher`) y `/piel_description` la piel (`publicar_capa.py`, sin `/tf` propio). Las dos usan los mismos eslabones, así que la piel se mueve con los mismos `/joint_states` sin duplicar marcos. Las separa `generar_urdf.py --capa mecanismo|piel|todo`. Una vista guardada antes de las capas no muestra la piel: bórrala en *Layouts*.
 - `foxglove_bridge` 3.6.3 solo acepta el protocolo `foxglove.sdk.v1`; Lichtblick lo soporta.
 - Las expresiones que se guardan quedan en `config/expresiones.yaml` del servidor, fuera de git. Para sumarlas al repo, copia el archivo y ábrelo en un PR.
 - El editor nunca manda un ángulo fuera de los límites de `servos.yaml`.
