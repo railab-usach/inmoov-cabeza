@@ -28,6 +28,17 @@ Cada equipo tiene un archivo `.env`, que **no** se sube a git; en el repo va `.e
 | `BOCA_VENTANA_MS` | entero | `30` | ms | Ventana de la envolvente de la mandíbula |
 | `ORQ_URL` | texto | `http://hp-node-01:8080` | — | Adónde se suben las frases |
 
+## Gemelo digital (`servidor/gemelo/`, [ADR-0012](../decisiones/0012-gemelo-digital-de-la-cara.md))
+Lo lee `docker compose`; el ejemplo comentado está en [`servidor/gemelo/.env.ejemplo`](../../servidor/gemelo/.env.ejemplo).
+| Variable | Tipo | Por defecto | Qué controla |
+|---|---|---|---|
+| `BIND_IP` | texto | **obligatoria** | IP donde escuchan los servicios: la de Tailscale del servidor, o `127.0.0.1` para probar en tu computador |
+| `EDITOR_PUERTO` | entero | `8091` | Editor de expresiones (lo que se abre en el navegador) |
+| `VISOR_PUERTO` | entero | `8090` | Visor 3D Lichtblick |
+| `PUENTE_PUERTO` | entero | `8765` | `foxglove_bridge`, al que se conecta el visor |
+| `GEMELO_MQTT_PORT` | entero | `1884` | Broker propio del gemelo, distinto del de S-05 |
+| `LOG_LEVEL` | texto | `INFO` | Igual que en las comunes |
+
 ## Orquestador (`servidor/`)
 | Variable | Tipo | Por defecto | Unidad | Qué controla |
 |---|---|---|---|---|

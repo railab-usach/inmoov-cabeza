@@ -1,6 +1,7 @@
 # Gemelo digital de la cara (ADR-0012). Todo en contenedores: no instala nada en el servidor.
-# Uso: cp .env.ejemplo .env  (y poner BIND_IP)  →  docker compose up -d --build
-# Abre en el navegador: http://<servidor>:8081 (editor de expresiones) y :8080 (visor 3D).
+# Uso: cp .env.ejemplo .env  (y completa BIND_IP)  →  docker compose up -d --build
+# Abre en el navegador: http://<servidor>:8091 (editor de expresiones) y :8090 (visor 3D).
+# Todas las variables están explicadas en .env.ejemplo.
 name: inmoov-gemelo
 
 services:
@@ -10,7 +11,7 @@ services:
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     ports:
-      - "${BIND_IP:-127.0.0.1}:${MQTT_PUERTO:-1884}:1883"   # 1884 para no chocar con S-05
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${GEMELO_MQTT_PORT:-1884}:1883"   # 1884 para no chocar con S-05
 
   ros:
     build: ./ros
@@ -18,12 +19,13 @@ services:
     depends_on: [mqtt]
     environment:
       MQTT_HOST: mqtt
-      MQTT_PUERTO: "1883"
+      MQTT_PORT: "1883"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       - ../../config:/app/config:ro
       - ../../herramientas:/app/herramientas:ro
     ports:
-      - "${BIND_IP:-127.0.0.1}:8765:8765"   # foxglove_bridge (lo lee el visor)
+      - "${BIND_IP:?}:${PUENTE_PUERTO:-8765}:8765"   # foxglove_bridge (lo lee el visor)
 
   visor:
     image: ghcr.io/lichtblick-suite/lichtblick:latest
@@ -31,7 +33,7 @@ services:
     volumes:
       - ./visor/layout-cara.json:/lichtblick/default-layout.json:ro   # abre directo en la cara
     ports:
-      - "${BIND_IP:-127.0.0.1}:8080:8080"
+      - "${BIND_IP:?}:${VISOR_PUERTO:-8090}:8080"
 
   editor:
     build: ./editor
@@ -39,10 +41,11 @@ services:
     depends_on: [mqtt]
     environment:
       MQTT_HOST: mqtt
-      MQTT_PUERTO: "1883"
-      VISOR_PUERTO: "8080"
-      PUENTE_PUERTO: "8765"
+      MQTT_PORT: "1883"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      VISOR_PUERTO: ${VISOR_PUERTO:-8090}     # la página arma el enlace al visor con estos dos
+      PUENTE_PUERTO: ${PUENTE_PUERTO:-8765}
     volumes:
       - ../../config:/app/config   # escribe config/expresiones.yaml
     ports:
-      - "${BIND_IP:-127.0.0.1}:8081:8081"
+      - "${BIND_IP:?}:${EDITOR_PUERTO:-8091}:8081"

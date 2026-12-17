@@ -26,7 +26,7 @@ log = logging.getLogger("editor")
 candado = threading.Lock()
 
 cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-cliente.connect_async(os.environ.get("MQTT_HOST", "mqtt"), int(os.environ.get("MQTT_PUERTO", "1883")))
+cliente.connect_async(os.environ.get("MQTT_HOST", "mqtt"), int(os.environ.get("MQTT_PORT", "1883")))
 cliente.loop_start()
 
 
@@ -69,7 +69,7 @@ class Manejador(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/":
             html = PAGINA.read_text(encoding="utf-8")
-            html = html.replace("__VISOR_PUERTO__", os.environ.get("VISOR_PUERTO", "8080"))
+            html = html.replace("__VISOR_PUERTO__", os.environ.get("VISOR_PUERTO", "8090"))
             html = html.replace("__PUENTE_PUERTO__", os.environ.get("PUENTE_PUERTO", "8765"))
             self.responder(200, html.encode(), "text/html; charset=utf-8")
         elif self.path == "/api/servos":

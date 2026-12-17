@@ -60,7 +60,7 @@ def main() -> None:
         cliente = mqtt.Client()
     cliente.on_message = nodo.recibir
     cliente.on_connect = lambda c, *_: c.subscribe(TEMA, qos=0)
-    cliente.connect_async(os.environ.get("MQTT_HOST", "mqtt"), int(os.environ.get("MQTT_PUERTO", "1883")))
+    cliente.connect_async(os.environ.get("MQTT_HOST", "mqtt"), int(os.environ.get("MQTT_PORT", "1883")))
     cliente.loop_start()  # reintenta solo si el broker no está
     rclpy.spin(nodo)
 
