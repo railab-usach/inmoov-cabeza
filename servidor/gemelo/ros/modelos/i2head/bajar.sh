@@ -2,7 +2,8 @@
 # Baja las mallas de la i2Head (no van en git: licencia CC BY-NC del diseño InMoov) y corta las STL
 # que traen varias piezas juntas. Se corre al construir el contenedor ros.
 # Destino: paquete ROS "inmoov_i2head" en $1 (por defecto /opt/modelos), con ensamble.yaml al lado.
-# La piel (piel_cara.stl, piel_mandibula.stl) la hace otra etapa del Dockerfile (piel/generar_piel.py).
+# La piel (piel_cara.stl, piel_mandibula.stl) y los servos (servo_*.stl, mallas propias) los hace otra etapa del
+# Dockerfile (piel/generar_piel.py y servos/modelo_servo.py).
 set -euo pipefail
 PREFIJO="${1:-/opt/modelos}"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
@@ -14,7 +15,7 @@ OFICIAL="https://inmoov.fr/wp-content/uploads/stl"
 I2HEAD="BottomTeethV1 CheekPullerV3 EarLockV1 EyebrowSupportV3 EyebrowV3 FaceHolderLeftV5 FaceHolderRightV5
   ForHeadSupportV2 ForHeadsV4 GearHolderV3 JawHingeV4 JawSupportV2 JawV5 LowBackV5 MainGearV2 RingV2
   SkullServoFixV5 TeethTopHolderV3 TopBackskullV4 TopTeethV3 TopskullFrontV1 UpperLipV2
-  TopskullV5 ServoGearV2 JawPistonV1NoSupport"
+  TopskullV5 ServoGearV2 JawPistonV1NoSupport servoAdapterV1 servoHornAdapterV1 PCA9685ConnectV2 PCA9685supportV1"
 I2EYES="Eye-L-AllPartsV2 Eye-L-BaseV5 Eye-R-AllPartsV2 Eye-R-BaseV5"
 NECK="NeckPlateHighV2 NeckPlateV2 NeckV3 NeckJointLowerV5 NeckPistonSideV1 NeckPistonV2
   NeckPistonFrontV2 NeckPistonBaseFrontV1"

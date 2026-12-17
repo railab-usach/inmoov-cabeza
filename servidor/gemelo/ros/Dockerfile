@@ -1,9 +1,15 @@
-# Etapa «piel»: genera la piel de silicona de la i2Head desde los moldes oficiales (ver modelos/i2head/README.md).
-# Las STL salen de moldes CC BY-NC, así que no van a git: se hacen aquí (~10 s, ~1,5 GB de RAM) y solo se copian
-# las dos STL a la imagen final. Versiones fijadas, solo ruedas binarias (nada se compila).
+# Etapa «piel»: genera la piel de silicona de la i2Head desde los moldes oficiales y las mallas de los servos
+# (ver modelos/i2head/README.md).
+# Las STL de la piel salen de moldes CC BY-NC, así que no van a git: se hacen aquí (~10 s, ~1,5 GB de RAM); las de
+# los servos se generan aquí para no subir binarios. Solo se copian las STL a la imagen final.
+# Versiones fijadas, solo ruedas binarias (nada se compila).
 FROM python:3.12-slim AS piel
 RUN pip install --no-cache-dir --only-binary=:all: numpy==2.5.5 scipy==1.18.1 trimesh==5.2.5 \
       scikit-image==0.26.0 fast-simplification==0.2.0 pyyaml==6.0.2
+# Servos: mallas propias (CC0) desde las cotas de su ficha (modelos/i2head/servos); manifold3d hace las uniones.
+RUN pip install --no-cache-dir --only-binary=:all: manifold3d==4.0.0
+COPY modelos/i2head/servos/modelo_servo.py modelos/i2head/servos/servodim.py /opt/servos/
+RUN python3 /opt/servos/modelo_servo.py /opt/piel/salida
 COPY modelos/i2head/piel/generar_piel.py modelos/i2head/piel/parametros.yaml modelos/i2head/ensamble.yaml /opt/piel/
 RUN python3 /opt/piel/generar_piel.py /opt/piel/moldes /opt/piel/ensamble.yaml /opt/piel/parametros.yaml /opt/piel/salida
 
