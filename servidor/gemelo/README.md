@@ -1,0 +1,56 @@
+---
+title: Gemelo digital de la cara
+date: 2026-12-17
+tags: [gemelo, ros2, docker, expresiones]
+nivel: publico
+---
+# Gemelo digital de la cara
+
+Una copia en 3D de la cabeza del InMoov que se mueve igual que la real. Sirve para **diseñar expresiones y probar la animación sin tener el robot**, desde el navegador de cualquier computador conectado a la red del lab. Lo decide el [ADR-0012](../../docs/decisiones/0012-gemelo-digital-de-la-cara.md).
+
+```mermaid
+flowchart LR
+  T["Tu navegador"] -->|mueves un control| E["Editor :8081"]
+  E -->|"MQTT inmoov/servos/pose"| M["Mosquitto"]
+  M --> P["Puente → ROS 2<br/>/joint_states"]
+  P --> R["robot_state_publisher<br/>(URDF desde servos.yaml)"]
+  R --> F["foxglove_bridge :8765"]
+  F --> V["Visor 3D Lichtblick :8080"]
+  V --> T
+```
+
+## Cómo se usa (para todos)
+1. Conéctate a la red del lab con Tailscale ([guía](https://github.com/railab-usach/railab-servidor/blob/main/docs/guias/)).
+2. Abre `http://hp-node-01:8081` en el navegador.
+3. Mueve los controles: la cara de la derecha se mueve.
+4. Escribe un nombre (por ejemplo `contento`) y tu nombre, y aprieta **Guardar**. Queda en `config/expresiones.yaml`.
+5. **Probar** pasa suave a una expresión guardada.
+
+Los servos con `*` todavía no están calibrados: usan un rango provisorio de 90 ± 45° hasta el reto E1-2.
+
+## Cómo se levanta (quien administra el servidor)
+Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Docker.
+1. `cd inmoov-cabeza/servidor/gemelo`
+2. `cp .env.ejemplo .env` y pon en `BIND_IP` la IP de Tailscale del servidor (así no queda abierto a la red de la universidad).
+3. `docker compose up -d --build`
+4. Revisa con `docker compose ps` que los cuatro servicios estén `running`.
+
+## Palabras
+- **Gemelo digital:** un modelo en el computador que copia los movimientos del robot real.
+- **URDF:** archivo que describe las piezas del robot y cómo se mueven. Aquí se arma solo desde `config/servos.yaml`.
+- **ROS 2:** el sistema de mensajes estándar de la robótica. Aquí corre solo en el servidor, dentro de un contenedor.
+- **Contenedor:** una caja con un programa y todo lo que necesita, que se borra sin dejar rastro en el servidor.
+
+## Lo técnico
+| Servicio | Imagen | Puerto |
+|---|---|---|
+| `mqtt` | `eclipse-mosquitto:2.0.22` | 1884 (temporal, hasta S-05) |
+| `ros` | `ros:jazzy-ros-base` + `robot_state_publisher` + `foxglove_bridge` | 8765 |
+| `visor` | `ghcr.io/lichtblick-suite/lichtblick` | 8080 |
+| `editor` | `python:3.12-slim` + `paho-mqtt` 2.1.0 + `PyYAML` 6.0.2 | 8081 |
+
+- El editor nunca manda un ángulo fuera de los límites de `servos.yaml`.
+- El tema `inmoov/servos/pose` está en el [contrato MQTT](../../docs/especificaciones/contrato-mqtt.md).
+- La geometría es aproximada (cajas y esferas). El cuello real usa dos servos laterales que trabajan juntos; el reto E1-6 corrige esa cinemática.
+
+Up: [documentación](../../docs/README.md)

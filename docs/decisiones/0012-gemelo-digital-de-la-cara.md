@@ -26,8 +26,9 @@ Las expresiones, el parpadeo y la mirada (retos E1-4, E1-5 y E2-2) se escriben e
 **Opción C.** Un gemelo cinemático de la cabeza:
 1. **Un modelo, una fuente de verdad.** `herramientas/generar_urdf.py` arma el URDF desde [`config/servos.yaml`](../../config/servos.yaml): cada servo es una articulación con su rango. Al principio la geometría son cajas y esferas; las mallas de InMoov se agregan después, revisando su licencia ([RNF-09](../requisitos.md#rnf-09-licencias-claras)).
 2. **Mismo código, otra salida.** El borde escribe las poses en una interfaz de salida con dos implementaciones: `serial` (el Uno, [ADR-0006](0006-control-de-servos.md)) y `gemelo`, elegida con `SALIDA_SERVOS` en la configuración. La salida `gemelo` publica los 20 ángulos en el tema nuevo `inmoov/servos/pose` (25 Hz) del [contrato MQTT](../especificaciones/contrato-mqtt.md).
-3. **ROS 2 solo en el servidor.** Un nodo puente lee `inmoov/servos/pose` y publica `/joint_states`; `robot_state_publisher` y `foxglove_bridge` dejan el modelo listo para verlo en el navegador, desde el lab o por Tailscale.
-4. **Gazebo no**, mientras la simulación sea solo de la cara. Se reabre si se simula el cuerpo o la mano.
+3. **ROS 2 solo en el servidor, en contenedores.** Todo el gemelo es un `docker compose` (Mosquitto, ROS 2 Jazzy, visor y editor): no se instala nada más en `hp-node-01` y se borra sin dejar rastro. El servidor no tiene escritorio, así que todo se ve en el navegador de quien lo usa. Hay un **editor web de expresiones** con un control por servo que guarda cada expresión con nombre en `config/expresiones.yaml` ([guía](../../servidor/gemelo/README.md)).
+4. **ROS 2 solo en el servidor.** Un nodo puente lee `inmoov/servos/pose` y publica `/joint_states`; `robot_state_publisher` y `foxglove_bridge` dejan el modelo listo para verlo en el navegador, desde el lab o por Tailscale.
+5. **Gazebo no**, mientras la simulación sea solo de la cara. Se reabre si se simula el cuerpo o la mano.
 
 ```mermaid
 flowchart LR
@@ -52,6 +53,6 @@ flowchart LR
 - Nace el reto **E1-6 · gemelo digital** (★★, en [etapas](../etapas.md)): URDF desde `servos.yaml`, puente y visor. No depende de H1 ni de H2.
 - E1-4 y E1-5 se pueden empezar ya desde un laptop; la validación con 5 personas de RF-03 y RF-04 sigue siendo con la cabeza real (con el gemelo solo se hace un piloto).
 - El contrato MQTT suma `inmoov/servos/pose`. Para que el gemelo copie a la cabeza real en la feria, el borde puede publicar la pose a 5 Hz también con la salida `serial`.
-- Hay que confirmar cómo se instala ROS 2 en Ubuntu 26.04 o usar un contenedor (Docker no está instalado en `hp-node-01`).
+- ROS 2 Jazzy va en contenedor, así que no depende del Ubuntu 26.04 del servidor; hay que instalar Docker en `hp-node-01`.
 
 Relacionado: [ADR-0003](0003-mensajeria.md) · [ADR-0011](0011-la-mirada-se-cierra-en-la-pi.md) · [hoja de ruta](../hoja-de-ruta.md) · [índice de decisiones](README.md)

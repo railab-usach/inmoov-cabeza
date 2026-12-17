@@ -1,0 +1,46 @@
+# Gemelo digital de la cara (ADR-0012). Todo en contenedores: no instala nada en el servidor.
+# Uso: cp .env.ejemplo .env  (y poner BIND_IP)  →  docker compose up -d --build
+# Abre en el navegador: http://<servidor>:8081 (editor de expresiones) y :8080 (visor 3D).
+name: inmoov-gemelo
+
+services:
+  mqtt:
+    image: eclipse-mosquitto:2.0.22
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${MQTT_PUERTO:-1884}:1883"   # 1884 para no chocar con S-05
+
+  ros:
+    build: ./ros
+    restart: unless-stopped
+    depends_on: [mqtt]
+    environment:
+      MQTT_HOST: mqtt
+      MQTT_PUERTO: "1883"
+    volumes:
+      - ../../config:/app/config:ro
+      - ../../herramientas:/app/herramientas:ro
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8765:8765"   # foxglove_bridge (lo lee el visor)
+
+  visor:
+    image: ghcr.io/lichtblick-suite/lichtblick:latest
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8080:8080"
+
+  editor:
+    build: ./editor
+    restart: unless-stopped
+    depends_on: [mqtt]
+    environment:
+      MQTT_HOST: mqtt
+      MQTT_PUERTO: "1883"
+      VISOR_PUERTO: "8080"
+      PUENTE_PUERTO: "8765"
+    volumes:
+      - ../../config:/app/config   # escribe config/expresiones.yaml
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8081:8081"
