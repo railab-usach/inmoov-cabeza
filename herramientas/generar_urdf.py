@@ -10,8 +10,16 @@ Hay dos modelos (variable GEMELO_MODELO):
   PROVISIONAL: el lab armó la i2Head, que no tiene un ensamble publicado (reto E1-6).
 - cajas: solo cajas y esferas, sin descargar nada.
 
-Uso: GEMELO_MODELO=cajas uv run --with pyyaml herramientas/generar_urdf.py [servos.yaml] > inmoov_cabeza.urdf
+Dos capas (opción --capa), como la cabeza real: piezas impresas movidas por servos bajo una piel de silicona.
+- mecanismo: todo lo que no es piel (cuello, soportes, ojos, cajas de cejas, párpados, mejillas, labio y frente).
+- piel: lo que recubre (clasica: cráneo, cara, orejas y mandíbula; cajas: la caja de la cabeza y la mandíbula).
+- todo (por defecto): las dos juntas, como antes.
+Las dos capas tienen los mismos eslabones y articulaciones: el visor dibuja la piel sobre los mismos marcos /tf
+que publica el único robot_state_publisher (el de la capa mecanismo), así que no hay TF duplicados.
+
+Uso: GEMELO_MODELO=cajas uv run --with pyyaml herramientas/generar_urdf.py [servos.yaml] [--capa piel] > inmoov_cabeza.urdf
 """
+import argparse
 import math
 import os
 import sys
@@ -85,6 +93,11 @@ MALLAS = "package://inmoov_clasica/meshes"
 # poner GIRO_MALLA = "0 0 0".
 GIRO_MALLA = "-1.5708 0 0"
 
+# Qué va en la capa piel (el resto es mecanismo). Clasica: nombres de malla; cajas: servos cuya caja es piel.
+PIEL_CLASICA = {"skull", "earleftv1", "earrightv1", "face", "jaw"}
+PIEL_CAJAS = {"cuello_der", "mandibula"}
+CAPAS = ("todo", "mecanismo", "piel")
+
 COLORES = {"gris": "0.5 0.5 0.5 1", "piel": "0.93 0.82 0.72 1", "mejilla": "0.95 0.72 0.66 1", "labio": "0.75 0.4 0.4 1",
            "ojo": "0.95 0.95 0.95 1", "ceja": "0.2 0.15 0.1 1"}
 
@@ -108,26 +121,32 @@ def mas(a, b):
     return tuple(x + y for x, y in zip(a, b))
 
 
-def generar(servos: dict, modelo: str = "clasica") -> str:
+def generar(servos: dict, modelo: str = "clasica", capa: str = "todo") -> str:
     if modelo not in ("clasica", "cajas"):
         raise SystemExit(f"GEMELO_MODELO debe ser clasica o cajas, no {modelo!r}")
+    if capa not in CAPAS:
+        raise SystemExit(f"--capa debe ser una de {CAPAS}, no {capa!r}")
     faltan = set(PIEZAS) ^ set(servos)
     if faltan:
         raise SystemExit(f"servos.yaml y PIEZAS no calzan: {sorted(faltan)}")
-    partes = ['<?xml version="1.0"?>', '<robot name="inmoov_cabeza">', '<link name="base"/>']
+    robot = "inmoov_cabeza" if capa == "todo" else f"inmoov_cabeza_{capa}"
+    partes = ['<?xml version="1.0"?>', f'<robot name="{robot}">', '<link name="base"/>']
     for nombre, (padre, eje, xyz, forma, tam, color) in PIEZAS.items():
         s = servos[nombre]
         neutro = s.get("neutro") if s.get("neutro") is not None else 90
         lo = s.get("min") if s.get("min") is not None else neutro - 45
         hi = s.get("max") if s.get("max") is not None else neutro + 45
         vel = math.radians(s.get("vel_max_gps") or 60)
-        visual = forma_xml(forma, tam, color, CORRIMIENTO.get(nombre, (0, 0, 0)))
+        # visuales: (forma, tamaño, color, corrimiento, ¿es piel?)
+        visuales = [(forma, tam, color, CORRIMIENTO.get(nombre, (0, 0, 0)), nombre in PIEL_CAJAS)]
         if modelo == "clasica" and nombre == "cuello_der":  # la cabeza clásica reemplaza la caja
-            visual = "".join(forma_xml(m, None, c, mas(H, o)) for m, o, c in FIJAS_CLASICA)
+            visuales = [(m, None, c, mas(H, o), m in PIEL_CLASICA) for m, o, c in FIJAS_CLASICA]
         elif modelo == "clasica" and nombre in CLASICA:
-            pos, visuales = CLASICA[nombre]
+            pos, piezas = CLASICA[nombre]
             xyz = pos if padre != "cuello_der" else mas(H, pos)
-            visual = "".join(forma_xml(f, t, c, o) for f, t, o, c in visuales)
+            visuales = [(f, t, c, o, f in PIEL_CLASICA) for f, t, o, c in piezas]
+        visual = "".join(forma_xml(f, t, c, o) for f, t, c, o, es_piel in visuales
+                         if capa == "todo" or es_piel == (capa == "piel"))
         xyz = tuple(round(v, 5) for v in xyz)
         rpy = "0 0.09 0" if modelo == "clasica" and nombre == "mandibula" else "0 0 0"
         partes.append(f'<link name="{escape(nombre)}">{visual}</link>')
@@ -143,6 +162,9 @@ def generar(servos: dict, modelo: str = "clasica") -> str:
 
 
 if __name__ == "__main__":
-    ruta = Path(sys.argv[1] if len(sys.argv) > 1 else "config/servos.yaml")
-    datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
-    sys.stdout.write(generar(datos["servos"], os.environ.get("GEMELO_MODELO", "clasica")))
+    args = argparse.ArgumentParser(description="URDF del gemelo de la cara desde servos.yaml")
+    args.add_argument("servos", nargs="?", default="config/servos.yaml", type=Path)
+    args.add_argument("--capa", choices=CAPAS, default="todo", help="mecanismo, piel o todo (por defecto)")
+    a = args.parse_args()
+    datos = yaml.safe_load(a.servos.read_text(encoding="utf-8"))
+    sys.stdout.write(generar(datos["servos"], os.environ.get("GEMELO_MODELO", "clasica"), a.capa))
