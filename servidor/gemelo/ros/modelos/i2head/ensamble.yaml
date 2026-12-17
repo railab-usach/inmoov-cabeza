@@ -7,16 +7,19 @@
 #   stl + componente: STL oficial de inmoov.fr; si trae varias piezas, separar.py la corta y
 #   `componente` es el índice (de mayor a menor n.º de triángulos); bbox_stl_mm la identifica.
 #   obj: malla de Artur (escala 0.10604, sin equivalente oficial). usar: false = se deja fuera.
-#   eslabon: cabeza (fija) o el servo que la mueve. grupo: color. capa: mecanismo o piel.
-# articulaciones: un servo nuestro por articulación de Artur. pivote_mm y eje en el marco de arriba;
+#   origen: oficial (inmoov.fr), artur, lab (base del cuello de Vicente: no se descarga, ver ../lab/README.md)
+#   o moldes (la piel, que genera piel/generar_piel.py al construir el contenedor).
+#   eslabon: base, cabeza (fija), el servo que la mueve o una biela del cuello. grupo: color. capa: mecanismo o piel.
+# articulaciones: un servo nuestro por articulación. pivote_mm y eje en el marco de arriba;
 #   limite_rad = rango de la PIEZA (no del servo): la pieza gira mucho menos que el servo porque la
 #   mueve una biela. signo = +1 si subir el ángulo del servo lleva la pieza hacia «positivo»; -1 al revés.
-#   POR CALIBRAR (reto E1-2): hoy todos en +1.
+#   POR CALIBRAR (reto E1-2): hoy todos en +1. Cuello: relacion lineal en vez de topes (ver abajo).
 version: 1
-# La cabeza cuelga de cuello_der con un eslabón fijo «cabeza», girado +90° en Z para que la cara mire
-# hacia +X del robot, con el eje del MainGear (giro de la cabeza) sobre el eje del cuello y la base
-# de la placa NeckPlateHigh (z = -65 mm) apoyada en cuello_der.
-cabeza: {eje_giro_mm: [0.3, 71.9], base_mm: -65.0}
+# Cadena (física, como en el robot): base → cuello_adelante (cabeceo) → cuello_izq (alabeo) → cuello_der (fija:
+# copia opuesta de cuello_izq) → cuello_giro (giro, arriba: el servo va en la nuca y su ServoGear rueda sobre el
+# MainGear) → cabeza (fija, marco NewHead). La base del robot va sobre la mesa, bajo la rótula del cuello:
+# en el URDF, X robot = -Y NewHead (la cara mira a +X), Y robot = X NewHead, Z igual.
+base: {origen_mm: [0.4, 70.3, -246.9]}
 colores:
   estructura: 0.72 0.72 0.70 1
   craneo: 0.86 0.86 0.83 1
@@ -32,8 +35,23 @@ colores:
   parpado: 0.35 0.62 0.98 1
   ojo_mecanismo: 0.18 0.35 0.8 1
   piel: 0.93 0.8 0.7 1
+  base: 0.82 0.82 0.80 1
+  tapa: 0.91 0.60 0.23 1
+  azul: 0.21 0.33 0.78 1
+  rojo: 0.78 0.20 0.20 1
+  soporte_servo: 0.23 0.54 0.23 1
+  columna: 0.48 0.48 0.48 1
+  tornillo: 0.84 0.65 0.16 1
+  piston: 0.88 0.48 0.10 1
+  placa: 0.18 0.62 0.43 1
   iris: 0.30 0.55 0.85 1
 articulaciones:
+  # Cuello: relacion = rad de la pieza por rad del servo (paso de los tornillos helicoidales; giro: engranaje 1:1,
+  # y generar_urdf.py multiplica por carrera_grados/180 de servos.yaml: el servo de giro es de 270°).
+  cuello_adelante: {padre: base, pivote_mm: [0.4, 70.3, -65.8], eje: [1.0, 0.0, 0.0], limite_rad: [-0.349, 0.349], relacion: 0.37, signo: 1, positivo: baja la cara (asiente), fuente: Artur i01_head_neck_001/neck_joint ±20°; no medido}
+  cuello_izq: {padre: cuello_adelante, pivote_mm: [0.4, 70.3, -65.8], eje: [0.0, -1.0, 0.0], limite_rad: [-0.349, 0.349], relacion: 0.36, signo: 1, positivo: sube el lado izq. (inclina hacia el hombro der.), fuente: Artur ±20°; no medido}
+  cuello_der: {padre: cuello_izq, pivote_mm: [0.4, 70.3, -65.8], eje: [0.0, -1.0, 0.0], tipo: fija, acople: cuello_izq, relacion: 0.36, signo: -1, positivo: 'copia opuesta de cuello_izq: los dos pistones laterales dan un solo alabeo', fuente: acoplado}
+  cuello_giro: {padre: cuello_der, pivote_mm: [0.3, 71.9, -41.3], eje: [0.0, 0.0, 1.0], limite_rad: [-0.873, 1.047], relacion: 1.0, signo: 1, positivo: gira hacia la izq. del robot, fuente: Artur i01_head_rothead_joint (-1.047..0.873 en eje -Z); no medido}
   mandibula: {padre: cabeza, pivote_mm: [-2.8, 42.8, -9.4], eje: [1.0, 0.0, 0.0], limite_rad: [0.0, 0.17453], signo: 1, positivo: 'baja, hacia atrás', artur: i02_head_jaw_joint}
   labio_superior: {padre: cabeza, pivote_mm: [-13.6, -23.7, -25.6], eje: [-1.0, 0.0, 0.0], limite_rad: [0.0, 0.1], signo: 1, positivo: 'sube, hacia adelante', artur: i02_head_upper_lip_joint}
   mejilla_der: {padre: cabeza, pivote_mm: [-41.6, -13.7, -52.3], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.33161, 0.31416], signo: 1, positivo: sube, artur: i02_head_right_cheek_joint}
@@ -50,6 +68,13 @@ articulaciones:
   ceja_izq: {padre: cabeza, pivote_mm: [37.8, -43.6, 43.9], eje: [0.0, 1.0, 0.0], limite_rad: [-0.5236, 0.34907], signo: 1, positivo: 'baja, hacia la der. del robot', artur: i02_head_left_eyebrow_joint}
   frente_der: {padre: cabeza, pivote_mm: [-11.1, -57.6, 63.6], eje: [0.0, -1.0, 0.0], limite_rad: [0.0, 0.34907], signo: 1, positivo: hacia la izq. del robot, artur: i02_head_right_forehead_joint}
   frente_izq: {padre: cabeza, pivote_mm: [11.7, -57.6, 63.6], eje: [0.0, 1.0, 0.0], limite_rad: [0.0, 0.34907], signo: 1, positivo: hacia la der. del robot, artur: i02_head_left_forehead_joint}
+# bielas: pistones del cuello. Prismáticas que copian (mimic) una articulación: se corren a lo largo de su
+#   tornillo mm_por_rad milímetros por radián de la articulación que siguen (aproximación lineal: error axial
+#   < 0,5 mm en ±20°). eje = dirección del tornillo hacia arriba, en el marco NewHead.
+bielas:
+  piston_frontal: {padre: base, sigue: cuello_adelante, mm_por_rad: -46.0, pivote_mm: [0.7, 29.0, -147.2], eje: [0.0, 0.0, 1.0]}
+  piston_izq: {padre: base, sigue: cuello_izq, mm_por_rad: 36.0, pivote_mm: [46.0, 70.4, -127.0], eje: [-0.1505, 0.0472, 0.9875]}
+  piston_der: {padre: base, sigue: cuello_izq, mm_por_rad: -36.0, pivote_mm: [-45.4, 70.2, -126.9], eje: [0.1451, 0.0454, 0.9884]}
 piezas:
   JawV5: {stl: JawV5.stl, carpeta: i2Head, componente: null, eslabon: mandibula, pose_mm: [-58.077, 7.156, -96.891], rpy: [1.56962, -0.00034, 7.0e-05], grupo: mandibula, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.44}
   BottomTeethV1: {stl: BottomTeethV1.stl, carpeta: i2Head, componente: null, eslabon: mandibula, pose_mm: [-28.067, -61.624, -74.531], rpy: [0.09825, 0.00046, 0.00073], grupo: dientes, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.26}
@@ -69,9 +94,9 @@ piezas:
   GearHolderV3: {stl: GearHolderV3.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-26.7, -5.35, -32.11], rpy: [-0.00031, -0.00013, -0.00026], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.45}
   JawHingeV4#0: {stl: JawHingeV4.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[0.0, 0.0, 0.0], [30.8, 34.9, 19.7]], eslabon: cabeza, pose_mm: [30.97, 15.86, -1.15], rpy: [1.88229, 1.56969, 1.88257], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.19}
   JawHingeV4#1: {stl: JawHingeV4.stl, carpeta: i2Head, componente: 1, bbox_stl_mm: [[34.1, 0.0, 0.0], [64.9, 34.9, 19.7]], eslabon: cabeza, pose_mm: [-30.39, 15.86, -65.99], rpy: [2.99204, -1.5699, -2.99241], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.18}
-  MainGearV2: {stl: MainGearV2.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [0.74, 72.13, -41.29], rpy: [-0.00042, -0.00087, 3.13948], grupo: engranaje, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.33}
+  MainGearV2: {stl: MainGearV2.stl, carpeta: i2Head, componente: null, eslabon: cuello_der, pose_mm: [0.74, 72.13, -41.29], rpy: [-0.00042, -0.00087, 3.13948], grupo: engranaje, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.33}
   RingV2: {stl: RingV2.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-21.73, 49.77, -17.56], rpy: [0.00044, 6.0e-05, 0.00153], grupo: engranaje, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.22}
-  NeckPlateHighV2: {stl: NeckPlateHighV2.stl, carpeta: Neck, componente: null, eslabon: cabeza, pose_mm: [-53.35, 99.13, -41.28], rpy: [-3.14095, 0.00012, -0.00202], grupo: estructura, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.66}
+  NeckPlateHighV2: {stl: NeckPlateHighV2.stl, carpeta: Neck, componente: null, eslabon: cuello_der, pose_mm: [-53.35, 99.13, -41.28], rpy: [-3.14095, 0.00012, -0.00202], grupo: estructura, capa: mecanismo, origen: oficial, confianza: media, error_mm: 0.66}
   TopTeethV3: {stl: TopTeethV3.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [-28.33, -35.44, -42.62], rpy: [-3.14136, 0.00072, 0.0002], grupo: dientes, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.27}
   TeethTopHolderV3: {stl: TeethTopHolderV3.stl, carpeta: i2Head, componente: null, eslabon: cabeza, pose_mm: [0.92, -23.51, -32.26], rpy: [-3.1413, -0.00025, 0.00045], grupo: estructura, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.34}
   EarLockV1#0: {stl: EarLockV1.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[0.4, 15.7, 0.0], [95.2, 79.8, 12.7]], eslabon: cabeza, pose_mm: [-60.39, 0.04, 48.53], rpy: [-1.13559, 1.57041, -1.13568], grupo: craneo, capa: mecanismo, origen: oficial, confianza: alta, error_mm: 0.27}
@@ -112,3 +137,23 @@ piezas:
   JawPistonV1NoSupport#0(varilla): {stl: JawPistonV1NoSupport.stl, carpeta: i2Head, componente: 0, bbox_stl_mm: [[-11.9, 8.5, 0.0], [12.5, 32.6, 34.6]], eslabon: cabeza, pose_mm: [-31.333, 86.912, 17.97], rpy: [3.14159, 0.0, 0.10472], grupo: mandibula, capa: mecanismo, origen: oficial, confianza: media, error_mm: null, nota: varilla helicoidal (la mueve el servo de mandíbula)}
   Eye-L-AllPartsV2#0(iris): {stl: Eye-L-AllPartsV2.stl, carpeta: i2Eyes, componente: 0, bbox_stl_mm: [[25.2, 7.6, 0.0], [42.9, 25.2, 1.2]], eslabon: ojo_izq_vertical, pose_mm: [1.663, -51.256, -5.787], rpy: [1.57158, -0.02445, -0.00487], grupo: iris, capa: mecanismo, origen: oficial, confianza: media, error_mm: null, nota: iris del ojo izquierdo}
   Eye-R-AllPartsV2#0(iris): {stl: Eye-R-AllPartsV2.stl, carpeta: i2Eyes, componente: 0, bbox_stl_mm: [[-37.1, 7.6, 0.0], [-19.5, 25.2, 1.2]], eslabon: ojo_der_vertical, pose_mm: [-6.852, -50.991, -5.357], rpy: [1.57145, 0.0135, 0.01459], grupo: iris, capa: mecanismo, origen: oficial, confianza: media, error_mm: null, nota: iris del ojo derecho}
+  # Cuello: base de Vicente (origen: lab, no se descargan: carpeta GEMELO_PIEZAS_LAB) y piezas oficiales de Neck/.
+  SoporteGeneralCabeza: {stl: 04_SoporteGeneralCabeza.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [-63.85, -34.9, -192.712], rpy: [0.0, 0.0, 0.0], grupo: base, capa: mecanismo, origen: lab, confianza: alta, nota: pose = la del STL (marco común de Vicente)}
+  TapaTraseraSoporteGeneralCabeza: {stl: 06_TapaTraseraSoporteGeneralCabeza.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [-63.85, -34.9, -192.712], rpy: [0.0, 0.0, 0.0], grupo: tapa, capa: mecanismo, origen: lab, confianza: alta, nota: pose = la del STL}
+  SoporteColumnaCervical: {stl: 05_SoporteColumnaCervical.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [-63.85, -34.9, -192.712], rpy: [0.0, 0.0, 0.0], grupo: azul, capa: mecanismo, origen: lab, confianza: alta, nota: pose = la del STL}
+  SoporteEstructuralServoCuello#der: {stl: 03_SoporteEstructuralServoCuello.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [-63.85, -34.9, -192.712], rpy: [0.0, 0.0, 0.0], grupo: rojo, capa: mecanismo, origen: lab, confianza: alta, nota: pose = la del STL}
+  SoporteEstructuralServoCuello#izq: {stl: 03_SoporteEstructuralServoCuello.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [-23.95, -34.9, -192.712], rpy: [0.0, 0.0, 0.0], grupo: rojo, capa: mecanismo, origen: lab, confianza: media, nota: 'copia: la placa es simétrica (0,2 mm) y va al otro lado del servo central, x espejo de 44,3 a 84,2'}
+  SoporteServoCuello#der: {stl: 02_SoporteServoCuello.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [-63.85, -34.9, -192.712], rpy: [0.0, 0.0, 0.0], grupo: soporte_servo, capa: mecanismo, origen: lab, confianza: alta, nota: 'pose = la del STL; pivota libre en eje Y (agujeros de la pared y la tapa): fijo como aproximación'}
+  SoporteServoCuello#izq: {stl: 02_SoporteServoCuello.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [64.65, 173.1, -192.712], rpy: [0.0, 0.0, 3.14159], grupo: soporte_servo, capa: mecanismo, origen: lab, confianza: media, nota: 'copia girada 180° en Z (pieza simétrica en Y, 0,3 mm); pivota libre'}
+  PistonBaseSideModificado#der: {stl: 01_PistonBaseSideModificado.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [-63.85, -34.9, -192.712], rpy: [0.0, 0.0, 0.0], grupo: engranaje, capa: mecanismo, origen: lab, confianza: alta, nota: pose = la del STL; gira con el horn del servo cuello_der}
+  PistonBaseSideModificado#izq: {stl: 01_PistonBaseSideModificado.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [64.65, 172.5, -192.712], rpy: [0.0, 0.0, 3.14159], grupo: engranaje, capa: mecanismo, origen: lab, confianza: media, nota: copia girada 180° en Z; gira con el horn de cuello_izq}
+  SoporteServoCuello#centro: {stl: 02_SoporteServoCuello.stl, carpeta: lab, componente: null, eslabon: base, pose_mm: [104.4, 19.871, -220.566], rpy: [0.0, -0.14076, 1.5708], grupo: soporte_servo, capa: mecanismo, origen: lab, confianza: baja, nota: 'tercera copia: girada 90° en Z con los pivotes en los agujeros r 7,75 de las placas rojas; la inclinación (0.3°) y el lado del eje salen de pedir que el tornillo frontal llegue al socket del NeckPlate. Sin el CAD no se ve si el eje va hacia atrás o adelante del pivote'}
+  NeckV3: {stl: NeckV3.stl, carpeta: Neck, componente: null, eslabon: base, pose_mm: [-19.75, 103.5, -83.112], rpy: [3.14159, 0.0, 0.0], grupo: columna, capa: mecanismo, origen: oficial, confianza: alta, nota: 'orejas (agujeros Ø4, 48,4 mm) sobre los 2 agujeros Ø4 (48,5 mm) de la pieza azul; arco cóncavo R≈92 sobre el convexo R≈89; lengüeta sobre el escalón. Invertida, como en Artur'}
+  NeckJointLowerV5: {stl: NeckJointLowerV5.stl, carpeta: Neck, componente: null, eslabon: base, pose_mm: [23.29, 90.121, -108.06], rpy: [0.00047, -0.00046, -3.14156], grupo: columna, capa: mecanismo, origen: oficial, confianza: media, nota: 'tubo Ø30 dentro de la manga de NeckV3 (Ø30,4), coaxial; la bola R 21,75 es la rótula del cuello. Profundidad y giro propio según Artur'}
+  NeckPistonSideV1#der: {stl: NeckPistonSideV1.stl, carpeta: Neck, componente: null, eslabon: base, pose_mm: [-62.264, 56.575, -161.235], rpy: [-0.04611, 0.13995, 0.00021], grupo: tornillo, capa: mecanismo, origen: oficial, confianza: media, nota: tornillo helicoidal (paso ≈81 mm/vuelta) unido por pasador al PistonBaseSide; eje del pasador al socket der del NeckPlate. Gira con el servo (aquí fijo)}
+  NeckPistonV2#der: {stl: NeckPistonV2.stl, carpeta: Neck, componente: null, eslabon: piston_der, pose_mm: [-60.302, 57.292, -148.026], rpy: [-0.04611, 0.13995, 0.00021], grupo: piston, capa: mecanismo, origen: oficial, confianza: media, nota: 'biela: rosca en el tornillo, bola R 11,3 en el socket lateral del NeckPlate'}
+  NeckPistonSideV1#izq: {stl: NeckPistonSideV1.stl, carpeta: Neck, componente: null, eslabon: base, pose_mm: [63.242, 80.551, -162.265], rpy: [0.04648, 0.14549, -3.14154], grupo: tornillo, capa: mecanismo, origen: oficial, confianza: media, nota: tornillo helicoidal (paso ≈81 mm/vuelta) unido por pasador al PistonBaseSide; eje del pasador al socket izq del NeckPlate. Gira con el servo (aquí fijo)}
+  NeckPistonV2#izq: {stl: NeckPistonV2.stl, carpeta: Neck, componente: null, eslabon: piston_izq, pose_mm: [61.202, 81.073, -149.029], rpy: [0.04648, 0.14549, -3.14154], grupo: piston, capa: mecanismo, origen: oficial, confianza: media, nota: 'biela: rosca en el tornillo, bola R 11,3 en el socket lateral del NeckPlate'}
+  NeckPistonFrontV2#0: {stl: NeckPistonFrontV2.stl, carpeta: Neck, componente: 0, bbox_stl_mm: [[19.2, 0.0, 0.0], [54.7, 30.7, 132.1]], eslabon: piston_frontal, pose_mm: [-36.702, 12.864, -182.799], rpy: [0.00463, 2.0e-05, -0.00454], grupo: piston, capa: mecanismo, origen: oficial, confianza: media, nota: 'biela frontal: bola R 12,2 en el socket delantero del NeckPlate; eje bajo coaxial con el tornillo frontal'}
+  NeckPistonBaseFrontV1: {stl: NeckPistonBaseFrontV1.stl, carpeta: Neck, componente: null, eslabon: base, pose_mm: [-18.7, 10.045, -197.713], rpy: [0.00463, 0.0, 0.0], grupo: tornillo, capa: mecanismo, origen: oficial, confianza: baja, nota: tornillo frontal (paso ≈108 mm/vuelta) atornillado al horn del servo central (4 agujeros); sigue la pose supuesta del servo central}
+  NeckPlateV2: {stl: NeckPlateV2.stl, carpeta: Neck, componente: null, eslabon: cuello_der, pose_mm: [-54.714, 99.13, -65.448], rpy: [3.14117, 0.00119, -0.00276], grupo: placa, capa: mecanismo, origen: oficial, confianza: media, nota: 'registrada contra la NeckPlateV2 de Artur (0,4 mm, malla de Artur parcial); media cuna de la rótula y de los 3 sockets; bajo NeckPlateHigh'}

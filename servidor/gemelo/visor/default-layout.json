@@ -102,6 +102,15 @@
         },
         "frame:frente_izq": {
           "visible": false
+        },
+        "frame:piston_frontal": {
+          "visible": false
+        },
+        "frame:piston_izq": {
+          "visible": false
+        },
+        "frame:piston_der": {
+          "visible": false
         }
       },
       "topics": {

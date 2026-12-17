@@ -2,6 +2,8 @@
 # Canales según «02 - Diagrama eléctrico» (Drive del lab, 19 nov 2026) y ADR-0006.
 # min, max y neutro se llenan al calibrar (reto E1-2): al tope mecánico se le restan 5 grados.
 # vel_max_gps: velocidad máxima en grados por segundo, aplicada por el firmware.
+# carrera_grados: cuánto gira de verdad el servo entre los pulsos de 0° y 180° (por defecto 180; el de giro es de 270°).
+#   Los grados de este archivo y de MQTT son siempre de mando (0-180); el gemelo los convierte con este dato.
 version: 1
 pca:
   "0x40": cara      # PCA actual, 16 canales
@@ -26,4 +28,4 @@ servos:
   cuello_izq:       {codigo: 1,  pca: "0x41", canal: 0,  min: null, max: null, neutro: null, vel_max_gps: 60}   # hoy: Uno pin 10
   cuello_der:       {codigo: 2,  pca: "0x41", canal: 1,  min: null, max: null, neutro: null, vel_max_gps: 60}   # hoy: Uno pin 6
   cuello_adelante:  {codigo: 3,  pca: "0x41", canal: 2,  min: null, max: null, neutro: null, vel_max_gps: 60}   # hoy: Uno pin 9
-  cuello_giro:      {codigo: 20, pca: "0x41", canal: 3,  min: null, max: null, neutro: null, vel_max_gps: 90}   # hoy: Uno pin 5. Servo rojo de 20 kg·cm y 270° (no 180°), dentro de la nuca (Vicente, 17 dic 2026)
+  cuello_giro:      {codigo: 20, pca: "0x41", canal: 3,  min: null, max: null, neutro: null, vel_max_gps: 90, carrera_grados: 270}   # hoy: Uno pin 5. Servo rojo de 20 kg·cm y 270° (no 180°), dentro de la nuca (Vicente, 17 dic 2026)

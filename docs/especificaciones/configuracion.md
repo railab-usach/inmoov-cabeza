@@ -38,7 +38,8 @@ Lo lee `docker compose`; el ejemplo comentado está en [`servidor/gemelo/.env.ej
 | `PUENTE_PUERTO` | entero | `8765` | `foxglove_bridge`, al que se conecta el visor |
 | `GEMELO_MQTT_PORT` | entero | `1884` | Broker propio del gemelo, distinto del de S-05 |
 | `LOG_LEVEL` | texto | `INFO` | Igual que en las comunes |
-| `GEMELO_MODELO` | texto | `i2head` | Dibujo de la cara: `i2head` (piezas impresas reales de la i2Head, la cabeza del lab, movidas por los servos; sin piel todavía), `clasica` (cabeza InMoov clásica) o `cajas` |
+| `GEMELO_MODELO` | texto | `i2head` | Dibujo de la cara: `i2head` (piezas impresas reales de la i2Head, la cabeza del lab, con cuello real y piel de silicona), `clasica` (cabeza InMoov clásica) o `cajas` |
+| `GEMELO_PIEZAS_LAB` | ruta | (vacía) | Carpeta del servidor, fuera del repo, con las STL de la base del cuello de Vicente (no públicas); vacía = cuello sin esas piezas |
 
 ## Orquestador (`servidor/`)
 | Variable | Tipo | Por defecto | Unidad | Qué controla |

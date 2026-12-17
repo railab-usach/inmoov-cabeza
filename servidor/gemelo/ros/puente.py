@@ -3,6 +3,11 @@
 Escucha `inmoov/servos/pose` ({"v":1,"t":...,"grados":{"mandibula":95,...}}) y publica
 /joint_states a 25 Hz con la última pose conocida. Los ángulos van relativos al neutro de
 cada servo, igual que en herramientas/generar_urdf.py. Sin mensajes, la cara queda en neutro.
+
+Con GEMELO_MODELO=i2head usa el archivo de factores (generar_urdf.py --factores): convierte el ángulo de mando
+de cada servo al de su pieza. Cuello: cuello_izq y cuello_der mueven la misma articulación (el alabeo, uno al
+revés del otro), así que se publica el promedio de los dos; las bielas (_bielas) se publican copiando a la
+articulación que siguen, igual que su <mimic> del URDF.
 """
 import json
 import logging
@@ -33,6 +38,8 @@ def a_pieza(grados: float, neutro: float, f: dict | None) -> float:
     if not f:
         return math.radians(grados - neutro)
     d = grados - f["neutro"]
+    if "relacion" in f:  # cuello: lineal (tornillo o engranaje), recortado al rango de la pieza
+        return max(f["inf"], min(f["sup"], f["relacion"] * f["signo"] * math.radians(d)))
     tramo = (f["max"] - f["neutro"]) if d >= 0 else (f["neutro"] - f["min"])
     frac = max(-1.0, min(1.0, d / tramo if tramo else 0.0)) * f["signo"]
     return frac * f["sup"] if frac >= 0 else -frac * f["inf"]
@@ -64,8 +71,17 @@ class Puente(Node):
         m = JointState()
         m.header.stamp = self.get_clock().now().to_msg()
         with self.lock:
-            m.name = list(self.grados)
-            m.position = [a_pieza(self.grados[n], self.neutro[n], self.factores.get(n)) for n in m.name]
+            grados = dict(self.grados)
+        suma: dict[str, list[float]] = {}  # articulación → ángulos que le aportan sus servos
+        for n, g in grados.items():
+            f = self.factores.get(n)
+            art = f.get("articulacion", n) if f else n
+            suma.setdefault(art, []).append(a_pieza(g, self.neutro[n], f))
+        pos = {art: sum(v) / len(v) for art, v in suma.items()}
+        for biela, (sigue, k) in self.factores.get("_bielas", {}).items():
+            pos[biela] = pos.get(sigue, 0.0) * k
+        m.name = list(pos)
+        m.position = list(pos.values())
         self.pub.publish(m)
 
 

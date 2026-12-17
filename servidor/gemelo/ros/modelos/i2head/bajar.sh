@@ -15,7 +15,8 @@ I2HEAD="BottomTeethV1 CheekPullerV3 EarLockV1 EyebrowSupportV3 EyebrowV3 FaceHol
   SkullServoFixV5 TeethTopHolderV3 TopBackskullV4 TopTeethV3 TopskullFrontV1 UpperLipV2
   TopskullV5 ServoGearV2 JawPistonV1NoSupport"
 I2EYES="Eye-L-AllPartsV2 Eye-L-BaseV5 Eye-R-AllPartsV2 Eye-R-BaseV5"
-NECK="NeckPlateHighV2"
+NECK="NeckPlateHighV2 NeckPlateV2 NeckV3 NeckJointLowerV5 NeckPistonSideV1 NeckPistonV2
+  NeckPistonFrontV2 NeckPistonBaseFrontV1"
 baja() {  # carpeta pieza
   curl -fsSL --retry 3 -A "Mozilla/5.0" -o "$DEST/meshes/$2.stl" "$OFICIAL/$1/$2.stl"
 }
@@ -35,4 +36,10 @@ done
 python3 "$AQUI/separar.py" "$DEST/meshes" "$AQUI/ensamble.yaml"
 cp "$AQUI/ensamble.yaml" "$DEST/ensamble.yaml"
 touch "$PREFIJO/share/ament_index/resource_index/packages/inmoov_i2head"   # así ROS encuentra package://inmoov_i2head
+
+# 4. Piezas del lab (base del cuello de Vicente): no se bajan de internet. compose monta la carpeta del servidor
+#    GEMELO_PIEZAS_LAB en $PREFIJO/lab; el paquete inmoov_lab apunta ahí (package://inmoov_lab/meshes/...).
+mkdir -p "$PREFIJO/lab" "$PREFIJO/share/inmoov_lab"
+ln -sfn "$PREFIJO/lab" "$PREFIJO/share/inmoov_lab/meshes"
+touch "$PREFIJO/share/ament_index/resource_index/packages/inmoov_lab"
 echo "i2Head: $(ls "$DEST/meshes" | wc -l) mallas en $DEST/meshes"

@@ -25,6 +25,9 @@ services:
     volumes:
       - ../../config:/app/config:ro
       - ../../herramientas:/app/herramientas:ro
+      # STL de la base del cuello que diseñó Vicente (del lab, no públicas). Sin GEMELO_PIEZAS_LAB se monta la
+      # carpeta vacía del repo y el cuello sale sin esas piezas (ver ros/modelos/lab/README.md).
+      - ${GEMELO_PIEZAS_LAB:-./ros/modelos/lab}:/opt/modelos/lab:ro
     ports:
       - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${PUENTE_PUERTO:-8765}:8765"   # foxglove_bridge (lo lee el visor)
 
