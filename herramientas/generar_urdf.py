@@ -80,6 +80,10 @@ CLASICA = {
     "labio_superior":   ((0.155, 0, 0.033), [("caja", (0.01, 0.05, 0.008), (0, 0, 0), "labio")]),
 }
 MALLAS = "package://inmoov_clasica/meshes"
+# Lichtblick lee las STL con Y hacia arriba (ajuste «Mesh up axis», por defecto Y-up) y las gira +90° en X.
+# Este giro lo deshace, para que la cabeza salga derecha sin tocar el visor. En RViz u otro visor Z-up,
+# poner GIRO_MALLA = "0 0 0".
+GIRO_MALLA = "-1.5708 0 0"
 
 COLORES = {"gris": "0.5 0.5 0.5 1", "piel": "0.93 0.82 0.72 1", "mejilla": "0.95 0.72 0.66 1", "labio": "0.75 0.4 0.4 1",
            "ojo": "0.95 0.95 0.95 1", "ceja": "0.2 0.15 0.1 1"}
@@ -94,8 +98,9 @@ def forma_xml(forma: str, tam, color: str, corr=(0, 0, 0)) -> str:
         geom = f'<sphere radius="{tam[0]}"/>'
     else:  # malla STL en mm
         geom = f'<mesh filename="{MALLAS}/{forma}.stl" scale="0.001 0.001 0.001"/>'
+    rpy = GIRO_MALLA if forma not in ("caja", "esfera") else "0 0 0"
     corr = tuple(round(c, 5) for c in corr)
-    return (f'<visual><origin xyz="{corr[0]} {corr[1]} {corr[2]}"/><geometry>{geom}</geometry>'
+    return (f'<visual><origin xyz="{corr[0]} {corr[1]} {corr[2]}" rpy="{rpy}"/><geometry>{geom}</geometry>'
             f'<material name="{color}"><color rgba="{COLORES[color]}"/></material></visual>')
 
 

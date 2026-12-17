@@ -31,7 +31,7 @@
       "scene": {
         "enableStats": false,
         "backgroundColor": "#f6f5f2",
-        "meshUpAxis": "z_up"
+        "meshUpAxis": "y_up"
       },
       "transforms": {
         "showLabel": false,
