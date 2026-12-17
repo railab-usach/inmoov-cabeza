@@ -26,6 +26,7 @@ Es la frontera entre las partes. Si cada mensaje respeta este formato, cada mód
 | `inmoov/voz/terminado` | audio (Pi) | orquestador | 1 | no | evento |
 | `inmoov/audio/vad` | audio (Pi) | orquestador | 1 | no | al cambiar |
 | `inmoov/servos/manual` | panel | animación (Pi) | 1 | no | calibración |
+| `inmoov/servos/pose` | borde (Pi o laptop) | gemelo (servidor), panel | 0 | no | 25 Hz con salida `gemelo`; 5 Hz con salida `serial` |
 | `inmoov/pi/salud` | Pi | panel | 0 | no | 1 Hz |
 
 ## Esquemas
@@ -55,6 +56,9 @@ Es la frontera entre las partes. Si cada mensaje respeta este formato, cada mód
 
 // inmoov/servos/manual
 {"v":1,"t":1764000000000,"servo":"mandibula","grados":95}
+
+// inmoov/servos/pose  (propuesta, ADR-0012): grados por servo, nombres de config/servos.yaml
+{"v":1,"t":1764000000000,"grados":{"mandibula":95,"parpado_der_sup":40,"cuello_giro":90}}
 
 // inmoov/pi/salud
 {"v":1,"t":1764000000000,"temp_c":61.5,"cpu":0.43,"ram_libre_mb":512,"fps":9.5}

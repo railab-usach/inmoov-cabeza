@@ -33,6 +33,7 @@ Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
 | E1-3 Fuente de los servos, cableado y tierra común documentados | ★ | Potencia, seguridad eléctrica | Diagrama y fotos en [hardware](hardware/README.md) |
 | E1-4 Mezclador de animación en la Pi: parpadeo, microsacadas, «respiración» | ★★ | Animación por capas, ruido suave | Cabeza en reposo que parece viva |
 | E1-5 Expresiones por unidades de acción (FACS): atento, pensando, contento, sorpresa, duda | ★★ | Cómo se describe una cara | Cinco expresiones que se llaman por nombre |
+| E1-6 Gemelo digital de la cara: URDF desde `servos.yaml`, puente MQTT → ROS 2 y visor en el navegador ([ADR-0012](decisiones/0012-gemelo-digital-de-la-cara.md)) | ★★ | ROS 2, URDF, cinemática | Probar expresiones y mirada sin el robot |
 
 ## E2 · Mirada: mirar a quien tiene al frente
 | Reto | ★ | Qué aprendes | Entregable |

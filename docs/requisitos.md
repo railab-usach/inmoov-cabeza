@@ -21,34 +21,76 @@ flowchart LR
 - **RNF, requisito no funcional:** **cómo** lo tiene que hacer (qué tan rápido, qué tan seguro, con qué recursos).
 - **Criterio de aceptación:** la prueba que dice si se cumple: un número, un comando o un video. «Se ve bien» no es criterio.
 - **Hito:** un grupo de requisitos que, cumplidos juntos, dejan algo que se puede mostrar.
+- **Actor:** quién usa o recibe lo que pide el requisito. *Visitante* (público de una feria, sin enrolar), *integrante* (del lab, enrolado con consentimiento), *expositor* (quien monta y muestra la demo) y *equipo* (quien programa y mantiene).
+- **Prioridad (MoSCoW):** *Must* (sin esto no hay demo de feria), *Should* (importante, pero la demo sale sin él), *Could* (si alcanza el tiempo) y *Won't* (ahora no, queda escrito). El corte es la demo de feria.
+- **Tipo (FURPS+):** **F**uncionalidad, **U**sabilidad, fiabilidad (**R**), rendimiento (**P**), soporte y mantenimiento (**S**) y **+** restricciones (legales, licencias, seguridad física).
+- **Verificar y validar:** *verificar* es comprobar que se construyó bien (una medición, una prueba en el CI); *validar* es comprobar con personas que sirve (las pruebas con 5 personas ajenas al proyecto). Los criterios de validación se marcan con **(Val)**.
 
 Los números marcados como meta salen de los ADR y están **no verificados**: si la medición muestra que una meta es imposible con nuestro hardware, se ajusta aquí en un PR, con el dato en la bitácora.
 
+## Contexto: la cabeza vista desde afuera
+Qué entra y qué sale de la cabeza, sin mirar adentro. El servidor del lab queda **afuera**: es un sistema aparte (con sus propios [requisitos](https://github.com/railab-usach/railab-servidor/blob/main/docs/requisitos.md)) que la cabeza usa por Tailscale.
+
+```mermaid
+flowchart LR
+  V(["Visitante"]) -- "cara y voz" --> C
+  C -- "mirada, expresiones y voz" --> V
+  I(["Integrante enrolado"]) -- "cara, voz y consentimiento" --> C
+  C -- "saludo por nombre" --> I
+  X(["Expositor"]) -- "encender, apagar y parar ya" --> C
+  C -- "estado y salud" --> X
+  C["Cabeza InMoov<br/>(Pi, Uno, servos,<br/>cámara, micrófono, parlante)"]
+  C <-- "eventos MQTT y audio<br/>por Tailscale" --> S[["Servidor del lab<br/>(LLM, voz, memoria)"]]
+  B[["Baúl de los repos del lab"]] -- "documentación" --> S
+  E[["Red del recinto<br/>o hotspot"]] --- C
+  P[["Enchufe 220 V"]] -- "energía" --> C
+```
+
+### Caso de uso CU-01 · Un visitante conversa con la cabeza en la feria
+- **Actores:** visitante (principal), expositor.
+- **Empieza cuando:** la cabeza está encendida, en reposo vivo y conectada al servidor.
+- **Termina cuando:** el visitante se va y la cabeza vuelve a reposo sin guardar nada de él.
+- **Flujo principal:**
+  1. El visitante se acerca a menos de 1,5 m; la cabeza le pone atención y lo sigue con la mirada (RF-05, RF-06).
+  2. El visitante pregunta en voz alta; la cabeza pone «pensando» (RNF-05).
+  3. La cabeza responde con voz, moviendo la boca y con la cara que corresponde (RF-07, RF-08, RF-10).
+  4. El visitante se va; tras 10 s sin caras vuelve a reposo (RF-06, RNF-06).
+- **Flujos alternativos:**
+  - **1a. Hay varias caras:** mira a la más cercana y no salta entre caras (RF-13).
+  - **2a. Mucho ruido:** si no entiende, lo dice y pide repetir (RF-07).
+  - **2b. Se cortó la red:** sigue mirando y parpadeando, y dice que está sin conexión (RNF-03, RF-14).
+  - **3a. El visitante mete la mano en la mandíbula o el cuello:** el expositor la para en menos de 1 s (RNF-12).
+
 ## Resumen
-| ID | Requisito | Hito |
-|---|---|---|
-| [RF-01](#rf-01-mover-cada-servo-suave-y-dentro-de-sus-límites) | Mover cada servo suave y dentro de sus límites | H2 |
-| [RF-02](#rf-02-volver-a-una-pose-segura) | Volver a una pose segura | H2 |
-| [RF-03](#rf-03-parecer-vivo-en-reposo) | Parecer vivo en reposo | H3 |
-| [RF-04](#rf-04-poner-expresiones-por-nombre) | Poner expresiones por nombre | H3 |
-| [RF-05](#rf-05-detectar-caras-al-frente) | Detectar caras al frente | H4 |
-| [RF-06](#rf-06-mirar-a-quien-tiene-al-frente) | Mirar a quien tiene al frente | H4 |
-| [RF-07](#rf-07-conversar-en-español) | Conversar en español | H5 |
-| [RF-08](#rf-08-mover-la-boca-con-la-voz) | Mover la boca con la voz | H5 |
-| [RF-09](#rf-09-dejarse-interrumpir) | Dejarse interrumpir | H5 |
-| [RF-10](#rf-10-poner-cara-según-lo-que-dice) | Poner cara según lo que dice | H5 |
-| [RF-11](#rf-11-reconocer-a-los-integrantes) | Reconocer a los integrantes | H6 |
-| [RF-12](#rf-12-responder-sobre-los-proyectos-del-lab) | Responder sobre los proyectos del lab | H6 |
-| [RNF-01](#rnf-01-cableado-seguro) | Cableado seguro | H1 |
-| [RNF-02](#rnf-02-movimiento-sin-tirones) | Movimiento sin tirones | H2 |
-| [RNF-03](#rnf-03-si-se-corta-la-red-no-se-congela) | Si se corta la red, no se congela | H4 |
-| [RNF-04](#rnf-04-la-pi-no-se-ahoga) | La Pi no se ahoga | H3 y H4 |
-| [RNF-05](#rnf-05-responde-rápido) | Responde rápido | H5 |
-| [RNF-06](#rnf-06-privacidad) | Privacidad | H5 y H6 |
-| [RNF-07](#rnf-07-cada-pieza-se-prueba-sola) | Cada pieza se prueba sola | siempre |
-| [RNF-08](#rnf-08-configurable-reproducible-y-sin-secretos) | Configurable, reproducible y sin secretos | siempre |
-| [RNF-09](#rnf-09-licencias-claras) | Licencias claras | siempre |
-| [RNF-10](#rnf-10-lista-para-feria) | Lista para feria | Feria |
+| ID | Requisito | Hito | Prioridad | Actor | Tipo |
+|---|---|---|---|---|---|
+| [RF-01](#rf-01-mover-cada-servo-suave-y-dentro-de-sus-límites) | Mover cada servo suave y dentro de sus límites | H2 | Must | equipo | F |
+| [RF-02](#rf-02-volver-a-una-pose-segura) | Volver a una pose segura | H2 | Must | expositor | F |
+| [RF-03](#rf-03-parecer-vivo-en-reposo) | Parecer vivo en reposo | H3 | Must | visitante | F |
+| [RF-04](#rf-04-poner-expresiones-por-nombre) | Poner expresiones por nombre | H3 | Must | visitante | F |
+| [RF-05](#rf-05-detectar-caras-al-frente) | Detectar caras al frente | H4 | Must | visitante | F |
+| [RF-06](#rf-06-mirar-a-quien-tiene-al-frente) | Mirar a quien tiene al frente | H4 | Must | visitante | F |
+| [RF-07](#rf-07-conversar-en-español) | Conversar en español | H5 | Must | visitante | F |
+| [RF-08](#rf-08-mover-la-boca-con-la-voz) | Mover la boca con la voz | H5 | Should | visitante | F |
+| [RF-09](#rf-09-dejarse-interrumpir) | Dejarse interrumpir | H5 | Won't (sin micrófonos) | visitante | F |
+| [RF-10](#rf-10-poner-cara-según-lo-que-dice) | Poner cara según lo que dice | H5 | Should | visitante | F |
+| [RF-11](#rf-11-reconocer-a-los-integrantes) | Reconocer a los integrantes | H6 | Could | integrante | F |
+| [RF-12](#rf-12-responder-sobre-los-proyectos-del-lab) | Responder sobre los proyectos del lab | H6 | Could | visitante | F |
+| [RNF-01](#rnf-01-cableado-seguro) | Cableado seguro | H1 | Must | equipo | + |
+| [RNF-02](#rnf-02-movimiento-sin-tirones) | Movimiento sin tirones | H2 | Must | visitante | P |
+| [RNF-03](#rnf-03-si-se-corta-la-red-no-se-congela) | Si se corta la red, no se congela | H4 | Must | visitante | R |
+| [RNF-04](#rnf-04-la-pi-no-se-ahoga) | La Pi no se ahoga | H3 y H4 | Must | equipo | P |
+| [RNF-05](#rnf-05-responde-rápido) | Responde rápido | H5 | Must | visitante | P |
+| [RNF-06](#rnf-06-privacidad) | Privacidad | H5 y H6 | Must | visitante | + |
+| [RNF-07](#rnf-07-cada-pieza-se-prueba-sola) | Cada pieza se prueba sola | siempre | Should | equipo | S |
+| [RNF-08](#rnf-08-configurable-reproducible-y-sin-secretos) | Configurable, reproducible y sin secretos | siempre | Should | equipo | S |
+| [RNF-09](#rnf-09-licencias-claras) | Licencias claras | siempre | Must | equipo | + |
+| [RNF-10](#rnf-10-lista-para-feria) | Lista para feria | Feria | Must | expositor | R |
+| [RF-13](#rf-13-elegir-a-quién-mirar) | Elegir a quién mirar | H4 | Must | visitante | F |
+| [RF-14](#rf-14-avisar-que-está-sin-red) | Avisar que está sin red | H5 | Should | visitante | U |
+| [RNF-11](#rnf-11-aguanta-una-jornada) | Aguanta una jornada | Feria | Must | expositor | R |
+| [RNF-12](#rnf-12-seguro-para-el-público) | Seguro para el público | H2 | Must | visitante | + |
+| [RNF-13](#rnf-13-se-opera-sin-teclado) | Se opera sin teclado | Feria | Should | expositor | U |
 
 ## Lo que hace (funcionales)
 
@@ -71,14 +113,14 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 - **Qué:** aunque nadie le hable, parpadea, mueve los ojos en saltos chicos (microsacadas) y «respira» con el cuello.
 - **Se cumple cuando:**
   1. En un video de 60 s cuenta entre 10 y 20 parpadeos, a intervalos irregulares.
-  2. Se muestra la cabeza a 5 personas ajenas al proyecto, primero quieta y después con los microgestos: al menos 4 dicen que la segunda parece más viva.
+  2. **(Val)** Se muestra la cabeza a 5 personas ajenas al proyecto, primero quieta y después con los microgestos: al menos 4 dicen que la segunda parece más viva.
 - **Viene de:** [ADR-0001](decisiones/0001-objetivo-y-principios.md) (principio 1 y su validación). **Hito:** H3.
 
 ### RF-04 Poner expresiones por nombre
 - **Qué:** cinco expresiones que se piden por nombre: atento, pensando, contento, sorpresa y duda.
 - **Se cumple cuando:**
   1. Cada nombre, publicado en `inmoov/expresion`, pone su cara, y el cambio dura entre 0,2 y 0,8 s.
-  2. Sin decirles cuál es, 5 personas reconocen al menos 3 de las 5 expresiones.
+  2. **(Val)** Sin decirles cuál es, cada una de 5 personas ajenas al proyecto reconoce al menos 3 de las 5 expresiones.
 - **Viene de:** [etapas](etapas.md), reto E1-5. **Hito:** H3.
 
 ### RF-05 Detectar caras al frente
@@ -92,7 +134,7 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 - **Qué:** cuando alguien se acerca, la cabeza le pone atención y lo sigue: los ojos se mueven primero y el cuello después.
 - **Se cumple cuando:**
   1. Pasa de reposo a atención cuando una cara está a menos de 1,5 m, y vuelve a reposo tras 10 s sin caras.
-  2. Con una persona caminando lento a 1 m, su cara se mantiene en el tercio central de la imagen.
+  2. Con una persona caminando lento (unos 0,5 m/s) a 1 m, su cara se mantiene en el tercio central de la imagen.
   3. Al detenerse la persona, el cuello se pasa de largo una vez como máximo: no oscila.
 - **Viene de:** [etapas](etapas.md), retos E2-2 y E2-4. **Hito:** H4.
 
@@ -126,6 +168,16 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 - **Se cumple cuando:** de 10 preguntas sobre 3 proyectos, responde bien al menos 8, y cada respuesta sale de un archivo del baúl.
 - **Viene de:** [cómo trabajamos](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md), sección 7. **Hito:** H6.
 
+### RF-13 Elegir a quién mirar
+- **Qué:** en una feria hay varias caras a la vez. La cabeza elige una y no salta entre ellas.
+- **Se cumple cuando:** con 3 personas a distintas distancias entre 0,5 y 2 m, mira a la más cercana y no cambia de cara antes de 2 s, salvo que esa persona se vaya.
+- **Viene de:** caso de uso CU-01 (flujo 1a); revisión de requisitos del 17 dic 2026. **Hito:** H4.
+
+### RF-14 Avisar que está sin red
+- **Qué:** si alguien le habla y no hay servidor, la cabeza lo dice con una frase grabada en la Pi en vez de quedarse muda.
+- **Se cumple cuando:** con la red cortada, ante 5 intentos de hablarle, responde la frase grabada en 5 de 5 y sigue mirando.
+- **Viene de:** caso de uso CU-01 (flujo 2b). **Hito:** H5.
+
 ## Cómo lo hace (no funcionales)
 
 ### RNF-01 Cableado seguro
@@ -157,7 +209,7 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 
 ### RNF-05 Responde rápido
 - **Qué:** una pausa larga antes de responder rompe la conversación.
-- **Se cumple cuando:** en 20 turnos, la mediana desde que la persona calla hasta que el robot empieza a hablar es menor a 3 s, y a los 0,3 s ya pone la expresión «pensando». Se mide dos veces: en el lab y con la Pi conectada desde fuera del lab por Tailscale, como en una feria.
+- **Se cumple cuando:** en 20 turnos, la mediana desde que la persona calla hasta que el robot empieza a hablar es menor a 3 s, el 90 % de los turnos queda bajo 5 s, y a los 0,3 s ya pone la expresión «pensando». Se mide dos veces: en el lab y con la Pi conectada desde fuera del lab por Tailscale, como en una feria.
 - **Viene de:** [ADR-0007](decisiones/0007-voz-y-conversacion.md). **Hito:** H5.
 
 ### RNF-06 Privacidad
@@ -184,6 +236,24 @@ Los números marcados como meta salen de los ADR y están **no verificados**: si
 - **Qué:** la demo no puede depender de la suerte ni de una sola persona.
 - **Se cumple cuando:** la demo, conectada al servidor del lab por Tailscale desde el recinto, funciona 3 veces seguidas sin tocar nada; al menos 2 personas del equipo la saben explicar y el kit de `docs/demo/` está completo ([cómo trabajamos](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md), sección 6).
 - **Hito:** Feria.
+
+### RNF-11 Aguanta una jornada
+- **Qué:** una feria dura horas, no 30 minutos.
+- **Se cumple cuando:** encendida 4 h seguidas con visitas cada pocos minutos, no se reinicia, ningún servo se calienta al tacto (menos de 60 °C) y la Pi cumple los límites de [RNF-04](#rnf-04-la-pi-no-se-ahoga) al final. Meta **no verificada**.
+- **Viene de:** caso de uso CU-01; revisión de requisitos del 17 dic 2026. **Hito:** Feria.
+
+### RNF-12 Seguro para el público
+- **Qué:** la mandíbula y el cuello pueden apretar dedos. El público toca.
+- **Se cumple cuando:**
+  1. Hay un botón o interruptor de paro a la vista del expositor que corta la energía de los servos en menos de 1 s, sin apagar la Pi.
+  2. La mandíbula no cierra con fuerza suficiente para apretar un dedo (se prueba con un lápiz: no lo retiene).
+  3. Hay un cartel con «no tocar la boca ni el cuello».
+- **Viene de:** caso de uso CU-01 (flujo 3a). **Hito:** H2 (se prueba con el firmware).
+
+### RNF-13 Se opera sin teclado
+- **Qué:** quien expone no tiene que saber programar.
+- **Se cumple cuando:** una persona del equipo que no la programó la monta, la enciende y la deja funcionando en menos de 15 min siguiendo solo la guía del kit de `docs/demo/`, sin teclado ni terminal. **(Val)**
+- **Viene de:** [cómo trabajamos](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md), sección 6 (kits de demo). **Hito:** Feria.
 
 ## Cómo se cambia un requisito
 Un requisito no se cambia en silencio. Si un criterio es imposible o no tiene sentido, dilo en el issue de la tarea y quien coordina actualiza esta página en un PR, con la medición que lo justifica en la bitácora. Si el cambio altera una decisión, va un ADR nuevo.

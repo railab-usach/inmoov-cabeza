@@ -51,6 +51,7 @@ flowchart LR
 **Termina cuando:** se cumplen [RF-03](requisitos.md#rf-03-parecer-vivo-en-reposo), [RF-04](requisitos.md#rf-04-poner-expresiones-por-nombre) y [RNF-04](requisitos.md#rnf-04-la-pi-no-se-ahoga), con la validación de las 5 personas.
 **Decisiones:** [ADR-0002](decisiones/0002-so-de-la-pi.md), [ADR-0009](decisiones/0009-estructura-del-codigo.md) y [ADR-0011](decisiones/0011-la-mirada-se-cierra-en-la-pi.md) aceptados; especificación del borde escrita (Camilo).
 **Retos:** E0-2 (inventario de la Pi), E1-4 (mezclador de animación) y E1-5 (expresiones).
+**Se puede empezar desde ya:** con el gemelo digital (reto E1-6, [ADR-0012](decisiones/0012-gemelo-digital-de-la-cara.md)), E1-4 y E1-5 se escriben y se prueban en un laptop sin esperar H1 ni H2; la validación con personas sigue siendo con la cabeza real.
 
 ## H4 · Mira a quien tiene al frente
 **Para qué:** que ponga atención y siga con la mirada a quien se acerca, con la mirada cerrada en la Pi para que no la atrase la red.
@@ -83,7 +84,7 @@ Los retos de [etapas](etapas.md) son la lista completa de lo que hay que hacer y
 |---|---|---|---|---|
 | E0-1, E0-5, E0-6 | H5 | | E1-3 | H1 (M-02) |
 | E0-2 | H3 | | E1-1, E1-2 | H2 (M-04, M-05) |
-| E0-3 | H4 | | E1-4, E1-5 | H3 |
+| E0-3 | H4 | | E1-4, E1-5, E1-6 | H3 |
 | E0-4, E0-7 | servidor (S-10, S-05) | | E2-1 a E2-4 | H4 |
 | E0-8 | cualquiera | | E2-5, E3-1 a E3-6 | H5 |
 | E0-9 | H2 (M-03) | | E4-1 a E4-3 | H6 |
