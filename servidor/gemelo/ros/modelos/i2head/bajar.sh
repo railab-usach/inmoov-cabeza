@@ -12,7 +12,8 @@ mkdir -p "$DEST/meshes" "$PREFIJO/share/ament_index/resource_index/packages"
 OFICIAL="https://inmoov.fr/wp-content/uploads/stl"
 I2HEAD="BottomTeethV1 CheekPullerV3 EarLockV1 EyebrowSupportV3 EyebrowV3 FaceHolderLeftV5 FaceHolderRightV5
   ForHeadSupportV2 ForHeadsV4 GearHolderV3 JawHingeV4 JawSupportV2 JawV5 LowBackV5 MainGearV2 RingV2
-  SkullServoFixV5 TeethTopHolderV3 TopBackskullV4 TopTeethV3 TopskullFrontV1 UpperLipV2"
+  SkullServoFixV5 TeethTopHolderV3 TopBackskullV4 TopTeethV3 TopskullFrontV1 UpperLipV2
+  TopskullV5 ServoGearV2 JawPistonV1NoSupport"
 I2EYES="Eye-L-AllPartsV2 Eye-L-BaseV5 Eye-R-AllPartsV2 Eye-R-BaseV5"
 NECK="NeckPlateHighV2"
 baja() {  # carpeta pieza
