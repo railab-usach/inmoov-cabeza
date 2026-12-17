@@ -33,7 +33,7 @@ Los servos con `*` todavía no están calibrados: usan un rango provisorio de 90
 
 ## Cómo se levanta (quien administra el servidor)
 Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Docker.
-1. `cd /srv/inmoov-cabeza/servidor/gemelo` (en `hp-node-01` el repo está clonado ahí; para actualizar: `git pull` y repetir el paso 3)
+1. `cd /srv/inmoov-cabeza/servidor/gemelo` (en `hp-node-01` el repo está clonado ahí; para actualizar: `git pull`, repetir el paso 3 y `docker compose up -d --force-recreate visor`, porque el visor copia la vista de la cara solo al crearse)
 2. `cp .env.ejemplo .env` y completa `BIND_IP` con la IP de Tailscale del servidor (`tailscale ip -4`). Es la única variable obligatoria; cada una está explicada dentro del archivo. Si falta, `docker compose` se detiene y lo dice.
 3. `docker compose up -d --build`
 4. Revisa con `docker compose ps` que los cuatro servicios estén `running`.
