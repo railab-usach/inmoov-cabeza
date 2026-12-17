@@ -55,6 +55,7 @@ Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Dock
 - Las expresiones que se guardan quedan en `config/expresiones.yaml` del servidor, fuera de git. Para sumarlas al repo, copia el archivo y ábrelo en un PR.
 - El editor nunca manda un ángulo fuera de los límites de `servos.yaml`.
 - El tema `inmoov/servos/pose` está en el [contrato MQTT](../../docs/especificaciones/contrato-mqtt.md).
-- La geometría es aproximada (cajas y esferas). El cuello real usa dos servos laterales que trabajan juntos; el reto E1-6 corrige esa cinemática.
+- La cara usa la **cabeza InMoov clásica** (mallas reales; cejas, párpados, mejillas, labio y frente como cajas). **Es provisional:** el lab armó la i2Head, que no tiene un ensamble publicado. Detalle y licencia en [`ros/modelos/inmoov_clasica/README.md`](ros/modelos/inmoov_clasica/README.md); con `GEMELO_MODELO=cajas` vuelve a solo cajas.
+- El cuello real usa dos servos laterales que trabajan juntos; el reto E1-6 corrige esa cinemática y modela la i2Head.
 
 Up: [documentación](../../docs/README.md)
