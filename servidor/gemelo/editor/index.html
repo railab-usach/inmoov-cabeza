@@ -68,7 +68,7 @@ const GRUPOS = [
   ["Boca y mejillas", /^(mandibula|labio|mejilla)/], ["Cejas y frente", /^(ceja|frente)/],
 ];
 const host = location.hostname;
-const visorUrl = `http://${host}:__VISOR_PUERTO__/?ds=foxglove-websocket&ds.url=ws://${host}:__PUENTE_PUERTO__`;
+const visorUrl = `http://${host}:__VISOR_PUERTO__/?ds=foxglove-websocket&ds.url=ws://${host}:__PUENTE_PUERTO__&v=${Date.now()}`;  // v: evita que el navegador use una copia vieja del visor
 document.getElementById("visor").src = visorUrl;
 document.getElementById("enlace-visor").href = visorUrl;
 
