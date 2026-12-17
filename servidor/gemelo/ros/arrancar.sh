@@ -5,8 +5,9 @@
 #   /piel_description   piel de silicona, con los mismos eslabones: se dibuja sobre esos mismos /tf
 set -eo pipefail
 source /opt/ros/jazzy/setup.bash
-export AMENT_PREFIX_PATH=/opt/modelos:$AMENT_PREFIX_PATH   # paquete inmoov_clasica con las mallas
-python3 /app/herramientas/generar_urdf.py /app/config/servos.yaml --capa mecanismo > /tmp/mecanismo.urdf
+export AMENT_PREFIX_PATH=/opt/modelos:$AMENT_PREFIX_PATH   # paquetes inmoov_i2head e inmoov_clasica con las mallas
+# --factores: relación servo → pieza que usa el puente con GEMELO_MODELO=i2head (en los otros, {})
+python3 /app/herramientas/generar_urdf.py /app/config/servos.yaml --capa mecanismo --factores /tmp/factores.json > /tmp/mecanismo.urdf
 python3 /app/herramientas/generar_urdf.py /app/config/servos.yaml --capa piel > /tmp/piel.urdf
 ros2 run robot_state_publisher robot_state_publisher \
   --ros-args -p robot_description:="$(cat /tmp/mecanismo.urdf)" &

@@ -1,6 +1,6 @@
-# Cabeza InMoov clásica (provisional)
+# Cabeza InMoov clásica (alternativa)
 
-**Ojo: no es la cabeza del lab.** El lab armó la **i2Head** (documentos «01 - Modelos 3D» y «00 - Información general» del Drive del lab). La i2Head no tiene un ensamble publicado: sus piezas vienen acostadas para imprimir. Mientras alguien la arma (reto E1-6), el gemelo usa la cabeza clásica, que sí viene armada, para que la cara se vea como un InMoov.
+**Ojo: no es la cabeza del lab.** El lab armó la **i2Head**, que es el modelo por defecto del gemelo desde el 17 dic 2026 ([`../i2head`](../i2head/README.md)). La clásica queda como alternativa con `GEMELO_MODELO=clasica`: tiene cráneo y cara, pero cejas, párpados, mejillas, labio y frente son cajas.
 
 | Qué | De dónde |
 |---|---|

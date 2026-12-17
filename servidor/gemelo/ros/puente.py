@@ -20,12 +20,31 @@ TEMA = "inmoov/servos/pose"
 log = logging.getLogger("puente")
 
 
+def leer_factores(ruta: str) -> dict:
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def a_pieza(grados: float, neutro: float, f: dict | None) -> float:
+    """Ángulo del servo (grados) → ángulo de la articulación del URDF (rad)."""
+    if not f:
+        return math.radians(grados - neutro)
+    d = grados - f["neutro"]
+    tramo = (f["max"] - f["neutro"]) if d >= 0 else (f["neutro"] - f["min"])
+    frac = max(-1.0, min(1.0, d / tramo if tramo else 0.0)) * f["signo"]
+    return frac * f["sup"] if frac >= 0 else -frac * f["inf"]
+
+
 class Puente(Node):
     def __init__(self) -> None:
         super().__init__("puente_mqtt")
         with open("/app/config/servos.yaml", encoding="utf-8") as f:
             servos = yaml.safe_load(f)["servos"]
         self.neutro = {n: (s.get("neutro") if s.get("neutro") is not None else 90) for n, s in servos.items()}
+        self.factores = leer_factores(os.environ.get("GEMELO_FACTORES", "/tmp/factores.json"))
         self.grados = dict(self.neutro)
         self.lock = threading.Lock()
         self.pub = self.create_publisher(JointState, "/joint_states", 10)
@@ -46,7 +65,7 @@ class Puente(Node):
         m.header.stamp = self.get_clock().now().to_msg()
         with self.lock:
             m.name = list(self.grados)
-            m.position = [math.radians(self.grados[n] - self.neutro[n]) for n in m.name]
+            m.position = [a_pieza(self.grados[n], self.neutro[n], self.factores.get(n)) for n in m.name]
         self.pub.publish(m)
 
 

@@ -24,7 +24,8 @@ flowchart LR
 2. Abre `http://hp-node-01:8091` en el navegador (si el nombre corto no resuelve, usa el nombre completo que muestra Tailscale, `hp-node-01.<tu-tailnet>.ts.net`).
    Si el panel de ajustes del visor tapa la cara, ciérralo con la **X**.
 3. Mueve los controles: la cara de la derecha se mueve.
-   **Piel y mecanismo:** como en la cabeza real, la piel de silicona recubre las piezas impresas que mueven los servos. En el panel de ajustes del visor, bajo *Custom layers*, el ojo de **Piel (silicona)** la apaga y deja ver el **Mecanismo (piezas impresas)**; otro clic la vuelve a mostrar.
+   **Lo que ves son las piezas impresas de la i2Head**, la cabeza del lab, en su lugar real: mandíbula (naranjo), labio (rojo), mejillas (rosado), cejas y frente (verde), párpados (azul), ojos (blanco), sobre la estructura gris. Cada servo mueve su pieza; la pieza gira menos que el servo porque la mueve una biela.
+   **Piel y mecanismo:** en el panel de ajustes del visor, bajo *Custom layers*, el ojo de **Piel (silicona)** prende y apaga la piel. Con la i2Head la piel todavía no está modelada, así que solo se ve el **Mecanismo (piezas impresas)**.
 4. Escribe un nombre (por ejemplo `contento`) y tu nombre, y aprieta **Guardar**. Queda en `config/expresiones.yaml`.
 5. **Probar** pasa suave a una expresión guardada.
 
@@ -57,7 +58,9 @@ Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Dock
 - Las expresiones que se guardan quedan en `config/expresiones.yaml` del servidor, fuera de git. Para sumarlas al repo, copia el archivo y ábrelo en un PR.
 - El editor nunca manda un ángulo fuera de los límites de `servos.yaml`.
 - El tema `inmoov/servos/pose` está en el [contrato MQTT](../../docs/especificaciones/contrato-mqtt.md).
-- La cara usa la **cabeza InMoov clásica** (mallas reales; cejas, párpados, mejillas, labio y frente como cajas). **Es provisional:** el lab armó la i2Head, que no tiene un ensamble publicado. Detalle y licencia en [`ros/modelos/inmoov_clasica/README.md`](ros/modelos/inmoov_clasica/README.md); con `GEMELO_MODELO=cajas` vuelve a solo cajas.
-- El cuello real usa dos servos laterales que trabajan juntos; el reto E1-6 corrige esa cinemática y modela la i2Head.
+- La cara usa la **i2Head** (`GEMELO_MODELO=i2head`, por defecto): 50 piezas de las STL oficiales de inmoov.fr, ubicadas con el ensamble de Artur Fedjukevits, más 2 pupilas de su modelo. Origen, licencias, confianza de cada pieza y lo que falta (piel, tapa superior) en [`ros/modelos/i2head/README.md`](ros/modelos/i2head/README.md). El contenedor `ros` baja las mallas al construirse (unos 37 MB); no van a git.
+- Con `GEMELO_MODELO=i2head`, `generar_urdf.py --factores /tmp/factores.json` deja el rango de cada servo y de su pieza, y `puente.py` convierte el ángulo del servo al de la pieza (neutro → reposo, `max` → tope superior, `min` → tope inferior). Los límites del URDF son los de la pieza.
+- Alternativas: `GEMELO_MODELO=clasica` (cabeza InMoov clásica, [`ros/modelos/inmoov_clasica`](ros/modelos/inmoov_clasica/README.md)) o `cajas` (solo cajas, sin descargar nada).
+- El cuello real usa dos servos laterales que trabajan juntos y su base la diseñó Vicente: mientras llega ese CAD, el cuello son tres cilindros grises; el reto E1-6 corrige esa cinemática.
 
 Up: [documentación](../../docs/README.md)

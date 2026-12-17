@@ -52,6 +52,9 @@
         "frame:cuello_der": {
           "visible": false
         },
+        "frame:cabeza": {
+          "visible": false
+        },
         "frame:mandibula": {
           "visible": false
         },

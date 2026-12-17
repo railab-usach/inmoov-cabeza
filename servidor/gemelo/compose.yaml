@@ -21,7 +21,7 @@ services:
       MQTT_HOST: mqtt
       MQTT_PORT: "1883"
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      GEMELO_MODELO: ${GEMELO_MODELO:-clasica}
+      GEMELO_MODELO: ${GEMELO_MODELO:-i2head}
     volumes:
       - ../../config:/app/config:ro
       - ../../herramientas:/app/herramientas:ro
