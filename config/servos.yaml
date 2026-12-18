@@ -2,30 +2,35 @@
 # Canales según «02 - Diagrama eléctrico» (Drive del lab, 19 nov 2026) y ADR-0006.
 # min, max y neutro se llenan al calibrar (reto E1-2): al tope mecánico se le restan 5 grados.
 # vel_max_gps: velocidad máxima en grados por segundo, aplicada por el firmware.
-# carrera_grados: cuánto gira de verdad el servo entre los pulsos de 0° y 180° (por defecto 180; el de giro es de 270°).
-#   Los grados de este archivo y de MQTT son siempre de mando (0-180); el gemelo los convierte con este dato.
+# carrera_grados: cuánto gira de verdad el servo entre los pulsos de 0° y 180° (por defecto 180; mandíbula y giro son
+#   de 270°). Los grados de este archivo y de MQTT son siempre de mando (0-180). El gemelo lo usa donde la pieza sigue
+#   al servo en forma lineal (cuello: «relacion» × carrera/180 en generar_urdf.py → factores del puente). En la cara
+#   (mandíbula incluida) no hace falta: min y max se calibran en grados de mando y llevan la pieza a sus topes.
+# Modelos (doc del lab «02 - Diagrama eléctrico», TABLA 1 de materiales ocupados y TABLA 2 por código, 18 dic 2026):
+#   códigos 01-03 TowerPro MG996R; 04-18 TowerPro MG90S; 19 y 20 servo digital rojo de 20 kg·cm y 270° (sin marca).
+#   La lista de compra pedía JX PDI-1109MG y 6221MG «o equivalentes»; lo montado es esto.
 version: 1
 pca:
   "0x40": cara      # PCA actual, 16 canales
   "0x41": cuello    # segundo PCA (del lab, sacado de un proyecto en desuso); hoy el cuello va en pines del Uno
 servos:
-  mandibula:        {codigo: 19, pca: "0x40", canal: 0,  min: null, max: null, neutro: null, vel_max_gps: 400}
-  labio_superior:   {codigo: 6,  pca: "0x40", canal: 1,  min: null, max: null, neutro: null, vel_max_gps: 300}
-  mejilla_der:      {codigo: 5,  pca: "0x40", canal: 2,  min: null, max: null, neutro: null, vel_max_gps: 200}
-  mejilla_izq:      {codigo: 4,  pca: "0x40", canal: 3,  min: null, max: null, neutro: null, vel_max_gps: 200}
-  ojo_der_vertical: {codigo: 10, pca: "0x40", canal: 4,  min: null, max: null, neutro: null, vel_max_gps: 500}
-  ojo_der_lateral:  {codigo: 8,  pca: "0x40", canal: 5,  min: null, max: null, neutro: null, vel_max_gps: 500}
-  ojo_izq_vertical: {codigo: 9,  pca: "0x40", canal: 6,  min: null, max: null, neutro: null, vel_max_gps: 500}
-  ojo_izq_lateral:  {codigo: 7,  pca: "0x40", canal: 7,  min: null, max: null, neutro: null, vel_max_gps: 500}
-  parpado_der_sup:  {codigo: 13, pca: "0x40", canal: 8,  min: null, max: null, neutro: null, vel_max_gps: 600}
-  parpado_izq_sup:  {codigo: 11, pca: "0x40", canal: 9,  min: null, max: null, neutro: null, vel_max_gps: 600}
-  parpado_der_inf:  {codigo: 14, pca: "0x40", canal: 10, min: null, max: null, neutro: null, vel_max_gps: 600}
-  parpado_izq_inf:  {codigo: 12, pca: "0x40", canal: 11, min: null, max: null, neutro: null, vel_max_gps: 600}
-  ceja_der:         {codigo: 16, pca: "0x40", canal: 12, min: null, max: null, neutro: null, vel_max_gps: 200}
-  ceja_izq:         {codigo: 15, pca: "0x40", canal: 13, min: null, max: null, neutro: null, vel_max_gps: 200}
-  frente_der:       {codigo: 18, pca: "0x40", canal: 14, min: null, max: null, neutro: null, vel_max_gps: 150}
-  frente_izq:       {codigo: 17, pca: "0x40", canal: 15, min: null, max: null, neutro: null, vel_max_gps: 150}
-  cuello_izq:       {codigo: 1,  pca: "0x41", canal: 0,  min: null, max: null, neutro: null, vel_max_gps: 60}   # hoy: Uno pin 10
-  cuello_der:       {codigo: 2,  pca: "0x41", canal: 1,  min: null, max: null, neutro: null, vel_max_gps: 60}   # hoy: Uno pin 6
-  cuello_adelante:  {codigo: 3,  pca: "0x41", canal: 2,  min: null, max: null, neutro: null, vel_max_gps: 60}   # hoy: Uno pin 9
+  mandibula:        {codigo: 19, pca: "0x40", canal: 0,  min: null, max: null, neutro: null, vel_max_gps: 400, carrera_grados: 270}   # servo rojo de 20 kg·cm y 270° (TABLA 1 del lab)
+  labio_superior:   {codigo: 6,  pca: "0x40", canal: 1,  min: null, max: null, neutro: null, vel_max_gps: 300}   # MG90S
+  mejilla_der:      {codigo: 5,  pca: "0x40", canal: 2,  min: null, max: null, neutro: null, vel_max_gps: 200}   # MG90S
+  mejilla_izq:      {codigo: 4,  pca: "0x40", canal: 3,  min: null, max: null, neutro: null, vel_max_gps: 200}   # MG90S
+  ojo_der_vertical: {codigo: 10, pca: "0x40", canal: 4,  min: null, max: null, neutro: null, vel_max_gps: 500}   # MG90S
+  ojo_der_lateral:  {codigo: 8,  pca: "0x40", canal: 5,  min: null, max: null, neutro: null, vel_max_gps: 500}   # MG90S
+  ojo_izq_vertical: {codigo: 9,  pca: "0x40", canal: 6,  min: null, max: null, neutro: null, vel_max_gps: 500}   # MG90S
+  ojo_izq_lateral:  {codigo: 7,  pca: "0x40", canal: 7,  min: null, max: null, neutro: null, vel_max_gps: 500}   # MG90S
+  parpado_der_sup:  {codigo: 13, pca: "0x40", canal: 8,  min: null, max: null, neutro: null, vel_max_gps: 600}   # MG90S
+  parpado_izq_sup:  {codigo: 11, pca: "0x40", canal: 9,  min: null, max: null, neutro: null, vel_max_gps: 600}   # MG90S
+  parpado_der_inf:  {codigo: 14, pca: "0x40", canal: 10, min: null, max: null, neutro: null, vel_max_gps: 600}   # MG90S
+  parpado_izq_inf:  {codigo: 12, pca: "0x40", canal: 11, min: null, max: null, neutro: null, vel_max_gps: 600}   # MG90S
+  ceja_der:         {codigo: 16, pca: "0x40", canal: 12, min: null, max: null, neutro: null, vel_max_gps: 200}   # MG90S
+  ceja_izq:         {codigo: 15, pca: "0x40", canal: 13, min: null, max: null, neutro: null, vel_max_gps: 200}   # MG90S
+  frente_der:       {codigo: 18, pca: "0x40", canal: 14, min: null, max: null, neutro: null, vel_max_gps: 150}   # MG90S
+  frente_izq:       {codigo: 17, pca: "0x40", canal: 15, min: null, max: null, neutro: null, vel_max_gps: 150}   # MG90S
+  cuello_izq:       {codigo: 1,  pca: "0x41", canal: 0,  min: null, max: null, neutro: null, vel_max_gps: 60}   # MG996R; hoy: Uno pin 10
+  cuello_der:       {codigo: 2,  pca: "0x41", canal: 1,  min: null, max: null, neutro: null, vel_max_gps: 60}   # MG996R; hoy: Uno pin 6
+  cuello_adelante:  {codigo: 3,  pca: "0x41", canal: 2,  min: null, max: null, neutro: null, vel_max_gps: 60}   # MG996R; hoy: Uno pin 9
   cuello_giro:      {codigo: 20, pca: "0x41", canal: 3,  min: null, max: null, neutro: null, vel_max_gps: 90, carrera_grados: 270}   # hoy: Uno pin 5. Servo rojo de 20 kg·cm y 270° (no 180°), dentro de la nuca (Vicente, 17 dic 2026)

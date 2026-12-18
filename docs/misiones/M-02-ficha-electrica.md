@@ -24,7 +24,7 @@ nivel: tecnico
 - El multímetro en serie, en la escala de 10 A, aguanta pocos segundos a corriente alta. Úsalo solo con la cabeza en reposo.
 
 ## Pasos
-1. **Modelo de cada servo.** Por la etiqueta o el tamaño, anota el modelo de los 20 servos: MG90S (chico, unos 23 × 12 mm), MG996R (grande, unos 40 × 20 mm, negro) o JX PDI 6221MG (grande, etiqueta JX). Usa los códigos y nombres de la tabla de [hardware](../hardware/README.md#servos-20).
+1. **Modelo de cada servo.** Por la etiqueta o el tamaño, anota el modelo de los 20 servos: MG90S (chico, unos 23 × 12 mm), MG996R (grande, unos 40 × 20 mm, negro) o el rojo de 20 kg·cm y 270° (grande, sin marca: según el doc del lab, mandíbula y giro del cuello; anota la marca si tiene). Usa los códigos y nombres de la tabla de [hardware](../hardware/README.md#servos-20).
 2. **Rango.** Si la etiqueta dice 180° o 270°, anótalo. Si no lo dice, escribe «no se sabe»: se mide al calibrar.
 3. **Fuente.** Foto de la etiqueta de la fuente (voltaje y corriente máxima). Con el multímetro, mide el voltaje entre V+ y GND en el borne de cada PCA, con la cabeza en reposo.
 4. **Tierra común.** Con el multímetro en continuidad, comprueba que GND de la fuente, GND del Uno y GND de cada PCA están unidos (debe sonar).

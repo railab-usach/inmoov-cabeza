@@ -1,12 +1,13 @@
-"""Genera las mallas de los servos de la i2Head desde las cotas de servodim.py.
+"""Genera las mallas de los servos de la i2Head del lab desde las cotas de servodim.py.
 
 Son modelos propios (CC0): cuerpo, orejas con sus agujeros, tapa del eje y estriado, sin piezas de terceros.
 Los modelos de servo que hay en internet (GrabCAD y otros) piden cuenta o no permiten redistribuirlos.
 Corre al construir el contenedor ros (etapa piel del Dockerfile); necesita trimesh y manifold3d (uniones y restas).
 
-Uso: python3 modelo_servo.py <carpeta de salida>      → servo_JX-PDI-1109MG.stl, servo_JX-PDI-6221MG.stl
-                                                        y los brazos brazo_1109MG.stl, brazo_1109MG_ojo.stl,
-                                                        brazo_disco_6221MG.stl (cotas supuestas: BRAZOS en servodim.py)
+Uso: python3 modelo_servo.py <carpeta de salida>      → servo_TowerPro-MG90S.stl, servo_rojo-20kg-270.stl,
+                                                        servo_TowerPro-MG996R.stl y los brazos brazo_MG90S.stl,
+                                                        brazo_MG90S_ojo.stl, brazo_disco_rojo-20kg.stl
+                                                        (cotas supuestas: BRAZOS en servodim.py)
 """
 import sys
 from pathlib import Path
