@@ -25,7 +25,7 @@ class Mezclador:
         """La pose que piden las capas, en fracción, antes de limitar la velocidad."""
         pose = dict.fromkeys(self.servos, 0.0)
         for capa in self.capas:
-            for servo, (valor, peso) in capa.muestra(t).items():
+            for servo, (valor, peso) in capa.muestra(t, pose).items():
                 if servo not in pose or peso <= 0.0:
                     continue
                 if capa.modo == "fija":

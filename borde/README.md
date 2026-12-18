@@ -14,7 +14,7 @@ flowchart LR
 ## Cómo se prueba (para todos)
 1. Instala `uv` (una vez): sigue la [guía de uv](https://docs.astral.sh/uv/getting-started/installation/).
 2. Entra a esta carpeta y prepara todo: `cd borde && uv sync`.
-3. Corre las pruebas: `uv run pytest`. Deben pasar las 26.
+3. Corre las pruebas: `uv run pytest`. Deben pasar todas (37 al 18 dic: 29 de animación y 8 de mirada).
 4. Conéctate a la red del lab con Tailscale y abre el editor del gemelo (`http://hp-node-01:8091`).
 5. Copia `.env.ejemplo` a `.env` y corre: `uv run python -m inmoov_borde --duracion 60`. La cara del gemelo parpadea y mueve los ojos sola durante 60 s.
 6. Al final aparece un informe: cuántos parpadeos hubo, la CPU y la RAM que usó.

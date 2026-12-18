@@ -17,7 +17,7 @@ El diseño completo del robot, a nivel de pseudocódigo: cada módulo con sus en
 | Módulo | Corre en | Etapa | ADR | Estado |
 |---|---|---|---|---|
 | Firmware de servos (interpolación, límites, watchdog, protocolo serial) | Arduino Uno | E1 | 0006 | por escribir |
-| [Animación en reposo](animacion-en-reposo.md) (parpadeo, sacadas, respiración, mezcla de capas); expresiones en E1-5 | Pi | E1 | 0009, 0011, 0012 | implementada (falta salida `serial`) |
+| [Animación en reposo](animacion-en-reposo.md) (parpadeo, sacadas, respiración, mezcla de capas); expresiones en E1-5 | Pi | E1 | 0009, 0011, 0012 | borrador: implementada y probada en el gemelo (falta salida `serial`) |
 | Visión (YuNet, seguimiento, distancia) | Pi | E2 | 0004, 0005 | por escribir |
 | Mirada (ojos rápidos, cuello lento, convergencia) | Pi | E2 | 0006 | por escribir |
 | Audio (micrófono, VAD, subir frases, reproducir, boca) | Pi | E3 | 0007 | por escribir |

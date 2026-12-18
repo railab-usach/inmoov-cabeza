@@ -23,7 +23,8 @@ class Capa:
     prioridad = 0  # menor se aplica primero; la mayor queda arriba
     modo = "suma"  # "suma" o "fija"
 
-    def muestra(self, t: float) -> Muestra:  # t en segundos desde el arranque
+    def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
+        """t en segundos desde el arranque; pose = lo que llevan mezclado las capas de menor prioridad (solo leer)."""
         raise NotImplementedError
 
 
@@ -52,7 +53,7 @@ class Expresion(Capa):
         o, d = self.origen.get(k, 0.0), self.destino.get(k, 0.0)
         return o + (d - o) * s
 
-    def muestra(self, t: float) -> Muestra:
+    def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
         return {k: (self._valor(k, t), 1.0) for k in set(self.destino) | set(self.origen)}
 
 
@@ -66,18 +67,22 @@ class ParamParpadeo:
     minimo_s: float = 0.8  # nadie parpadea dos veces seguidas en menos de esto (salvo el doble)
     maximo_s: float = 10.0
     prob_doble: float = 0.05  # a veces sale un parpadeo doble
-    # Forma: Kwon et al. 2013 (cierre ≈110 ms, cerrado 58±4 ms, apertura rápida hasta ~400 ms; se omite la
-    # cola lenta). Un MG90S a 600 °/s cierra 60° en 100 ms, así que cabe si el recorrido del párpado es ≤ 60°.
+    # Forma: Kwon et al. 2013, texto completo: cierra en ≈110 ms, queda cerrado 58 ± 4 ms y vuelve al 97 % abierto
+    # a los 299 ± 8 ms del inicio; la cola lenta final (273 ± 23 ms) no se ve en un servo y se omite. Con apertura
+    # de 160 ms y frenado cuadrático, el 97 % llega a los ~302 ms. Un MG90S a 600 °/s (ficha TowerPro, 4,8 V)
+    # cierra 60° en 100 ms: cabe si el recorrido del párpado es ≤ 60°.
     cierre_ms: float = 110.0  # cerrar es más rápido que abrir
     cerrado_ms: float = 60.0
-    apertura_ms: float = 300.0
-    # Hacia dónde cierra cada párpado (fracción). Sentido real: pendiente del issue #4 (sentido y topes).
+    apertura_ms: float = 160.0
+    # Hacia dónde cierra cada párpado (fracción). Visto en el gemelo el 18 dic: los cuatro cierran hacia `min`
+    # (el superior baja y el inferior sube) y abren hacia `max`; con el inferior a -0,5 queda una rendija con la
+    # pupila a la vista, así que van los dos a -1. En la cabeza real: pendiente del issue #4 (sentido y topes).
     cierre: dict[str, float] = field(
         default_factory=lambda: {
             "parpado_der_sup": -1.0,
             "parpado_izq_sup": -1.0,
-            "parpado_der_inf": 0.5,
-            "parpado_izq_inf": 0.5,
+            "parpado_der_inf": -1.0,
+            "parpado_izq_inf": -1.0,
         }
     )
 
@@ -117,7 +122,7 @@ class Parpadeo(Capa):
         x = (s - c - h) / a
         return 1.0 - x * (2 - x)  # frena al abrir
 
-    def muestra(self, t: float) -> Muestra:
+    def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
         if self._actual is None and t >= self._proximo:
             self._actual = t
             self.inicios.append(t)
@@ -160,7 +165,7 @@ class Microsacadas(Capa):
         self._proximo = 0.0
         self.saltos: list[float] = []
 
-    def muestra(self, t: float) -> Muestra:
+    def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
         p = self.p
         if t >= self._fin_exploracion and self.centro != (0.0, 0.0):
             self.centro = (0.0, 0.0)
@@ -233,7 +238,7 @@ class Respiracion(Capa):
             return 0.5 - 0.5 * math.cos(math.pi * f / fi)
         return 0.5 + 0.5 * math.cos(math.pi * (f - fi) / (1 - fi))
 
-    def muestra(self, t: float) -> Muestra:
+    def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
         dt = 0.0 if self._t is None else t - self._t
         self._t = t
         rpm = max(6.0, self.p.rpm + self.ritmo.paso(dt))
@@ -243,8 +248,9 @@ class Respiracion(Capa):
         return {
             "cuello_adelante": (r, 1.0),
             "cuello_giro": (self.giro.paso(dt), 1.0),
-            # Pistones laterales: el gemelo los promedia en un solo alabeo, así que van con el mismo valor.
-            # El signo real en la cabeza queda para el issue #6 (cuello con Vicente).
+            # Pistones laterales: para ladear, uno sube y el otro baja (Vicente, 18 dic), así que van opuestos.
+            # Visto en el gemelo el 18 dic: valores opuestos ladean la cabeza; iguales se anulan (el puente
+            # promedia izq con der, que tiene signo -1). En la cabeza real: issue #6.
             "cuello_izq": (lado, 1.0),
-            "cuello_der": (lado, 1.0),
+            "cuello_der": (-lado, 1.0),
         }

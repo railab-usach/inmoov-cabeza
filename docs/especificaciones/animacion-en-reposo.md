@@ -14,7 +14,7 @@ tags: [especificacion, animacion, borde, E1-4]
 | Corre en | Pi 3B (borde), o un laptop para probar con el gemelo. Python ≥ 3.12, `uv` |
 | Etapa | E1-4 ([etapas](../etapas.md)); la capa de expresión queda lista para E1-5 |
 | Decisiones que lo rigen | [ADR-0009](../decisiones/0009-estructura-del-codigo.md), [ADR-0011](../decisiones/0011-la-mirada-se-cierra-en-la-pi.md), [ADR-0012](../decisiones/0012-gemelo-digital-de-la-cara.md) |
-| Estado | implementada (salidas `gemelo`, `registro` y `nula`); falta `serial` (H2) |
+| Estado | borrador: implementada y probada en el gemelo (salidas `gemelo`, `registro` y `nula`), revisada dos veces el 18 dic; sin revisar por el equipo; falta `serial` (H2) |
 
 ## Entradas y salidas
 | Dirección | Canal | Nombre | Formato | Frecuencia |
@@ -75,8 +75,9 @@ cada 20 ms (ANIM_HZ):
 
 Parpadeo.muestra(t):
     si no hay parpadeo y t ≥ próximo: empieza; próximo ← t + lognormal(mediana 3,9 s, σ 0,4) (5 %: doble)
-    peso ← cierre(t − inicio): sube en 110 ms (acelerando), 60 ms cerrado, baja en 300 ms (frenando)
-    devuelve párpados → (cierre de cada párpado, peso)
+    peso ← cierre(t − inicio): sube en 110 ms (acelerando), 60 ms cerrado, baja en 160 ms (frenando)
+                               → 97 % abierto a los ~300 ms, como Kwon 2013 (299 ± 8 ms)
+    devuelve los 4 párpados → (−1 = min, peso): en el gemelo los cuatro cierran hacia min
 
 Microsacadas.muestra(t):
     si t ≥ próximo: salto a centro + uniforme(±10 % lateral, ±6 % vertical); 12 %: nueva mirada de exploración
@@ -86,7 +87,8 @@ Microsacadas.muestra(t):
 Respiración.muestra(t):
     ritmo ← 14 rpm + OU; fase += dt·ritmo/60
     cuello_adelante ← ±6 % con inspiración del 40 % del ciclo
-    cuello_giro, cuello_izq, cuello_der ← deriva OU (σ 4 %, τ 6 s)
+    cuello_giro ← deriva OU (σ 4 %, τ 6 s)
+    cuello_izq ← +lado, cuello_der ← −lado (otra deriva OU): opuestos ladean la cabeza; iguales se anulan
 ```
 
 ## Errores y modo degradado
@@ -96,9 +98,10 @@ Respiración.muestra(t):
 - **Nunca** pide un ángulo fuera de `min`–`max` ni más rápido que `vel_max_gps`.
 
 ## Pruebas de aceptación
-1. `cd borde && uv sync && uv run pytest`: 26 pruebas. Entre ellas, RF-03.1 con 20 semillas (10–20 parpadeos en 60 s simulados, coeficiente de variación de los intervalos > 0,25), que el parpadeo manda sobre la expresión, límites y velocidad, microsacadas conjugadas y ritmo de respiración.
+1. `cd borde && uv sync && uv run pytest`: las 29 de `tests/test_animacion.py`. Entre ellas, RF-03.1 con 20 semillas (10–20 parpadeos en 60 s simulados, coeficiente de variación de los intervalos > 0,25), que el parpadeo manda sobre la expresión, límites y velocidad, microsacadas conjugadas, ritmo de respiración, los cuatro párpados hacia `min`, la apertura de Kwon 2013 y los pistones opuestos.
 2. Con el gemelo encendido: en una terminal `uv run python herramientas/contar_parpadeos.py --host <broker> --segundos 63`, y en otra `MQTT_HOST=<broker> uv run python -m inmoov_borde --duracion 60 --informe informe.json`. Debe dar 10–20 parpadeos contados desde MQTT. Resultado del 18 dic en la [bitácora](../bitacora/2026-12-18-mezclador.md).
 3. En la Pi: la misma corrida con `--salida nula` para medir CPU y RAM (RNF-04). **Pendiente.**
+4. En video: grabar el visor 60 s mientras corre el mezclador y contar los parpadeos desde los píxeles de los ojos. Debe dar lo mismo que el informe. Resultado del 18 dic: 16 = 16 = 16 (mezclador, MQTT y video) en la [bitácora](../bitacora/2026-12-18-mezclador.md).
 
 ## Qué aprendes haciéndolo
 Animación por capas (como en los videojuegos y en Disney), ruido aleatorio que se ve natural, y por qué un servo de 600 °/s y 0,9° por cuenta pone límites a lo que se puede imitar de una cara humana.

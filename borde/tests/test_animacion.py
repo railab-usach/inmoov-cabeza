@@ -91,3 +91,29 @@ def test_respiracion_ritmo_humano(sv):
 def test_mensaje_cumple_el_contrato():
     m = json.loads(mensaje_pose({"mandibula": 95.123}, t_ms=1))
     assert m == {"v": 1, "t": 1, "grados": {"mandibula": 95.12}}
+
+
+def test_parpadeo_cierra_los_cuatro_hacia_min(sv):
+    """Sentido visto en el gemelo el 18 dic: min cierra los cuatro párpados (superior e inferior)."""
+    p = Parpadeo(semilla=1)
+    m = Mezclador(sv, [Expresion(), p])
+    p._proximo = 1.0
+    m.objetivo(1.0)
+    pose = m.objetivo(1.0 + 0.14)  # en la fase cerrada (110–170 ms)
+    for n in ("parpado_der_sup", "parpado_izq_sup", "parpado_der_inf", "parpado_izq_inf"):
+        assert pose[n] == pytest.approx(-1.0)
+
+
+def test_apertura_como_kwon_2013():
+    """97 % abierto a los ~300 ms del inicio (Kwon et al. 2013: 299 ± 8 ms)."""
+    p = Parpadeo(semilla=1)
+    assert p._cierre(0.299) == pytest.approx(0.03, abs=0.02)
+    assert p._cierre(0.14) == 1.0
+
+
+def test_pistones_opuestos_para_ladear(sv):
+    """En el gemelo, cuello_izq y cuello_der iguales se anulan; opuestos ladean la cabeza (visto el 18 dic)."""
+    r = Respiracion(semilla=4)
+    for i in range(500):
+        mu = r.muestra(i * DT)
+        assert mu["cuello_izq"][0] == pytest.approx(-mu["cuello_der"][0])
