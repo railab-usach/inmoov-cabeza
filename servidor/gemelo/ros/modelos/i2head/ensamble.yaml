@@ -21,7 +21,7 @@
 #   eje_salida_mm = punta del estriado y eje_dir = sentido del eje (marco de arriba); apoyo = en qué agujeros o
 #   caras se calzó la pieza; error_mm = residuo de ese calce; ajuste = qué subensamble la movió y cuándo.
 # tornillos (en ensamble/*.yaml): tornillería de la capa «tornilleria». norma y metrica de tornilleria/cotas.yaml
-#   (ISO4762, ISO7380, ISO10642, ISO7046, DIN7981 = ISO 7049, ISO4032 tuerca, ISO7089 arandela); largo_mm (no en
+#   (ISO4762, ISO7380, ISO10642, ISO7046, DIN7981 = ISO 7049, DIN7997 madera, ISO4032 tuerca, ISO7089 arandela); largo_mm (no en
 #   tuercas ni arandelas); cabeza_mm = cara de apoyo de la cabeza (en avellanados, el plano enrasado; en tuercas y
 #   arandelas, la cara que apoya) y dir = sentido hacia la punta (o hacia donde crece la tuerca); eslabon = el de la
 #   pieza que lo lleva; une = piezas que junta; norma_fuente = lo que dice la fuente (si se dibuja con otra norma,
@@ -35,7 +35,7 @@ version: 1
 # copia opuesta de cuello_izq) → cuello_giro (giro, arriba: el servo va en la nuca y su ServoGear rueda sobre el
 # MainGear) → cabeza (fija, marco NewHead). La base del robot va sobre la mesa, bajo la rótula del cuello:
 # en el URDF, X robot = -Y NewHead (la cara mira a +X), Y robot = X NewHead, Z igual.
-base: {origen_mm: [0.4, 70.3, -279.35]}
+base: {origen_mm: [0.4, 70.3, -275.35]}
 colores:
   estructura: 0.72 0.72 0.70 1
   craneo: 0.86 0.86 0.83 1
@@ -90,9 +90,9 @@ articulaciones:
 #   tornillo mm_por_rad milímetros por radián de la articulación que siguen (aproximación lineal: error axial
 #   < 0,5 mm en ±20°). eje = dirección del tornillo hacia arriba, en el marco NewHead.
 bielas:
-  piston_frontal: {padre: base, sigue: cuello_adelante, mm_por_rad: -45.9, pivote_mm: [0.7, 29.083, -182.727], eje: [0.0, -0.0039, 1.0]}
-  piston_izq: {padre: base, sigue: cuello_izq, mm_por_rad: 36.2, pivote_mm: [46.885, 70.21, -150.576], eje: [-0.1175, 0.0351, 0.9925]}
-  piston_der: {padre: base, sigue: cuello_izq, mm_por_rad: -36.2, pivote_mm: [-46.343, 70.198, -150.559], eje: [0.1143, 0.0348, 0.9928]}
+  piston_frontal: {padre: base, sigue: cuello_adelante, mm_por_rad: -45.9, pivote_mm: [0.7, 29.093, -182.726], eje: [0.0, -0.0039, 1.0]}
+  piston_izq: {padre: base, sigue: cuello_izq, mm_por_rad: 36.2, pivote_mm: [47.135, 70.111, -150.542], eje: [-0.1202, 0.0362, 0.9921]}
+  piston_der: {padre: base, sigue: cuello_izq, mm_por_rad: -36.2, pivote_mm: [-46.587, 70.1, -150.528], eje: [0.117, 0.0359, 0.9925]}
 # Subensambles: ensamble/<nombre>.yaml (piezas y tornillos de cada uno). Ver README.md, sección Subensambles.
 subensambles: [cuello, craneo, boca_cara, ojos]
 piezas:
