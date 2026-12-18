@@ -25,7 +25,7 @@ flowchart LR
    Si el panel de ajustes del visor tapa la cara, ciérralo con la **X**.
 3. Mueve los controles: la cara de la derecha se mueve.
    **Lo que ves son las piezas impresas de la i2Head**, la cabeza del lab, en su lugar real: mandíbula (naranjo), labio (rojo), mejillas (rosado), cejas y frente (verde), párpados (azul), ojos (blanco), sobre la estructura gris. Cada servo mueve su pieza; la pieza gira menos que el servo porque la mueve una biela.
-   **Piel y mecanismo:** en el panel de ajustes del visor, bajo *Custom layers*, el ojo de **Piel (silicona)** prende y apaga la piel (sacada de los moldes oficiales, con los ojos y la boca abiertos); con ella apagada se ve el **Mecanismo (piezas impresas)** y el cuello.
+   **Piel y mecanismo:** en el panel de ajustes del visor, bajo *Custom layers*, el ojo de **Piel (silicona)** prende y apaga la piel (sacada de los moldes oficiales, con los ojos y la boca abiertos); con ella apagada se ve el **Mecanismo (piezas impresas)** y el cuello. El ojo de **Tornillería** prende y apaga los 264 tornillos, tuercas y arandelas.
 4. Escribe un nombre (por ejemplo `contento`) y tu nombre, y aprieta **Guardar**. Queda en `config/expresiones.yaml`.
 5. **Probar** pasa suave a una expresión guardada.
 
@@ -53,12 +53,12 @@ Todo va en contenedores: no se instala ROS 2 ni Python en el servidor, solo Dock
 | `editor` | `python:3.12-slim` + `paho-mqtt` 2.1.0 + `PyYAML` 6.0.2 | 8091 (`EDITOR_PUERTO`) |
 
 - El visor abre directo en la cara con `visor/default-layout.json`. Un navegador que ya guardó otra vista la conserva: se borra en *Layouts*.
-- Dos capas, mismos marcos: `/robot_description` lleva el mecanismo (de ahí salen los `/tf` de `robot_state_publisher`) y `/piel_description` la piel (`publicar_capa.py`, sin `/tf` propio). Las dos usan los mismos eslabones, así que la piel se mueve con los mismos `/joint_states` sin duplicar marcos. Las separa `generar_urdf.py --capa mecanismo|piel|todo`. Una vista guardada antes de las capas no muestra la piel: bórrala en *Layouts*.
+- Tres capas, mismos marcos: `/robot_description` lleva el mecanismo (de ahí salen los `/tf` de `robot_state_publisher`), `/piel_description` la piel y `/tornilleria_description` la tornillería (las dos con `publicar_capa.py`, sin `/tf` propio). Todas usan los mismos eslabones, así que se mueven con los mismos `/joint_states` sin duplicar marcos. Las separa `generar_urdf.py --capa mecanismo|piel|tornilleria|todo`. Una vista guardada antes de las capas no muestra la piel: bórrala en *Layouts*.
 - `foxglove_bridge` 3.6.3 solo acepta el protocolo `foxglove.sdk.v1`; Lichtblick lo soporta.
 - Las expresiones que se guardan quedan en `config/expresiones.yaml` del servidor, fuera de git. Para sumarlas al repo, copia el archivo y ábrelo en un PR.
 - El editor nunca manda un ángulo fuera de los límites de `servos.yaml`.
 - El tema `inmoov/servos/pose` está en el [contrato MQTT](../../docs/especificaciones/contrato-mqtt.md).
-- La cara usa la **i2Head** (`GEMELO_MODELO=i2head`, por defecto): 85 piezas de las STL oficiales de inmoov.fr (cabeza y cuello), 2 pupilas del modelo de Artur Fedjukevits, 12 servos (mallas nuestras, CC0, hechas con las cotas de su ficha) y la piel; el contenedor `ros` **genera** la piel y los servos al construirse. Origen, licencias, confianza de cada pieza y cómo se hacen la piel y los servos en [`ros/modelos/i2head/README.md`](ros/modelos/i2head/README.md). Ninguna malla va a git.
+- La cara usa la **i2Head** (`GEMELO_MODELO=i2head`, por defecto): las STL oficiales de inmoov.fr (cabeza y cuello) en 4 subensambles, 2 pupilas del modelo de Artur Fedjukevits, los 20 servos con sus brazos y 264 tornillos (mallas nuestras, CC0, hechas con las cotas de su ficha o de su norma) y la piel; el contenedor `ros` **genera** la piel, los servos y la tornillería al construirse. Origen, licencias, confianza de cada pieza y cómo se hacen la piel y los servos en [`ros/modelos/i2head/README.md`](ros/modelos/i2head/README.md). Ninguna malla va a git.
 - La base del cuello de Vicente (6 STL del lab, no públicas) se monta desde una carpeta del servidor: `GEMELO_PIEZAS_LAB` en `.env` ([`ros/modelos/lab/README.md`](ros/modelos/lab/README.md)). Sin ella el cuello sale sin esa base.
 - Con `GEMELO_MODELO=i2head`, `generar_urdf.py --factores /tmp/factores.json` deja el rango de cada servo y de su pieza, y `puente.py` convierte el ángulo del servo al de la pieza (neutro → reposo, `max` → tope superior, `min` → tope inferior). Los límites del URDF son los de la pieza.
 - Alternativas: `GEMELO_MODELO=clasica` (cabeza InMoov clásica, [`ros/modelos/inmoov_clasica`](ros/modelos/inmoov_clasica/README.md)) o `cajas` (solo cajas, sin descargar nada).
