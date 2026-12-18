@@ -33,3 +33,18 @@ DIM = {
         "agujeros_y": [-4.9, 4.9], "d_agujero": 4.4,
         "boss_d": 13.0, "spline_d": 5.9, "z_spline": 43.5},
 }
+
+# Brazos (horns) que vienen con cada servo. No hay ficha con medidas: todo es SUPUESTO (formato SG90 y disco del
+# MG996R) hasta medirlos con pie de metro. Marco de cada brazo: origen en la cara exterior del brazo (en «ojo», en la
+# punta del estriado), +Z = sentido del eje del servo hacia afuera, +X = hacia el brazo.
+BRAZOS = {
+    # 1 aspa del kit del 1109MG (cejas, mejillas, labio y frente): agujeros a 8 y 11 mm, los que usan sus piezas.
+    "1109MG": {"tipo": "aspa", "largo": 16.0, "ancho": 5.0, "espesor": 1.5, "buje_d": 7.0, "agujeros_r": [8.0, 11.0],
+               "d_agujero": 1.2, "z_cara": 0.0},
+    # El mismo brazo, cortado al agujero de 8 mm, como lo dejó el rearmado de los ojos: su cara queda 3,2 mm sobre la
+    # punta del estriado (dibujo del SG90: 31 mm con brazo frente a 27,8 del estriado) y el buje baja 3 mm.
+    "1109MG_ojo": {"tipo": "aspa", "largo": 10.3, "ancho": 4.6, "espesor": 1.6, "buje_d": 7.0, "agujeros_r": [8.0],
+                   "d_agujero": 1.5, "z_cara": 3.2, "buje_abajo": 3.0},
+    # Disco del 6221MG (mandíbula): Ø24 × 2,5 mm con buje Ø9 de 2,5 mm hacia el servo.
+    "disco_6221MG": {"tipo": "disco", "d": 24.0, "espesor": 2.5, "buje_d": 9.0, "buje_alto": 2.5, "d_centro": 3.2},
+}

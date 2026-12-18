@@ -168,6 +168,21 @@
           "instanceId": "piel",
           "topic": "/piel_description",
           "order": 3
+        },
+        "tornilleria": {
+          "visible": true,
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "framePrefix": "",
+          "displayMode": "auto",
+          "fallbackColor": "#ffffff",
+          "url": "",
+          "filePath": "",
+          "parameter": "",
+          "label": "Tornillería",
+          "instanceId": "tornilleria",
+          "topic": "/tornilleria_description",
+          "order": 4
         }
       },
       "publish": {

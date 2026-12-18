@@ -1,6 +1,6 @@
 """Publica una capa extra del gemelo (un URDF en texto) en un tema, guardado como /robot_description.
 
-Uso: python3 publicar_capa.py /piel_description /tmp/piel.urdf
+Uso: python3 publicar_capa.py /piel_description /tmp/piel.urdf   (igual con /tornilleria_description)
 
 Va con durabilidad transient_local (la misma de robot_state_publisher): quien se conecte después,
 como foxglove_bridge o el visor, recibe el último mensaje. No publica /tf: la capa usa los mismos

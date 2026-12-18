@@ -5,12 +5,14 @@ Los modelos de servo que hay en internet (GrabCAD y otros) piden cuenta o no per
 Corre al construir el contenedor ros (etapa piel del Dockerfile); necesita trimesh y manifold3d (uniones y restas).
 
 Uso: python3 modelo_servo.py <carpeta de salida>      → servo_JX-PDI-1109MG.stl, servo_JX-PDI-6221MG.stl
+                                                        y los brazos brazo_1109MG.stl, brazo_1109MG_ojo.stl,
+                                                        brazo_disco_6221MG.stl (cotas supuestas: BRAZOS en servodim.py)
 """
 import sys
 from pathlib import Path
 
 import trimesh
-from servodim import DIM
+from servodim import BRAZOS, DIM
 
 
 def servo(d: dict) -> trimesh.Trimesh:
@@ -33,11 +35,44 @@ def servo(d: dict) -> trimesh.Trimesh:
     return s.union(tapa).union(estriado)
 
 
+def brazo(b: dict) -> trimesh.Trimesh:
+    """Brazo de servo: aspa (buje + brazo con punta redonda y agujeros) o disco. Marco en servodim.BRAZOS."""
+    if b["tipo"] == "disco":
+        disco = trimesh.creation.cylinder(b["d"] / 2, b["espesor"], sections=64)
+        disco.apply_translation((0, 0, -b["espesor"] / 2))
+        buje = trimesh.creation.cylinder(b["buje_d"] / 2, b["buje_alto"], sections=32)
+        buje.apply_translation((0, 0, -b["espesor"] - b["buje_alto"] / 2))
+        m = disco.union(buje)
+        centro = trimesh.creation.cylinder(b["d_centro"] / 2, 3 * (b["espesor"] + b["buje_alto"]), sections=16)
+        return m.difference(centro)
+    z1, e, a = b["z_cara"], b["espesor"], b["ancho"]
+    abajo = b.get("buje_abajo", -(z1 - e))  # el buje baja hasta z1 - e (cara inferior del brazo) o «buje_abajo»
+    alto = z1 + abajo
+    buje = trimesh.creation.cylinder(b["buje_d"] / 2, alto, sections=40)
+    buje.apply_translation((0, 0, z1 - alto / 2))
+    r = b["largo"] - a / 2  # centro de la punta redonda
+    barra = trimesh.creation.box((r, a, e))
+    barra.apply_translation((r / 2, 0, z1 - e / 2))
+    punta = trimesh.creation.cylinder(a / 2, e, sections=30)
+    punta.apply_translation((r, 0, z1 - e / 2))
+    m = buje.union(barra).union(punta)
+    for ra in b["agujeros_r"]:
+        c = trimesh.creation.cylinder(b["d_agujero"] / 2, 3 * e, sections=20)
+        c.apply_translation((ra, 0, z1 - e / 2))
+        m = m.difference(c)
+    return m
+
+
 if __name__ == "__main__":
     salida = Path(sys.argv[1])
     salida.mkdir(parents=True, exist_ok=True)
     for nombre, d in DIM.items():
         m = servo(d)
         ruta = salida / f"servo_{nombre}.stl"
+        m.export(ruta)
+        print(f"{ruta.name}: {len(m.faces)} triángulos, cerrada={m.is_watertight}, caja {m.bounds.round(1).tolist()} mm")
+    for nombre, b in BRAZOS.items():
+        m = brazo(b)
+        ruta = salida / f"brazo_{nombre}.stl"
         m.export(ruta)
         print(f"{ruta.name}: {len(m.faces)} triángulos, cerrada={m.is_watertight}, caja {m.bounds.round(1).tolist()} mm")

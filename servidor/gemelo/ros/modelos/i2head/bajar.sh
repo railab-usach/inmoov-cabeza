@@ -2,8 +2,9 @@
 # Baja las mallas de la i2Head (no van en git: licencia CC BY-NC del diseño InMoov) y corta las STL
 # que traen varias piezas juntas. Se corre al construir el contenedor ros.
 # Destino: paquete ROS "inmoov_i2head" en $1 (por defecto /opt/modelos), con ensamble.yaml al lado.
-# La piel (piel_cara.stl, piel_mandibula.stl) y los servos (servo_*.stl, mallas propias) los hace otra etapa del
-# Dockerfile (piel/generar_piel.py y servos/modelo_servo.py).
+# La piel (piel_cara.stl, piel_mandibula.stl), los servos y sus brazos (servo_*.stl, brazo_*.stl) y la tornillería
+# (tornillo_*.stl, tuerca_*.stl, arandela_*.stl), mallas propias, los hace otra etapa del Dockerfile
+# (piel/generar_piel.py, servos/modelo_servo.py y tornilleria/tornilleria.py).
 set -euo pipefail
 PREFIJO="${1:-/opt/modelos}"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
@@ -37,6 +38,7 @@ done
 # 3. Cortar las STL con varias piezas (Pieza-c0.stl, Pieza-c1.stl, ...) y dejar el ensamble junto a las mallas.
 python3 "$AQUI/separar.py" "$DEST/meshes" "$AQUI/ensamble.yaml"
 cp "$AQUI/ensamble.yaml" "$DEST/ensamble.yaml"
+rm -rf "$DEST/ensamble" && cp -r "$AQUI/ensamble" "$DEST/ensamble"   # subensambles (piezas y tornillos)
 touch "$PREFIJO/share/ament_index/resource_index/packages/inmoov_i2head"   # así ROS encuentra package://inmoov_i2head
 
 # 4. Piezas del lab (base del cuello de Vicente): no se bajan de internet. compose monta la carpeta del servidor

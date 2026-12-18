@@ -7,7 +7,7 @@ Las ordena por número de triángulos, de mayor a menor (los empates, igual que 
 que se usó al alinear), y escribe Pieza-c0.stl, Pieza-c1.stl, ... junto a la original.
 Es el mismo orden con que se alinearon las piezas (ensamble.yaml, campo `componente`).
 
-Uso: python3 separar.py <carpeta de mallas> <ensamble.yaml>
+Uso: python3 separar.py <carpeta de mallas> <ensamble.yaml>   (lee también sus subensambles, ensamble/*.yaml)
      python3 separar.py --bbox <archivo.stl>     (lista los componentes y su caja en mm)
 """
 import struct
@@ -77,9 +77,13 @@ def main() -> None:
         return
     import yaml  # en el contenedor viene de python3-yaml
 
-    carpeta, ens = Path(sys.argv[1]), yaml.safe_load(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    carpeta, ruta = Path(sys.argv[1]), Path(sys.argv[2])
+    ens = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    piezas = dict(ens.get("piezas") or {})
+    for sub in ens.get("subensambles", []):  # ensamble/<sub>.yaml, como en generar_urdf.py
+        piezas.update(yaml.safe_load((ruta.parent / "ensamble" / f"{sub}.yaml").read_text(encoding="utf-8"))["piezas"])
     pedidas: dict[str, dict[int, list]] = {}
-    for p in ens["piezas"].values():
+    for p in piezas.values():
         if p.get("componente") is not None and p.get("usar", True):
             pedidas.setdefault(p["stl"], {})[p["componente"]] = p.get("bbox_stl_mm")
     for stl, comps in sorted(pedidas.items()):
