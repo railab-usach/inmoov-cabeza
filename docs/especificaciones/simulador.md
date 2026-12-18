@@ -95,6 +95,7 @@ voz (bot.py, Pipecat), una conversación a la vez:
 1. `cd borde && uv run pytest`: incluye `tests/test_sim.py` (cara cercana → atención y giro; cara lejana no despierta; reposo a los 10 s; la boca sigue al nivel; texto no JSON no rompe).
    Y en `servidor/simulador/voz/`: `uv run --no-project --with pytest pytest -q test_limpieza.py` (15 pruebas del filtro de eco y emojis, con las frases que dijo el modelo).
    El filtro armado dentro de Pipecat se prueba en el contenedor con `probar_filtro.py` (7 casos; el comando está en el archivo).
+   La latencia del turno se mide con `servidor/simulador/herramientas/medir_turnos.js` y las preguntas de `voces_de_prueba.py` (pasos en el archivo).
 2. Con una foto con una cara como cámara: estado `atencion`, recuadro verde y el gemelo gira hacia ella.
 3. Con una pregunta grabada como micrófono: aparece la transcripción, el robot responde con voz y la mandíbula se mueve mientras suena; la latencia aparece en la página.
 

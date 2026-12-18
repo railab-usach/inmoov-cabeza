@@ -19,7 +19,7 @@ flowchart LR
 ## Cómo se probó
 1. Se levantaron los tres contenedores (`borde`, `voz`, `web`) en una copia aparte del repo en el servidor, con `docker compose up -d --build` en `servidor/simulador/`.
 2. Se abrió la página por un túnel SSH (`ssh -N -L 18092:127.0.0.1:8092 …`) en el navegador integrado de Claude Code.
-3. En lugar de la cámara y el micrófono, se inyectaron una foto con una cara (un `canvas`) y preguntas grabadas con la voz de Piper `es_MX-ald-medium`. **Por eso todo lo de voz está medido con voces sintéticas, no con personas.**
+3. En lugar de la cámara y el micrófono, se inyectaron una foto con una cara (un `canvas`) y preguntas grabadas con la voz de Piper `es_MX-ald-medium`. **Por eso todo lo de voz está medido con voces sintéticas, no con personas.** Para repetir la medición (por ejemplo, con la GPU de norea-node): `servidor/simulador/herramientas/voces_de_prueba.py` graba las preguntas y `medir_turnos.js`, pegado en la consola del navegador, hace las rondas; los pasos están al inicio de este último.
 
 ## Qué se midió
 | Medida | Valor | Cómo |
@@ -44,7 +44,7 @@ flowchart LR
 - **El primer turno tardaba 11 s en el LLM:** el servicio precarga el modelo con el prompt de sistema al encender y cada 4 min, para que Ollama reutilice esa parte.
 - **Smart Turn dudaba con una pregunta y esperaba 3 s:** el máximo de silencio bajó a 1,5 s (`FIN_TURNO_MAX_S`).
 - **El LLM respondía «Te llamo InMoov» y repetía la pregunta:** se reescribió el prompt. Unos ejemplos con formato «Persona:/Tú:» lo empeoraron (los copiaba); quedaron reglas directas: su nombre, no repetir lo que dijo la persona y pedir que repita si no tiene sentido.
-- **El robot repetía la pregunta o ponía emojis, aunque el prompt lo prohíbe** («¿Qué hay en el laboratorio? 🧪🔧»): se probó dar ejemplos como turnos de conversación y fue peor (más eco). Quedó un filtro fijo entre el LLM y la voz (`voz/limpieza.py`, 15 pruebas): quita los emojis y, si la primera oración repite seguido dos o más palabras de la persona, no la dice. Como limpia lo que queda en el historial, el modelo no ve sus ecos anteriores.
+- **El robot repetía la pregunta o ponía emojis, aunque el prompt lo prohíbe** («¿Qué hay en el laboratorio? 🧪🔧»): se probó dar ejemplos como turnos de conversación y fue peor (más eco). Quedó un filtro fijo entre el LLM y la voz (`voz/limpieza.py`, 15 pruebas): quita los emojis y, si la primera oración repite seguido dos o más palabras de la persona, no la dice. Como limpia lo que queda en el historial, el modelo no ve sus ecos anteriores. En la prueba del arnés (12:01) actuó en 2 de 3 turnos: a «Pues papayar» le quitó el eco y dejó «¿Qué te gustaría saber?»; a «¿Qué hay en el laboratorio?» la respuesta era solo eco y el robot dijo el respaldo («Perdona, no sé qué responder a eso.»), sin agregar espera.
 - **El VAD partía «¿cómo te llamas?» a la mitad** y el pedazo salía como «Motería más»: la pausa que cierra un tramo pasó de 0,2 a 0,3 s (`VAD_PAUSA_S`). Con 0,2 s pasó en 2 de 3 pruebas; con 0,3 s, en ninguna.
 - **Moonshine entendía mal:** «Oda» por «Hola», «inmod» por «InMoov»; se cambió a Parakeet.
 - **La cara de «pensando» se encendía en la pausa de una coma:** ahora se enciende cuando termina el turno, a los 0,3 s de que la persona calló.
