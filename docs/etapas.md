@@ -31,7 +31,7 @@ Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
 | E1-1 Firmware del Arduino: 2 PCA9685, interpolación, límites y watchdog | ★★★ | C++ embebido, I2C, tiempo real | `firmware/` y su especificación |
 | E1-2 Calibrar los 20 servos y llenar `servos.yaml` | ★★ | Límites mecánicos, cuidado de piezas | [`servos.yaml`](../config/servos.yaml) completo |
 | E1-3 Fuente de los servos, cableado y tierra común documentados | ★ | Potencia, seguridad eléctrica | Diagrama y fotos en [hardware](hardware/README.md) |
-| E1-4 Mezclador de animación en la Pi: parpadeo, microsacadas, «respiración» | ★★ | Animación por capas, ruido suave | Cabeza en reposo que parece viva |
+| E1-4 Mezclador de animación en la Pi: parpadeo, microsacadas, «respiración» ([estado del arte](estado-del-arte/animacion-en-reposo.md), [especificación](especificaciones/animacion-en-reposo.md); probado en el gemelo el 18 dic) | ★★ | Animación por capas, ruido suave | Cabeza en reposo que parece viva |
 | E1-5 Expresiones por unidades de acción (FACS): atento, pensando, contento, sorpresa, duda | ★★ | Cómo se describe una cara | Cinco expresiones que se llaman por nombre |
 | E1-6 Gemelo digital de la cara: URDF desde `servos.yaml`, puente MQTT → ROS 2 y visor en el navegador ([ADR-0012](decisiones/0012-gemelo-digital-de-la-cara.md)) | ★★ | ROS 2, URDF, cinemática | Probar expresiones y mirada sin el robot |
 

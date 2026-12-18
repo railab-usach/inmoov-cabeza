@@ -25,6 +25,14 @@ jobs:
         with:
           args: check --select E9,F63,F7,F82
 
+  borde:
+    name: Pruebas del borde (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: cd borde && uv run --frozen pytest -q
+
   firmware:
     name: Compila el firmware (si existe)
     runs-on: ubuntu-latest

@@ -27,6 +27,12 @@ Cada equipo tiene un archivo `.env`, que **no** se sube a git; en el repo va `.e
 | `VAD_SILENCIO_MS` | entero | `600` | ms | Silencio que marca el fin de una frase |
 | `BOCA_VENTANA_MS` | entero | `30` | ms | Ventana de la envolvente de la mandíbula |
 | `ORQ_URL` | texto | `http://hp-node-01:8080` | — | Adónde se suben las frases |
+| `SALIDA_SERVOS` | texto | `gemelo` | — | Adónde va la pose: `gemelo`, `registro`, `nula` o `serial` ([ADR-0012](../decisiones/0012-gemelo-digital-de-la-cara.md)) |
+| `ANIM_HZ` | entero | `50` | Hz | Ritmo del mezclador de animación |
+| `POSE_HZ` | entero | `25` | Hz | Ritmo con que se publica `inmoov/servos/pose` |
+| `ANIM_SEMILLA` | entero | (vacío) | — | Fija el azar de la animación para repetir una corrida |
+
+Mientras no exista S-05, el borde usa el broker del gemelo: `MQTT_PORT=1884` (valor por defecto del borde). Ejemplo en [`borde/.env.ejemplo`](../../borde/.env.ejemplo).
 
 ## Gemelo digital (`servidor/gemelo/`, [ADR-0012](../decisiones/0012-gemelo-digital-de-la-cara.md))
 Lo lee `docker compose`; el ejemplo comentado está en [`servidor/gemelo/.env.ejemplo`](../../servidor/gemelo/.env.ejemplo).
