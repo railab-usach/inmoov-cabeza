@@ -90,9 +90,9 @@ articulaciones:
 #   tornillo mm_por_rad milímetros por radián de la articulación que siguen (aproximación lineal: error axial
 #   < 0,5 mm en ±20°). eje = dirección del tornillo hacia arriba, en el marco NewHead.
 bielas:
-  piston_frontal: {padre: base, sigue: cuello_adelante, mm_por_rad: -45.9, pivote_mm: [0.7, 29.093, -182.726], eje: [0.0, -0.0039, 1.0]}
-  piston_izq: {padre: base, sigue: cuello_izq, mm_por_rad: 36.2, pivote_mm: [47.135, 70.111, -150.542], eje: [-0.1202, 0.0362, 0.9921]}
-  piston_der: {padre: base, sigue: cuello_izq, mm_por_rad: -36.2, pivote_mm: [-46.587, 70.1, -150.528], eje: [0.117, 0.0359, 0.9925]}
+  piston_frontal: {padre: base, sigue: cuello_adelante, mm_por_rad: -45.9, pivote_mm: [0.7, 29.515, -185.479], eje: [0.0, 0.002, 1.0]}
+  piston_izq: {padre: base, sigue: cuello_izq, mm_por_rad: 36.2, pivote_mm: [48.283, 69.144, -154.29], eje: [-0.111, 0.0106, 0.9938]}
+  piston_der: {padre: base, sigue: cuello_izq, mm_por_rad: -36.2, pivote_mm: [-47.52, 69.183, -154.293], eje: [0.1105, 0.0119, 0.9938]}
 # Subensambles: ensamble/<nombre>.yaml (piezas y tornillos de cada uno). Ver README.md, sección Subensambles.
 subensambles: [cuello, craneo, boca_cara, ojos]
 piezas:
