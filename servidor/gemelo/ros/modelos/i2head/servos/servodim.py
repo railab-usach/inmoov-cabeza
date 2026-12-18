@@ -57,11 +57,22 @@ DIM = {
 BRAZOS = {
     # 1 aspa del kit del MG90S (cejas, mejillas, labio y frente): agujeros a 8 y 11 mm, los que usan sus piezas.
     "MG90S": {"tipo": "aspa", "largo": 16.0, "ancho": 5.0, "espesor": 1.5, "buje_d": 7.0, "agujeros_r": [8.0, 11.0],
-               "d_agujero": 1.2, "z_cara": 0.0},
+               "d_agujero": 1.2, "z_cara": 0.0, "d_centro": 2.2},
+    # Todos los brazos llevan el agujero central del tornillo (d_centro, pasada de M2 o M3) y, si su buje llega al
+    # estriado, el agujero estriado (estriado_d = spline_d del servo, estriado_hondo desde la cara del buje hacia el
+    # servo): sin ellos el estriado y el tornillo se dibujaban dentro de un buje macizo (choque aparente de 1,3 mm).
     # El mismo brazo, cortado al agujero de 8 mm, como lo dejó el rearmado de los ojos: su cara queda 3,2 mm sobre la
     # punta del estriado (dibujo del SG90: 31 mm con brazo frente a 27,8 del estriado) y el buje baja 3 mm.
     "MG90S_ojo": {"tipo": "aspa", "largo": 10.3, "ancho": 4.6, "espesor": 1.6, "buje_d": 7.0, "agujeros_r": [8.0],
-                   "d_agujero": 1.5, "z_cara": 3.2, "buje_abajo": 3.0},
+                   "d_agujero": 1.5, "z_cara": 3.2, "buje_abajo": 3.0, "d_centro": 2.2,
+                   "estriado_d": DIM["TowerPro-MG90S"]["spline_d"], "estriado_hondo": 3.0},  # el estriado (3 mm) entra entero
     # Disco del servo rojo de 20 kg (mandíbula): Ø24 × 2,5 mm con buje Ø9 de 2,5 mm hacia el servo (supuesto).
     "disco_rojo-20kg": {"tipo": "disco", "d": 24.0, "espesor": 2.5, "buje_d": 9.0, "buje_alto": 2.5, "d_centro": 3.2},
+    # Bocina en cruz del servo rojo de 20 kg (giro del cuello): 2 brazos de 19 × 5 × 1,6 mm que calzan en el rebaje de
+    # 1,6 mm del servoHornAdapterV1, agujeros a 7,4 mm (los 4 d1,5 del adaptador; pasada para ST2,2) y buje Ø9 hacia el
+    # servo con el agujero estriado (estriado del formato grande, Ø5,9 × 4 mm). Medidas supuestas (no hay ficha).
+    # Marco: origen en la cara exterior de los brazos, +Z = eje del servo hacia afuera, +X = un brazo.
+    "cruz_rojo-20kg": {"tipo": "cruz", "largo": 19.0, "ancho": 5.0, "espesor": 1.6, "buje_d": 9.0, "buje_alto": 4.2,
+                       "agujeros_r": [7.4], "d_agujero": 2.3, "d_centro": 3.2,
+                       "estriado_d": _FORMATO_GRANDE["spline_d"], "estriado_hondo": 3.75},
 }

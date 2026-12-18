@@ -6,9 +6,10 @@ Corre al construir el contenedor ros (etapa piel del Dockerfile); necesita trime
 
 Uso: python3 modelo_servo.py <carpeta de salida>      → servo_TowerPro-MG90S.stl, servo_rojo-20kg-270.stl,
                                                         servo_TowerPro-MG996R.stl y los brazos brazo_MG90S.stl,
-                                                        brazo_MG90S_ojo.stl, brazo_disco_rojo-20kg.stl
-                                                        (cotas supuestas: BRAZOS en servodim.py)
+                                                        brazo_MG90S_ojo.stl, brazo_disco_rojo-20kg.stl,
+                                                        brazo_cruz_rojo-20kg.stl (cotas supuestas: BRAZOS en servodim.py)
 """
+import math
 import sys
 from pathlib import Path
 
@@ -36,8 +37,42 @@ def servo(d: dict) -> trimesh.Trimesh:
     return s.union(tapa).union(estriado)
 
 
+def agujeros_eje(m: trimesh.Trimesh, b: dict, z_buje: float) -> trimesh.Trimesh:
+    """Resta el agujero central del tornillo (d_centro, pasante) y el estriado (estriado_d × estriado_hondo desde
+    z_buje, la cara del buje que mira al servo, hacia afuera)."""
+    if b.get("d_centro"):
+        c = trimesh.creation.cylinder(b["d_centro"] / 2, 40.0, sections=20)
+        m = m.difference(c)
+    if b.get("estriado_d"):
+        h = b["estriado_hondo"]
+        c = trimesh.creation.cylinder(b["estriado_d"] / 2, h + 1.0, sections=24)
+        c.apply_translation((0, 0, z_buje + (h - 1.0) / 2))
+        m = m.difference(c)
+    return m
+
+
 def brazo(b: dict) -> trimesh.Trimesh:
-    """Brazo de servo: aspa (buje + brazo con punta redonda y agujeros) o disco. Marco en servodim.BRAZOS."""
+    """Brazo de servo: aspa (buje + brazo con punta redonda y agujeros), cruz (2 brazos + buje) o disco.
+    Marco en servodim.BRAZOS."""
+    if b["tipo"] == "cruz":
+        e, a, L = b["espesor"], b["ancho"], b["largo"]
+        m = trimesh.creation.cylinder(b["buje_d"] / 2, b["buje_alto"] + e, sections=40)
+        m.apply_translation((0, 0, -(b["buje_alto"] + e) / 2))
+        for giro in (0.0, 90.0):
+            barra = trimesh.creation.box((L - a, a, e))
+            for s in (-1, 1):
+                punta = trimesh.creation.cylinder(a / 2, e, sections=30)
+                punta.apply_translation((s * (L - a) / 2, 0, 0))
+                barra = barra.union(punta)
+            barra.apply_translation((0, 0, -e / 2))
+            barra.apply_transform(trimesh.transformations.rotation_matrix(math.radians(giro), (0, 0, 1)))
+            m = m.union(barra)
+        for k in range(4):
+            for ra in b["agujeros_r"]:
+                c = trimesh.creation.cylinder(b["d_agujero"] / 2, 3 * e, sections=20)
+                c.apply_translation((ra * math.cos(k * math.pi / 2), ra * math.sin(k * math.pi / 2), -e / 2))
+                m = m.difference(c)
+        return agujeros_eje(m, b, -(b["buje_alto"] + e))
     if b["tipo"] == "disco":
         disco = trimesh.creation.cylinder(b["d"] / 2, b["espesor"], sections=64)
         disco.apply_translation((0, 0, -b["espesor"] / 2))
@@ -61,7 +96,7 @@ def brazo(b: dict) -> trimesh.Trimesh:
         c = trimesh.creation.cylinder(b["d_agujero"] / 2, 3 * e, sections=20)
         c.apply_translation((ra, 0, z1 - e / 2))
         m = m.difference(c)
-    return m
+    return agujeros_eje(m, b, z1 - alto)
 
 
 if __name__ == "__main__":
