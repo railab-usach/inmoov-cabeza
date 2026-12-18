@@ -144,7 +144,7 @@ def _iso7380(c, L):
     return _revolver(perfil) - _hueco_hex(c["s"], c["t"], -k, +1)
 
 
-def _avellanado(c, L, mando):
+def _avellanado(c, L, mando, punta=None):
     dk, k, d = c["dk"], c["k"], c["d"]
     if L <= k:
         raise ValueError(f"largo {L} <= altura de cabeza {k}")
@@ -152,7 +152,11 @@ def _avellanado(c, L, mando):
     perfil = [(0.0, 0.0), (dk / 2, 0.0)]
     if borde > 1e-6:
         perfil.append((dk / 2, borde))
-    perfil += [(d / 2, k)] + _cana(d, c["P"], k, L)[1:]
+    if punta == "aguda":                                     # tornillo para madera: cono de punta de largo y
+        y = min(c["y"], 0.6 * (L - k))
+        perfil += [(d / 2, k), (d / 2, L - y), (0.1 * d, L), (0.0, L)]
+    else:
+        perfil += [(d / 2, k)] + _cana(d, c["P"], k, L)[1:]
     cuerpo = _revolver(perfil)
     if mando == "hexagono":
         return cuerpo - _hueco_hex(c["s"], c["t"], 0.0, +1)
@@ -227,7 +231,7 @@ def generar(norma: str, metrica, largo_mm: float | None = None) -> trimesh.Trime
     elif info["cabeza"] == "boton":
         man = _iso7380(c, L)
     elif info["cabeza"] == "avellanada":
-        man = _avellanado(c, L, info["mando"])
+        man = _avellanado(c, L, info["mando"], info.get("punta"))
     elif info["cabeza"] == "alomada":
         man = _din7981(c, L)
     else:
@@ -393,7 +397,8 @@ def imagen(ruta_lista, ruta_png):
         ax.view_init(elev=28, azim=-55)
         ax.set_title(nombre_archivo(n, met, L)[:-4].replace("_", " ") + f"\n{len(m.faces)} triangulos", fontsize=9)
         ax.tick_params(labelsize=6)
-    fig.suptitle("tornilleria.py (CC0): cotas de ISO 4762 / 7380 / 7046 / 10642, DIN 7981, ISO 4032 / 7089 / 4026 [mm]", fontsize=11)
+    fig.suptitle("tornilleria.py (CC0): cotas de ISO 4762 / 7380 / 7046 / 10642, DIN 7981 / 7997, ISO 4032 / 7089 / 4026 [mm]",
+                 fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(ruta_png)
 

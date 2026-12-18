@@ -20,6 +20,7 @@ fuentes:
   F9: {url: "https://www.fasteners.eu/standards/ISO/4032/", que: "tabla EN ISO 4032"}
   F10: {url: "https://www.fasteners.eu/standards/ISO/7089/", que: "tabla ISO 7089 (h como rango; se usa el centro)"}
   F11: {url: "https://www.fasteners.eu/standards/ISO/4026/", que: "tabla ISO 4026 / DIN 913"}
+  F12: {url: "https://www.fasten.it/en/norms/norm/din_7997", que: "tabla DIN 7997 (tornillo para madera avellanado con cruz): d 2,5 -> dk 4,7, k 1,5, cruz 1, m 2,7 (tipo H)"}
   REF: {url: "McMaster-Carr STEP simplificados en Tesis-wt/brazo-so101/cad/terceros/mcmaster (solo medidos, no copiados)",
         que: "91292A831 M2 y 91292A112 M3 ISO 4762: dk 3,8/5,5 y k 2/3 iguales; 93475A210 arandela M3: 3,2/7/0,5 igual; 91828A111 DIN 934 M2: s 4, m 1,6 igual; 92125A126 DIN 7991 M3: dk 6,0 (ISO 10642 teorico 6,72: el DIN tiene cabeza menor)"}
 
@@ -94,6 +95,18 @@ normas:
       ST2.9: {P: 1.1, d: 2.90, d_nucleo: 2.18, dk: 5.6, k: 2.2, cruz: 1, m: 3.0, y: 2.6}
       ST3.5: {P: 1.3, d: 3.53, d_nucleo: 2.64, dk: 6.9, k: 2.6, cruz: 2, m: 4.2, y: 3.2}
       ST4.2: {P: 1.4, d: 4.22, d_nucleo: 3.10, dk: 8.2, k: 3.05, cruz: 2, m: 4.6, y: 3.7}   # agregado el 2026-12-18 (F7, F8)
+
+  DIN7997:
+    nombre: "Tornillo para madera avellanado con cruz (autorroscante, punta aguda)"
+    clase: tornillo
+    cabeza: avellanada
+    mando: cruz
+    punta: aguda               # rosca de madera: cana lisa de diametro d y cono de punta de largo y
+    largo: total               # L incluye la cabeza; origen en el plano enrasado (en una cara plana: k sobre ella)
+    fuente: [F12]
+    nota: "Los 'tornillos 2,5 x 10 y 2,5 x 6' del lab (doc 01 - Modelos 3D: avellanados, cruz, zincados). y (largo de la punta) es supuesto: 2,0 mm, como la punta C de ST2.2 en ISO 1478."
+    cotas:
+      "2.5": {d: 2.5, dk: 4.7, k: 1.5, cruz: 1, m: 2.7, y: 2.0}   # agregado el 2026-12-18 (F12)
 
   ISO4026:
     nombre: "Prisionero con hexagono interior y punta plana"
