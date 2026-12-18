@@ -9,3 +9,6 @@ __pycache__/
 # Obsidian: per-machine state stays local; app.json travels
 .obsidian/cache
 .obsidian/plugins/*/data.json
+
+# Expresiones que guarda el editor del gemelo en el servidor: no se versionan para que git pull no choque
+config/expresiones.yaml

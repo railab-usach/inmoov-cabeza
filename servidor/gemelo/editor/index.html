@@ -142,8 +142,13 @@ async function listar() {
   if (!nombres.length) { lista.innerHTML = '<span class="sin-cal">todavía no hay</span>'; return; }
   for (const n of nombres) {
     const d = document.createElement("div");
-    const autor = todas[n].autor ? ` <span class="sin-cal">· ${todas[n].autor}</span>` : "";
-    d.innerHTML = `<span>${n}${autor}</span>`;
+    // textContent, no innerHTML: el autor lo escribe cualquiera y no debe poder meter HTML en la página
+    const etiqueta = document.createElement("span"); etiqueta.textContent = n;
+    if (todas[n].autor) {
+      const a = document.createElement("span"); a.className = "sin-cal"; a.textContent = " · " + todas[n].autor;
+      etiqueta.appendChild(a);
+    }
+    d.appendChild(etiqueta);
     const b = document.createElement("button"); b.textContent = "Probar";
     b.onclick = () => { document.getElementById("nombre").value = n; animarHacia(todas[n].grados); };
     d.appendChild(b); lista.appendChild(d);
