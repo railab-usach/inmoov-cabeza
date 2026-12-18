@@ -34,8 +34,13 @@ mandibula: {z_mm: -60.0, y_max_mm: 10.0}
 # Agujeros (regla geométrica simple, a partir del ensamble):
 # - Ojos: centro de cada globo = (x del pivote de ojo_*_lateral, y y z del pivote de ojo_*_vertical); calza a 0,2 mm
 #   con la esfera ajustada al globo (radio 14,8 mm). Se borra la piel delante del centro (y menor) dentro de una
-#   elipse vista de frente de semiejes ancho_r × radio (X) y alto_r × radio (Z): la abertura de los párpados.
-ojos: {radio_mm: 14.8, ancho_r: 1.0, alto_r: 0.62}
+#   elipse vista de frente de semiejes ancho_r × radio (X) y alto_r × radio (Z), con centro bajar_mm más abajo:
+#   la abertura de los párpados.
+#   18 dic 2026: el ojo rearmado quedó ~4,3 mm más adelante y 2,5 mm más abajo (subensamble ojos) y el globo y los
+#   párpados asomaban hasta 4 mm por fuera de la piel alrededor del agujero de 14,8 × 9,2 mm. Con 17,0 × 11,8 mm y
+#   1,5 mm más abajo ni el globo ni el párpado superior la atraviesan; el inferior la roza en sus 2 orejas (< 1 % de
+#   sus puntos). Antes: ancho_r 1.0, alto_r 0.62, sin bajar_mm.
+ojos: {radio_mm: 14.8, ancho_r: 1.15, alto_r: 0.8, bajar_mm: 1.5}
 # - Boca: elipse vista de frente centrada en x = 0 y en la línea de corte de la mandíbula (z_mm de arriba), de
 #   semiejes ancho_mm (≈ 3/4 del ancho de los dientes TopTeethV3, ±28,5 mm) y alto_mm; solo la cara (y < y_max_mm).
 boca: {ancho_mm: 21.0, alto_mm: 3.5, y_max_mm: -30.0}

@@ -149,6 +149,7 @@ def main() -> None:
     for lado in ("der", "izq"):
         cx = arts[f"ojo_{lado}_lateral"]["pivote_mm"][0]
         _, cy, cz = arts[f"ojo_{lado}_vertical"]["pivote_mm"]
+        cz -= o.get("bajar_mm", 0.0)  # el párpado inferior baja más de lo que sube el superior
         a, b = o["ancho_r"] * o["radio_mm"], o["alto_r"] * o["radio_mm"]
         borrar |= (c[:, 1] < cy) & (((c[:, 0] - cx) / a) ** 2 + ((c[:, 2] - cz) / b) ** 2 <= 1)
     mand, bo = prm["mandibula"], prm["boca"]
