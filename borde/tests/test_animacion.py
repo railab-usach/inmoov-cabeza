@@ -117,3 +117,15 @@ def test_pistones_opuestos_para_ladear(sv):
     for i in range(500):
         mu = r.muestra(i * DT)
         assert mu["cuello_izq"][0] == pytest.approx(-mu["cuello_der"][0])
+
+
+def test_parpadeo_disparado_por_cambio_de_mirada():
+    from inmoov_borde.animacion.capas import Parpadeo
+
+    p = Parpadeo(semilla=1, t0=100.0)  # el espontáneo no llega antes de t=100
+    p.muestra(5.0)
+    assert p.disparar(5.0) is True
+    p.muestra(5.02)
+    assert p.inicios == [5.02]
+    assert p.disparar(5.05) is False  # ya está parpadeando
+    assert p._proximo > 5.02 + 0.3  # el siguiente se sortea desde aquí

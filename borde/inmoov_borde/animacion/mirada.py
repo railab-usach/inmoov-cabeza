@@ -30,6 +30,8 @@ RANGOS_GEMELO: dict[str, tuple[float, float]] = {
     "ojo_izq_vertical": (-20.0, 10.0),
     "cuello_giro": (-50.0, 60.0),
     "cuello_adelante": (-20.0, 20.0),
+    "parpado_der_sup": (-20.0, 15.0),  # − = baja (cierra), visto en el gemelo
+    "parpado_izq_sup": (-15.0, 10.0),
 }
 
 
@@ -40,11 +42,17 @@ def a_frac(angulo: float, rango: tuple[float, float]) -> float:
     return max(-1.0, min(1.0, f))
 
 
+def a_grados(frac: float, rango: tuple[float, float]) -> float:
+    """Fracción → grados de la pieza (inversa de a_frac)."""
+    inf, sup = rango
+    return frac * sup if frac >= 0 else -frac * inf
+
+
 @dataclass
 class ParamMirada:
     rangos: dict[str, tuple[float, float]] = field(default_factory=lambda: dict(RANGOS_GEMELO))
     # cuello: 2.º orden críticamente amortiguado con frecuencia natural wn (rad/s) y velocidad máxima
-    wn: float = 4.0  # llega al 95 % en ≈ 1,2 s
+    wn: float = 6.0  # llega al 95 % en ≈ 0,8 s (el iCub usa 0,75 s por omisión: iKinGazeCtrl, neckTrajTime)
     vel_max_gps: float = 60.0
     zona_muerta_grados: float = 4.0
     vuelta_al_centro_s: float = 3.0  # sin objetivo, vuelve al frente con esta constante de tiempo
@@ -90,8 +98,14 @@ class Mirada(Capa):
         self.ojos = [0.0, 0.0]
         self._t: float | None = None
 
-    def mirar(self, az: float | None, el: float | None = 0.0) -> None:
+    def mirar(self, az: float | None, el: float | None = 0.0) -> float:
+        """Fija el objetivo (o None: vuelve al frente). Devuelve cuántos grados saltó el objetivo respecto del
+        anterior (o de donde mira ahora, si no había): con más de 33° conviene parpadear (Evinger et al. 1994)."""
+        antes = self.objetivo or (self.cuello[0] + self.ojos[0], self.cuello[1] + self.ojos[1])
         self.objetivo = None if az is None else (az, el or 0.0)
+        if self.objetivo is None:
+            return 0.0
+        return math.hypot(self.objetivo[0] - antes[0], self.objetivo[1] - antes[1])
 
     def _paso_cuello(self, dt: float) -> None:
         p = self.p
@@ -126,3 +140,29 @@ class Mirada(Capa):
             # mirar arriba = inclinar hacia atrás, y cuello_adelante + es hacia delante
             "cuello_adelante": (a_frac(-self.cuello[1], r["cuello_adelante"]), 1.0),
         }
+
+
+class AcopleParpados(Capa):
+    """El párpado superior sigue la altura del ojo (Becker & Fuchs 1988): al mirar abajo baja casi igual que el ojo; al
+    mirar arriba sube menos. Así el borde del párpado queda en el mismo lugar respecto de la pupila y la mirada hacia
+    abajo no se ve «con los ojos pelados». Lee la altura de los ojos que ya mezclaron las capas anteriores.
+    Las ganancias son valores de diseño (**no verificados**): el resumen del paper da la forma, no estos números."""
+
+    nombre = "acople_parpados"
+    prioridad = 40  # después de la mirada y las microsacadas; el parpadeo (90) manda sobre esto
+    modo = "suma"
+
+    def __init__(self, rangos: dict[str, tuple[float, float]] | None = None, abajo: float = 0.9, arriba: float = 0.5):
+        self.rangos = rangos or dict(RANGOS_GEMELO)
+        self.abajo, self.arriba = abajo, arriba
+
+    def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
+        if not pose:
+            return {}
+        r = self.rangos
+        salida: Muestra = {}
+        for lado in ("der", "izq"):
+            ojo = a_grados(pose.get(f"ojo_{lado}_vertical", 0.0), r[f"ojo_{lado}_vertical"])
+            g = self.abajo if ojo < 0 else self.arriba
+            salida[f"parpado_{lado}_sup"] = (a_frac(g * ojo, r[f"parpado_{lado}_sup"]), 1.0)
+        return salida

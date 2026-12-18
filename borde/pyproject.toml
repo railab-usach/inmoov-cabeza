@@ -12,6 +12,17 @@ dependencies = [
     "pyyaml==6.0.4",
 ]
 
+[project.optional-dependencies]
+# Visión: detector de caras YuNet (ADR-0004). En la Pi y en el simulador.
+vision = [
+    "numpy==2.5.5",
+    "opencv-python-headless==5.1.0.95",
+]
+# Modo simulador: la cámara y la voz llegan del navegador por WebSocket (ADR-0013).
+sim = [
+    "websockets==17.4",
+]
+
 [dependency-groups]
 dev = [
     "pytest==9.2.0",

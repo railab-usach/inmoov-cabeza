@@ -15,20 +15,23 @@ import time
 from pathlib import Path
 
 from . import config, servos
-from .animacion.capas import Expresion, Microsacadas, Parpadeo, Respiracion
+from .animacion.capas import Capa, Expresion, Microsacadas, Parpadeo, Respiracion
 from .animacion.mezclador import Mezclador
 from .salida import SalidaGemelo, SalidaNula, SalidaRegistro
 
 log = logging.getLogger("inmoov_borde")
 
 
-def armar(aj: config.Ajustes, t0: float = 0.0) -> tuple[Mezclador, Parpadeo, Microsacadas]:
+def armar(
+    aj: config.Ajustes, t0: float = 0.0, extra: tuple[Capa, ...] = ()
+) -> tuple[Mezclador, Parpadeo, Microsacadas]:
+    """Las capas de reposo; `extra` suma otras (la mirada y la boca en el simulador). El orden lo da la prioridad."""
     sv = servos.cargar(aj.SERVOS_YAML)
     s = aj.ANIM_SEMILLA
     parpadeo = Parpadeo(semilla=s, t0=t0)
     micro = Microsacadas(semilla=None if s is None else s + 1)
     resp = Respiracion(semilla=None if s is None else s + 2)
-    return Mezclador(sv, [Expresion(), resp, micro, parpadeo]), parpadeo, micro
+    return Mezclador(sv, [Expresion(), resp, micro, parpadeo, *extra]), parpadeo, micro
 
 
 def ram_max_mb() -> float:

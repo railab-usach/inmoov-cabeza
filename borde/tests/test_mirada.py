@@ -102,3 +102,24 @@ def test_rf13_si_la_persona_se_va_cambia_altiro():
     s.actualizar([cara(0.5, 1.5)], t=0.2)
     p = s.actualizar([cara(0.5, 1.5)], t=1.5)  # la primera ya pasó su tiempo de olvido
     assert p is not None and p.cara.x == 0.5
+
+
+def test_parpado_sigue_al_ojo_hacia_abajo():
+    from inmoov_borde.animacion.mirada import AcopleParpados
+
+    a = AcopleParpados()
+    abajo = a.muestra(0.0, {"ojo_der_vertical": -1.0, "ojo_izq_vertical": -1.0})
+    # ojo der a -15°: párpado der a -0,9·15 = -13,5° de su rango (-20°) → -0,675
+    assert abajo["parpado_der_sup"][0] == pytest.approx(-13.5 / 20)
+    # ojo izq a -20° (su rango en el gemelo): -18° no cabe en el párpado izq (-15°) → se satura en -1
+    assert abajo["parpado_izq_sup"][0] == -1.0
+    arriba = a.muestra(0.0, {"ojo_der_vertical": 1.0, "ojo_izq_vertical": 1.0})
+    assert arriba["parpado_der_sup"][0] == pytest.approx(0.5 * 15 / 15)  # sube la mitad
+    assert a.muestra(0.0, None) == {}
+
+
+def test_salto_grande_de_mirada_se_informa():
+    m = Mirada()
+    assert m.mirar(40.0, 0.0) == pytest.approx(40.0)  # desde el frente
+    assert m.mirar(41.0, 0.0) == pytest.approx(1.0)  # la misma persona que se mueve un poco
+    assert m.mirar(None) == 0.0

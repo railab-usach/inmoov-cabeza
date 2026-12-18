@@ -1,0 +1,64 @@
+# Simulador de la cabeza en el navegador (ADR-0013): la cámara, el micrófono y el parlante del computador hacen de
+# ojos, oídos y voz del robot, y el gemelo (ADR-0012) muestra la cabeza. Necesita el gemelo encendido.
+# Uso: cp .env.ejemplo .env (y completa GEMELO_IP y LLM_BASE_URL)  →  docker compose up -d --build
+# Abrir: http://localhost:8092 por el túnel SSH (README), o por HTTPS si el lab lo activa (ADR-0013).
+#
+# Los tres servicios usan la red del servidor (network_mode: host) y escuchan solo en 127.0.0.1: el firewall del
+# servidor no deja que un contenedor llegue a Ollama ni a los puertos del gemelo, y así nada nuevo queda abierto.
+name: inmoov-simulador
+
+services:
+  # El programa de la Pi, el mismo código, corriendo en el servidor: recibe la cámara y la boca del navegador.
+  borde:
+    build: ../../borde
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      MQTT_HOST: "${GEMELO_IP:?Falta GEMELO_IP (copia .env.ejemplo a .env)}"
+      MQTT_PORT: ${GEMELO_MQTT_PORT:-1884}
+      SIM_HOST: 127.0.0.1
+      SIM_PUERTO: ${BORDE_PUERTO:-8094}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CAMARA_HFOV_GRADOS: ${CAMARA_HFOV_GRADOS:-60}
+      CAMARA_VFOV_GRADOS: ${CAMARA_VFOV_GRADOS:-45}
+    volumes:
+      - ../../config:/app/config:ro
+
+  # Escucha, piensa y habla (Pipecat): STT y TTS en la CPU; el LLM donde diga LLM_BASE_URL.
+  voz:
+    build: ./voz
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      MQTT_HOST: "${GEMELO_IP:?Falta GEMELO_IP (copia .env.ejemplo a .env)}"
+      MQTT_PORT: ${GEMELO_MQTT_PORT:-1884}
+      VOZ_HOST: 127.0.0.1
+      VOZ_PUERTO: ${VOZ_PUERTO:-8093}
+      LLM_BASE_URL: "${LLM_BASE_URL:?Falta LLM_BASE_URL (copia .env.ejemplo a .env)}"
+      LLM_MODELO: ${LLM_MODELO:-qwen3:1.7b}
+      LLM_MANTENER: ${LLM_MANTENER:-1}
+      FIN_TURNO_MAX_S: ${FIN_TURNO_MAX_S:-1.5}
+      VAD_PAUSA_S: ${VAD_PAUSA_S:-0.3}
+      STT_MOTOR: ${STT_MOTOR:-parakeet}
+      STT_MODELO: ${STT_MODELO:-small-streaming}
+      TTS_VOZ: ${TTS_VOZ:-es_ES-davefx-medium}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+  # Una sola puerta para el navegador: la página, los dos WebSocket, el visor 3D y su puente. Un solo origen es lo
+  # que pide el navegador para dejar usar la cámara y el micrófono por HTTPS (y los WebSocket como wss://).
+  web:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    network_mode: host
+    depends_on: [borde, voz]
+    environment:
+      GEMELO_IP: "${GEMELO_IP:?Falta GEMELO_IP (copia .env.ejemplo a .env)}"
+      SIM_BIND: ${SIM_BIND:-127.0.0.1}
+      SIM_PUERTO: ${SIM_PUERTO:-8092}
+      BORDE_PUERTO: ${BORDE_PUERTO:-8094}
+      VOZ_PUERTO: ${VOZ_PUERTO:-8093}
+      VISOR_PUERTO: ${VISOR_PUERTO:-8090}
+      PUENTE_PUERTO: ${PUENTE_PUERTO:-8765}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv:ro

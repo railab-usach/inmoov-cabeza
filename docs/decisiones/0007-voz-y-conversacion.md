@@ -24,7 +24,7 @@ Lo que importa es cuánto tarda el robot en **empezar** a hablar. Un notebook no
 | Opción | A favor | En contra |
 |---|---|---|
 | Notebook de un integrante (hoy) | Ya funciona | No está siempre; se va con su dueño |
-| `hp-node-01` en CPU | Es del lab y está 24/7 | Sin AVX2: el LLM y el STT van lentos (**no verificado** cuánto) |
+| `hp-node-01` en CPU | Es del lab y está 24/7 | Sin AVX2: el LLM y el STT van lentos (medido el 18 dic: ver «Lo medido en el simulador») |
 | norea-node (GTX 1060), compartido por Tailscale | Rápido; sirve aunque siga en la casa de Camilo (unos 0,2–0,4 s extra por turno) | Depende de un equipo personal |
 
 ## Opciones de motor del turno
@@ -55,6 +55,18 @@ Lo difícil de una conversación no son los modelos, sino el turno: saber cuánd
 ## Cómo se valida
 1. **Prototipo de E0:** el mismo turno con Pipecat y con `speech-to-speech`, con un micrófono en `hp-node-01`. Se miden el tiempo hasta la primera palabra y si se deja interrumpir.
 2. Meta: menos de 3 s desde que la persona calla hasta que el robot empieza a hablar, medidos en 20 turnos (**meta, no verificado**). Si en el Xeon no se cumple, el LLM pasa a norea-node.
+
+## Lo medido en el simulador (18 dic)
+El [simulador](0013-simulador-en-el-navegador.md) armó este turno en `hp-node-01`, solo con CPU, con el micrófono y el parlante del navegador en lugar de los de la Pi. Lo que confirma y lo que ajusta:
+
+| Paso | Qué quedó | Medido (voces sintéticas) |
+|---|---|---|
+| Motor del turno | Pipecat **1.19.0** (no 1.17): `PipelineTask` pasó a `PipelineWorker` | Corre en el Xeon sin errores de instrucciones |
+| Fin de turno | Silero VAD + Smart Turn v3.2, con 1,5 s de silencio máximo cuando Smart Turn duda (Pipecat trae 3 s) | Con 3 s, un turno esperó los 3 s completos |
+| STT | **Parakeet TDT 0.6B v3** por sherpa-onnx 2.0.4, como se esperaba | 11 % de palabras mal y 0,7 s por frase; Whisper small 6,6 s; Moonshine 32 % ([medición](../estado-del-arte/simulador-voz-y-vision.md#voz-a-texto-la-medición-18-dic)) |
+| LLM | `qwen3:1.7b` en el Ollama del servidor, **sin «thinking»** (`reasoning_effort: none`) y precargado al encender y cada 4 min | Con «thinking», 80 tokens se gastan pensando y no dice nada. En frío, leer el prompt de sistema tomó 11 s |
+| TTS | Piper `es_ES-davefx-medium` por `piper-tts` (GPL) dentro de la imagen del simulador, que no se distribuye; en el robot va por sherpa-onnx, como dice la decisión | 1 s de voz en 0,08 s |
+| Turno completo | **Mediana 7,9 s** (5,7–8,7 s) en 9 turnos: la meta de 3 s no se cumple en esta CPU. Según la regla de este ADR, el LLM pasa a norea-node cuando su GPU esté libre (solo cambia `LLM_BASE_URL`) | Smart Turn esperó 1,5 s en 3 de 9 turnos; Parakeet 1,2–1,4 s; el LLM, 2,3–4,9 s hasta la primera palabra (crece con el historial) y 0,7–2,2 s hasta cerrar la primera oración; Piper 0,2–0,5 s |
 
 ## Antecedente: el código anterior (revisado el 24 nov, tarde)
 Queda fuera del diseño; se deja solo como registro de lo que se probó. Leído sin ejecutarlo:

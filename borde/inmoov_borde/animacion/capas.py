@@ -122,6 +122,15 @@ class Parpadeo(Capa):
         x = (s - c - h) / a
         return 1.0 - x * (2 - x)  # frena al abrir
 
+    def disparar(self, t: float) -> bool:
+        """Parpadeo que acompaña a un cambio grande de mirada (Evinger et al. 1994: en el 97 % de los cambios de más
+        de 33°). Parte en el próximo paso salvo que ya esté parpadeando, y el próximo espontáneo se sortea desde ahí,
+        así la tasa de reposo casi no sube."""
+        if self._actual is not None:
+            return False
+        self._proximo = min(self._proximo, t)
+        return True
+
     def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
         if self._actual is None and t >= self._proximo:
             self._actual = t
@@ -164,14 +173,18 @@ class Microsacadas(Capa):
         self._fin_exploracion = 0.0
         self._proximo = 0.0
         self.saltos: list[float] = []
+        # Con alguien al frente (estado «atencion») no explora: solo los saltos chicos de fijación.
+        self.explorar = True
 
     def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
         p = self.p
-        if t >= self._fin_exploracion and self.centro != (0.0, 0.0):
+        if self.centro != (0.0, 0.0) and (t >= self._fin_exploracion or not self.explorar):
+            self.x -= self.centro[0]  # vuelve al centro altiro, sin esperar el próximo salto
+            self.y -= self.centro[1]
             self.centro = (0.0, 0.0)
         if t >= self._proximo:
             self.saltos.append(t)
-            if self.rng.random() < p.prob_exploracion:
+            if self.rng.random() < p.prob_exploracion and self.explorar:
                 self.centro = (
                     self.rng.uniform(-p.amp_exploracion, p.amp_exploracion),
                     self.rng.uniform(-p.amp_exploracion, p.amp_exploracion) * 0.5,
@@ -254,3 +267,42 @@ class Respiracion(Capa):
             "cuello_izq": (lado, 1.0),
             "cuello_der": (-lado, 1.0),
         }
+
+
+# ---------------------------------------------------------------- boca (E3-5, RF-08)
+@dataclass
+class ParamBoca:
+    # La mandíbula sigue el volumen de la voz que suena (0 = cerrada, 1 = abierta del todo). Abre rápido y cierra un
+    # poco más lento para no tiritar entre sílabas. Valores de partida, **no verificados** con la cabeza real.
+    subida_s: float = 0.03
+    bajada_s: float = 0.08
+    sin_datos_s: float = 0.3  # si dejan de llegar niveles (se cortó el audio o la red), cierra
+
+
+class Boca(Capa):
+    nombre = "boca"
+    prioridad = 50  # sobre la expresión y bajo el parpadeo
+    modo = "fija"
+
+    def __init__(self, p: ParamBoca | None = None) -> None:
+        self.p = p or ParamBoca()
+        self.valor = 0.0
+        self._objetivo = 0.0
+        self._ultimo = -1e9
+        self._t: float | None = None
+
+    def nivel(self, x: float, t: float) -> None:
+        """Llega el volumen actual de la voz (0–1) en el reloj del mezclador."""
+        self._objetivo = max(0.0, min(1.0, x))
+        self._ultimo = t
+
+    def muestra(self, t: float, pose: dict[str, float] | None = None) -> Muestra:
+        dt = 0.0 if self._t is None else max(0.0, t - self._t)
+        self._t = t
+        obj = self._objetivo if t - self._ultimo < self.p.sin_datos_s else 0.0
+        tau = self.p.subida_s if obj > self.valor else self.p.bajada_s
+        self.valor += (obj - self.valor) * (1.0 - math.exp(-dt / tau)) if dt else 0.0
+        if obj == 0.0 and self.valor < 0.01:
+            self.valor = 0.0
+            return {}  # callada: la mandíbula la decide la expresión
+        return {"mandibula": (self.valor, 1.0)}

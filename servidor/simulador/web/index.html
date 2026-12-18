@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de la cabeza InMoov</title>
+<style>
+  :root { --fondo:#f4f1ea; --tinta:#222; --suave:#6b6b6b; --ok:#1e8e3e; --mal:#c0392b; --borde:#d8d2c4; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.4 system-ui, sans-serif; background:var(--fondo); color:var(--tinta); }
+  header { padding:10px 16px; display:flex; gap:18px; align-items:baseline; flex-wrap:wrap; border-bottom:1px solid var(--borde); }
+  header h1 { font-size:18px; margin:0; }
+  .dato { color:var(--suave); } .dato b { color:var(--tinta); }
+  .ok { color:var(--ok); } .mal { color:var(--mal); }
+  main { display:grid; grid-template-columns:340px 1fr; gap:12px; padding:12px; height:calc(100vh - 50px); }
+  section { background:#fff; border:1px solid var(--borde); border-radius:8px; padding:10px; margin-bottom:12px; }
+  section h2 { font-size:14px; margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--suave); }
+  canvas#vista { width:320px; height:240px; background:#333; border-radius:4px; display:block; }
+  button { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var(--borde); background:#fff; cursor:pointer; }
+  button:hover { background:#eee; }
+  .fila { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  #aviso { background:#fff4d6; border:1px solid #e6c65c; padding:10px; border-radius:8px; margin-bottom:12px; }
+  #visor { width:100%; height:100%; border:1px solid var(--borde); border-radius:8px; background:#fff; }
+  .chico { font-size:12px; color:var(--suave); }
+  meter { width:120px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulador de la cabeza InMoov</h1>
+  <span class="dato">Borde: <b id="con-borde" class="mal">conectando…</b></span>
+  <span class="dato">Estado del robot: <b id="estado">—</b></span>
+  <span class="dato">Visión: <b id="fps">0</b> cuadros/s, <b id="ms">—</b> ms</span>
+</header>
+<main>
+  <div>
+    <div id="aviso" hidden>
+      <b>El navegador no deja usar la cámara ni el micrófono aquí.</b> Solo lo permite en <code>https://</code> o en
+      <code>localhost</code>. Entra por el túnel (<code>http://localhost:8092</code>) o por la dirección HTTPS del lab;
+      los pasos están en el README del simulador.
+    </div>
+    <section>
+      <h2>Ojos (cámara)</h2>
+      <canvas id="vista" width="320" height="240"></canvas>
+      <video id="video" playsinline muted hidden></video>
+      <div class="fila">
+        <button id="btn-camara">Encender cámara</button>
+        <label class="chico">o un video: <input id="archivo" type="file" accept="video/*"></label>
+      </div>
+      <p class="chico">Verde: la persona que mira. Amarillo: otras caras. La imagen se ve como espejo; al robot le llega
+        sin espejar. Las caras no se guardan (ADR-0008).</p>
+    </section>
+    <section>
+      <h2>Boca</h2>
+      <div class="fila">
+        <button id="btn-boca">Probar boca</button>
+        <meter id="nivel" min="0" max="1" value="0"></meter>
+      </div>
+      <div class="fila chico">
+        <label>Adelanto de la boca: <input id="adelanto" type="range" min="0" max="300" step="10" value="100">
+          <span id="adelanto-ms">100</span> ms</label>
+      </div>
+      <p class="chico">El sonido se atrasa unos milisegundos para que la boca del gemelo, que tarda en llegar al visor,
+        no quede detrás de la voz (se nota desde unos 45 ms de atraso).</p>
+    </section>
+    <section>
+      <h2>Conversación</h2>
+      <div class="fila">
+        <button id="btn-voz">Hablar con el robot</button>
+        <span id="con-voz" class="chico">apagada</span>
+        <span id="latencia" class="chico"></span>
+      </div>
+      <p class="chico">Reconocimiento de voz: Parakeet TDT 0.6B v3 de NVIDIA (CC-BY-4.0), con sherpa-onnx. Voz del
+        robot: Piper, voz «davefx» (CC0). LLM: Qwen3 1.7B (Apache-2.0) en el servidor del lab.</p>
+      <p class="chico">Usa audífonos si puedes. Mientras el robot habla, el micrófono se silencia (como la cabeza real,
+        que no puede oír y hablar a la vez sin un micrófono con cancelación de eco). Nada se graba (ADR-0008).</p>
+      <div id="dialogo" class="chico" style="margin-top:8px; max-height:160px; overflow:auto"></div>
+    </section>
+  </div>
+  <iframe id="visor" title="Gemelo de la cabeza (visor 3D)"></iframe>
+</main>
+<script src="app.js"></script>
+<script src="voz.js"></script>
+</body>
+</html>

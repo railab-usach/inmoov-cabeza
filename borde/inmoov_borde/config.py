@@ -20,6 +20,13 @@ class Ajustes(BaseModel):
     POSE_HZ: int = Field(25, ge=1, le=50)  # ritmo de publicación al gemelo (contrato MQTT)
     ANIM_SEMILLA: int | None = None  # fija el azar para repetir una corrida
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING"] = "INFO"
+    # Visión (ADR-0004). El modelo se baja con herramientas/bajar_modelos.py (o lo trae la imagen de Docker).
+    YUNET_MODELO: Path = Path(__file__).resolve().parents[1] / "modelos" / "face_detection_yunet_2026may.onnx"
+    CAMARA_HFOV_GRADOS: float = Field(60.0, gt=10, lt=180)  # campo de visión horizontal (webcam típica: 60–78°)
+    CAMARA_VFOV_GRADOS: float = Field(45.0, gt=10, lt=180)
+    # Modo simulador (ADR-0013): puerto del WebSocket que recibe la cámara y la voz del navegador.
+    SIM_HOST: str = "127.0.0.1"  # dónde escucha; en el servidor, detrás de la página (Caddy)
+    SIM_PUERTO: int = Field(8094, ge=1, le=65535)
 
 
 def leer_env(ruta: Path) -> dict[str, str]:
