@@ -11,7 +11,7 @@ nivel: publico
 ## Cómo quedaría
 ```mermaid
 flowchart TD
-  V["Lo que dijo la persona<br/>(voz a texto)"] --> E{"1 · Puerta<br/>¿qué tipo de pregunta es?"}
+  V["7 · Micrófono<br/>lo que dijo la persona"] --> E{"1 · Puerta<br/>¿qué tipo de pregunta es?"}
   E -- "quién eres, qué puedes hacer,<br/>pregunta frecuente" --> R["Respuesta ya escrita"]
   E -- "pregunta de un proyecto" --> B["2 · Buscar<br/>palabras + significado"]
   E -- "charla" --> L
@@ -27,7 +27,7 @@ flowchart TD
   R --> H
   N --> H
   H -.-> T[("6 · Trazas")]
-  T -.-> X["7 · Examen<br/>150 preguntas"]
+  T -.-> X["Examen<br/>150 preguntas"]
 ```
 
 **El modelo es el último recurso.** Las respuestas escritas y las de las fichas son las más rápidas, pueden tener el audio ya grabado y no inventan.
