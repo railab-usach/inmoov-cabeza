@@ -1,0 +1,15 @@
+id: robot-que-haces
+estado: maqueta
+fuente: https://github.com/railab-usach/inmoov-cabeza
+preguntas:
+  - ¿Qué puedes hacer?
+  - ¿Qué haces?
+  - ¿Qué sabes hacer?
+  - ¿Puedes parpadear?
+  - ¿Puedes mover la cabeza?
+  - ¿Puedes mirarme?
+  - ¿Para qué sirves?
+  - ¿Cuáles son tus funciones?
+respuesta:
+  - Puedo mirarte, parpadear y conversar contigo.
+  - También te cuento de los proyectos del laboratorio.

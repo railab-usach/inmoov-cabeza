@@ -1,0 +1,13 @@
+id: lab-que-es
+estado: maqueta
+fuente: https://github.com/railab-usach
+preguntas:
+  - ¿Qué es el laboratorio?
+  - ¿Qué es el RAI Lab?
+  - ¿Qué hacen en el laboratorio?
+  - Cuéntame del laboratorio
+  - ¿De qué se trata el laboratorio?
+  - ¿A qué se dedican aquí?
+respuesta:
+  - Es el laboratorio de robótica e inteligencia artificial de la Universidad de Santiago.
+  - Aquí estudiantes arman y prueban robots.

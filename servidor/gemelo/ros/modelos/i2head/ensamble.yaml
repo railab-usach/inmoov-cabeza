@@ -1,0 +1,101 @@
+# Ensamble de la cabeza i2Head para el gemelo (GEMELO_MODELO=i2head). Lo lee herramientas/generar_urdf.py.
+# Origen de cada dato y licencias: README.md de esta carpeta.
+#
+# Marco de todo lo que sigue: NewHead_origin del modelo de Artur Fedjukevits, en mm.
+#   X = izquierda del robot, Y = atrás (la cara mira a -Y), Z = arriba.
+# Subensambles (18 dic 2026): las piezas y su tornillería van en ensamble/<nombre>.yaml, uno por subensamble de la
+#   lista «subensambles» de abajo; generar_urdf.py, separar.py y bajar.sh los juntan con las piezas de este archivo
+#   (solo la piel). Un nombre de pieza o tornillo no se repite entre archivos. Las articulaciones y bielas quedan aquí:
+#   la cadena cinemática es una sola.
+# piezas: pose de cada malla en ese marco (pose_mm y rpy; rpy en radianes, convención URDF).
+#   stl + componente: STL oficial de inmoov.fr; si trae varias piezas, separar.py la corta y
+#   `componente` es el índice (de mayor a menor n.º de triángulos); bbox_stl_mm la identifica.
+#   obj: malla de Artur (escala 0.10604, sin equivalente oficial). usar: false = se deja fuera.
+#   forma: caja (tam_mm) o cilindro (d_mm, h_mm, eje Z): pieza sin malla (tablero PCA9685, bocina), pose = su centro.
+#   stl_si_falta (piezas del lab): malla que se usa, avisando en el log, si la de stl no está en la carpeta del lab.
+#   origen: oficial (inmoov.fr), artur, lab (base del cuello de Vicente: no se descarga, ver ../lab/README.md)
+#   o moldes (la piel, que genera piel/generar_piel.py al construir el contenedor),
+#   o propio (servos: mallas nuestras, CC0, que genera servos/modelo_servo.py al construir; carpeta: servos).
+#   eslabon: base, cabeza (fija), el servo que la mueve o una biela del cuello. grupo: color. capa: mecanismo o piel.
+#   Solo datos (generar_urdf.py no los usa): servo = articulación que mueve ese servo; modelo = marca y modelo;
+#   eje_salida_mm = punta del estriado y eje_dir = sentido del eje (marco de arriba); apoyo = en qué agujeros o
+#   caras se calzó la pieza; error_mm = residuo de ese calce; ajuste = qué subensamble la movió y cuándo.
+# tornillos (en ensamble/*.yaml): tornillería de la capa «tornilleria». norma y metrica de tornilleria/cotas.yaml
+#   (ISO4762, ISO7380, ISO10642, ISO7046, DIN7981 = ISO 7049, DIN7997 madera, ISO4032 tuerca, ISO7089 arandela); largo_mm (no en
+#   tuercas ni arandelas); cabeza_mm = cara de apoyo de la cabeza (en avellanados, el plano enrasado; en tuercas y
+#   arandelas, la cara que apoya) y dir = sentido hacia la punta (o hacia donde crece la tuerca); eslabon = el de la
+#   pieza que lo lleva; une = piezas que junta; norma_fuente = lo que dice la fuente (si se dibuja con otra norma,
+#   nota lo explica).
+# articulaciones: un servo nuestro por articulación. pivote_mm y eje en el marco de arriba;
+#   limite_rad = rango de la PIEZA (no del servo): la pieza gira mucho menos que el servo porque la
+#   mueve una biela. signo = +1 si subir el ángulo del servo lleva la pieza hacia «positivo»; -1 al revés.
+#   POR CALIBRAR (reto E1-2): hoy todos en +1. Cuello: relacion lineal en vez de topes (ver abajo).
+version: 1
+# Cadena (física, como en el robot): base → cuello_adelante (cabeceo) → cuello_izq (alabeo) → cuello_der (fija:
+# copia opuesta de cuello_izq) → cuello_giro (giro, arriba: el servo va en la nuca y su ServoGear rueda sobre el
+# MainGear) → cabeza (fija, marco NewHead). La base del robot va sobre la mesa, bajo la rótula del cuello:
+# en el URDF, X robot = -Y NewHead (la cara mira a +X), Y robot = X NewHead, Z igual.
+base: {origen_mm: [0.4, 70.3, -275.35]}
+colores:
+  estructura: 0.72 0.72 0.70 1
+  craneo: 0.86 0.86 0.83 1
+  engranaje: 0.95 0.75 0.2 1
+  mandibula: 0.92 0.5 0.18 1
+  dientes: 0.97 0.95 0.86 1
+  labio: 0.82 0.22 0.22 1
+  mejilla: 0.95 0.5 0.6 1
+  ceja: 0.15 0.55 0.25 1
+  frente: 0.5 0.82 0.35 1
+  ojo: 0.98 0.98 0.98 1
+  pupila: 0.06 0.06 0.08 1
+  parpado: 0.35 0.62 0.98 1
+  ojo_mecanismo: 0.18 0.35 0.8 1
+  piel: 0.93 0.8 0.7 1
+  base: 0.82 0.82 0.80 1
+  tapa: 0.91 0.60 0.23 1
+  azul: 0.21 0.33 0.78 1
+  rojo: 0.78 0.20 0.20 1
+  soporte_servo: 0.23 0.54 0.23 1
+  columna: 0.48 0.48 0.48 1
+  tornillo: 0.84 0.65 0.16 1
+  piston: 0.88 0.48 0.10 1
+  placa: 0.18 0.62 0.43 1
+  iris: 0.30 0.55 0.85 1
+  servo: 0.20 0.20 0.24 1
+  perno: 0.66 0.67 0.71 1
+articulaciones:
+  # Cuello: relacion = rad de la pieza por rad del servo (paso de los tornillos helicoidales; giro: engranaje 1:1,
+  # y generar_urdf.py multiplica por carrera_grados/180 de servos.yaml: el servo de giro es de 270°).
+  cuello_adelante: {padre: base, pivote_mm: [0.4, 70.3, -65.8], eje: [1.0, 0.0, 0.0], limite_rad: [-0.349, 0.349], relacion: 0.37, signo: 1, positivo: baja la cara (asiente), fuente: Artur i01_head_neck_001/neck_joint ±20°; no medido}
+  cuello_izq: {padre: cuello_adelante, pivote_mm: [0.4, 70.3, -65.8], eje: [0.0, -1.0, 0.0], limite_rad: [-0.349, 0.349], relacion: 0.36, signo: 1, positivo: sube el lado izq. (inclina hacia el hombro der.), fuente: Artur ±20°; no medido}
+  cuello_der: {padre: cuello_izq, pivote_mm: [0.4, 70.3, -65.8], eje: [0.0, -1.0, 0.0], tipo: fija, acople: cuello_izq, relacion: 0.36, signo: -1, positivo: 'copia opuesta de cuello_izq: los dos pistones laterales dan un solo alabeo', fuente: acoplado}
+  cuello_giro: {padre: cuello_der, pivote_mm: [0.36, 71.95, -41.3], eje: [0.0, 0.0, 1.0], limite_rad: [-0.873, 1.047], relacion: 1.0, signo: 1, positivo: gira hacia la izq. del robot, fuente: Artur i01_head_rothead_joint (-1.047..0.873 en eje -Z); no medido, ajuste: 'eje del tubo del MainGear (18 dic 2026); signo por calibrar: el eje del servo apunta a -Z'}
+  mandibula: {padre: cabeza, pivote_mm: [-2.8, 42.75, -9.17], eje: [1.0, 0.0, 0.0], limite_rad: [0.0, 0.17453], signo: 1, positivo: 'baja, hacia atrás', artur: i02_head_jaw_joint, ajuste: 'eje del servo nuevo (18 dic 2026): 0,24 mm: se deja igual o se corrige, da lo mismo'}
+  labio_superior: {padre: cabeza, pivote_mm: [-11.58, -22.62, -26.13], eje: [-1.0, 0.002, 0.002], limite_rad: [0.0, 0.1], signo: 1, positivo: 'sube, hacia adelante', artur: i02_head_upper_lip_joint, ajuste: 'eje del servo nuevo (18 dic 2026): eje girado 0.2°; el pivote de antes queda a 1.21 mm del eje del servo'}
+  mejilla_der: {padre: cabeza, pivote_mm: [-36.49, -11.8, -51.5], eje: [-0.9762, 0.001, -0.217], limite_rad: [-0.33161, 0.31416], signo: 1, positivo: sube, artur: i02_head_right_cheek_joint, ajuste: 'eje del servo nuevo (18 dic 2026): eje girado 12.5°; el pivote de antes queda a 1.93 mm del eje del servo'}
+  mejilla_izq: {padre: cabeza, pivote_mm: [37.52, -11.75, -51.49], eje: [-0.9764, -0.003, 0.2161], limite_rad: [-0.43633, 0.2618], signo: 1, positivo: sube, artur: i02_head_left_cheek_joint, ajuste: 'eje del servo nuevo (18 dic 2026): eje girado 12.5°; el pivote de antes queda a 1.96 mm del eje del servo'}
+  ojo_der_vertical: {padre: ojo_der_lateral, pivote_mm: [-31.85, -44.23, 8.91], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.2618, 0.2618], signo: 1, positivo: 'sube, hacia adelante', artur: i02_head_right_eye_vertical_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  ojo_izq_vertical: {padre: ojo_izq_lateral, pivote_mm: [32.38, -44.29, 8.8], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.34907, 0.17453], signo: 1, positivo: 'sube, hacia atrás', artur: i02_head_left_eye_vertical_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  ojo_der_lateral: {padre: cabeza, pivote_mm: [-31.7, -44.29, 6.44], eje: [0.0, 0.0, 1.0], limite_rad: [-0.17453, 0.17453], signo: 1, positivo: hacia la izq. del robot, artur: i02_head_right_eye_horizontal_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  ojo_izq_lateral: {padre: cabeza, pivote_mm: [32.15, -44.28, 6.14], eje: [0.0, 0.0, 1.0], limite_rad: [-0.17453, 0.17453], signo: 1, positivo: hacia la izq. del robot, artur: i02_head_left_eye_horizontal_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  parpado_der_sup: {padre: cabeza, pivote_mm: [-31.84, -44.57, 9.11], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.34907, 0.2618], signo: 1, positivo: 'sube, hacia atrás', artur: i02_head_right_top_eyelid_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  parpado_der_inf: {padre: cabeza, pivote_mm: [-31.84, -44.57, 9.11], eje: [1.0, 0.0, 0.0], limite_rad: [-0.2618, 0.17453], signo: 1, positivo: 'baja, hacia atrás', artur: i02_head_right_bottom_eyelid_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  parpado_izq_sup: {padre: cabeza, pivote_mm: [32.37, -44.58, 8.92], eje: [-1.0, 0.0, 0.0], limite_rad: [-0.2618, 0.17453], signo: 1, positivo: 'sube, hacia atrás', artur: i02_head_left_top_eyelid_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  parpado_izq_inf: {padre: cabeza, pivote_mm: [32.37, -44.58, 8.92], eje: [1.0, 0.0, 0.0], limite_rad: [-0.17453, 0.17453], signo: 1, positivo: 'baja, hacia atrás', artur: i02_head_left_bottom_eyelid_joint, ajuste: pivote por los agujeros del ojo rearmado (18 dic 2026)}
+  ceja_der: {padre: cabeza, pivote_mm: [-36.66, -41.31, 43.1], eje: [-0.3988, -0.9166, 0.026], limite_rad: [-0.17453, 0.43633], signo: 1, positivo: 'baja, hacia la izq. del robot', artur: i02_head_right_eyebrow_joint, ajuste: 'eje del servo nuevo (18 dic 2026): eje girado 23.6°; el pivote de antes queda a 0.89 mm del eje del servo'}
+  ceja_izq: {padre: cabeza, pivote_mm: [37.16, -41.29, 43.13], eje: [-0.3972, 0.9174, -0.026], limite_rad: [-0.5236, 0.34907], signo: 1, positivo: 'baja, hacia la der. del robot', artur: i02_head_left_eyebrow_joint, ajuste: 'eje del servo nuevo (18 dic 2026): eje girado 23.4°; el pivote de antes queda a 0.78 mm del eje del servo'}
+  frente_der: {padre: cabeza, pivote_mm: [-11.63, -50.65, 63.16], eje: [0.0, -1.0, 0.0], limite_rad: [0.0, 0.34907], signo: 1, positivo: hacia la izq. del robot, artur: i02_head_right_forehead_joint, ajuste: 'eje del servo nuevo (18 dic 2026): solo el pivote: el de antes queda a 0.69 mm del eje del servo existente'}
+  frente_izq: {padre: cabeza, pivote_mm: [11.9, -50.65, 63.16], eje: [0.0, 1.0, 0.0], limite_rad: [0.0, 0.34907], signo: 1, positivo: hacia la der. del robot, artur: i02_head_left_forehead_joint, ajuste: 'eje del servo nuevo (18 dic 2026): solo el pivote: el de antes queda a 0.49 mm del eje del servo existente'}
+# bielas: pistones del cuello. Prismáticas que copian (mimic) una articulación: se corren a lo largo de su
+#   tornillo mm_por_rad milímetros por radián de la articulación que siguen (aproximación lineal: error axial
+#   < 0,5 mm en ±20°). eje = dirección del tornillo hacia arriba, en el marco NewHead.
+bielas:
+  piston_frontal: {padre: base, sigue: cuello_adelante, mm_por_rad: -45.9, pivote_mm: [0.7, 29.515, -185.479], eje: [0.0, 0.002, 1.0]}
+  piston_izq: {padre: base, sigue: cuello_izq, mm_por_rad: 36.2, pivote_mm: [48.283, 69.144, -154.29], eje: [-0.111, 0.0106, 0.9938]}
+  piston_der: {padre: base, sigue: cuello_izq, mm_por_rad: -36.2, pivote_mm: [-47.52, 69.183, -154.293], eje: [0.1105, 0.0119, 0.9938]}
+# Subensambles: ensamble/<nombre>.yaml (piezas y tornillos de cada uno). Ver README.md, sección Subensambles.
+subensambles: [cuello, craneo, boca_cara, ojos]
+piezas:
+  # Piel de silicona: la generan piel/generar_piel.py al construir el contenedor (marco NewHead, mm, pose 0).
+  PielCara: {stl: piel_cara.stl, carpeta: generada, componente: null, eslabon: cabeza, pose_mm: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0], grupo: piel, capa: piel, origen: moldes, confianza: media, nota: 'superficie exterior de la cavidad del molde OuterTop+OuterBottom, con agujeros de ojos y boca'}
+  PielMandibula: {stl: piel_mandibula.stl, carpeta: generada, componente: null, eslabon: mandibula, pose_mm: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0], grupo: piel, capa: piel, origen: moldes, confianza: media, nota: 'parte de la piel bajo la boca: sigue a la mandíbula'}

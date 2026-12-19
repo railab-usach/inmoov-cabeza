@@ -1,0 +1,18 @@
+# Enciende el robot cuando se prende el servidor, después de que exista la red del lab. Docker ya reinicia los
+# contenedores por su cuenta, pero si Tailscale se demora, los que escuchan en su dirección pueden quedar caídos.
+# Se instala una vez:
+#   sudo cp /srv/inmoov-cabeza/servidor/inmoov.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable inmoov
+[Unit]
+Description=Robot InMoov (gemelo y simulador)
+Requires=docker.service
+After=docker.service tailscaled.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /srv/inmoov-cabeza/servidor/robot.sh al-prender
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+id: charla-despedida
+estado: maqueta
+fuente: frase de cortesía
+preguntas:
+  - Chao
+  - Adiós
+  - Hasta luego
+  - Nos vemos
+  - Me voy
+  - Chao, gracias
+respuesta:
+  - ¡Chao! Gracias por conversar conmigo.

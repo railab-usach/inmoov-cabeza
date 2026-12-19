@@ -27,7 +27,7 @@ Fuentes: documentos del Drive del lab «01 - Modelos 3D» (18 nov 2026) y «02 -
 Los archivos de las piezas modificadas están en una carpeta del Drive del lab. Hay que subirlos a `hardware/stl/` con su licencia (las derivadas del InMoov siguen siendo CC BY-NC). Pendiente: documentar el armado del soporte con fotos.
 
 ## Servos (20)
-Modelos según la lista de compras: 15 de tipo MG90S (JX PDI 1109MG o equivalentes), 2 de 20 kg·cm (JX PDI 6221MG, 270°) y 3 MG996R para el cuello. A qué servo va cada modelo está **no verificado**: lo anota la misión [M-02](../misiones/M-02-ficha-electrica.md). Importa porque un servo de 270° no queda donde se le pide si se le trata como uno de 180°. La lista suma 20, pero el cuello tiene 4 servos y no 3: falta saber cuál es el cuarto.
+Modelos según el doc del lab «02 - Diagrama eléctrico» (TABLA 1 de materiales ocupados y TABLA 2 por código, revisado el 18 dic 2026): los 15 de la cara (códigos 04–18) son **TowerPro MG90S**; la mandíbula (19) y el giro del cuello (20) son un **servo digital rojo de 20 kg·cm y 270°** (sin marca); los 3 del cuello (01–03) son **MG996R**. La lista de compra pedía JX PDI 1109MG y 6221MG «o equivalentes». Importa porque un servo de 270° no queda donde se le pide si se le trata como uno de 180°: los dos llevan `carrera_grados: 270` en `config/servos.yaml`. Falta confirmar con la etiqueta, al hacer la misión [M-02](../misiones/M-02-ficha-electrica.md), la marca del rojo. Electrónica: 1 PCA9685 y 1 Arduino UNO con MyRobotLab; el robot no lleva Nervo Board.
 
 | Código | Servo | Hoy | Propuesta ([ADR-0006](../decisiones/0006-control-de-servos.md)) |
 |---|---|---|---|

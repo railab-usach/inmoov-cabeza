@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InMoov · pantalla</title>
+<style>
+  html, body { margin:0; height:100%; background:#f6f5f2; color:#1d1d1d; font-family:system-ui, sans-serif; overflow:hidden; }
+  body { display:grid; grid-template-rows:1fr auto; }
+  #marco { position:relative; overflow:hidden; } iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #tapa { position:absolute; inset:0; } /* que nadie mueva la cara sin querer */
+  footer { min-height:24vh; padding:2vh 4vw 3vh; background:#fff; border-top:1px solid #d8d2c4; }
+  #estado { font-size:2.6vh; color:#5d5d5d; margin:0 0 1vh; } #dice { font-size:4.6vh; line-height:1.3; margin:0; font-weight:600; }
+</style>
+</head>
+<body>
+<div id="marco"><iframe id="visor" title="Gemelo 3D de la cabeza"></iframe><div id="tapa"></div></div>
+<footer><p id="estado" role="status">Conectando…</p><p id="dice"></p></footer>
+<script>
+"use strict";
+// Para la tele: el gemelo y lo que dice el robot. Solo mira; nunca muestra lo que dijo la persona.
+const $ = (s) => document.querySelector(s);
+const WS = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}`;
+const ESTADOS = { reposo: "Acércate a conversar", atencion: "Te escucho cuando quieras", escuchando: "Escuchando…", pensando: "Pensando…", hablando: "InMoov dice:" };
+$("#visor").src = `/visor/?ds=foxglove-websocket&ds.url=${encodeURIComponent(WS + "/puente")}`;
+let frases = [], borrar = 0;
+function conectar() {
+  const ws = new WebSocket(`${WS}/ws/pantalla`);
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.tipo === "dice") {
+      frases = [...frases, m.texto].slice(-2);
+      $("#dice").textContent = frases.join(" ");
+      return;
+    }
+    $("#estado").textContent = ESTADOS[m.estado] || "";
+    clearTimeout(borrar);
+    if (m.estado === "hablando") { frases = []; $("#dice").textContent = ""; }
+    if (m.estado === "reposo" || m.estado === "atencion") borrar = setTimeout(() => ($("#dice").textContent = ""), 8000);
+  };
+  ws.onclose = () => { $("#estado").textContent = "Reconectando…"; setTimeout(conectar, 2000); };
+}
+conectar();
+document.onclick = () => document.fullscreenElement || document.documentElement.requestFullscreen?.();
+</script>
+</body>
+</html>

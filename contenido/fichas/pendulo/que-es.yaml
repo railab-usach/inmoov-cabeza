@@ -1,0 +1,15 @@
+id: pendulo-que-es
+estado: maqueta
+fuente: https://github.com/railab-usach/pendulo-pid
+preguntas:
+  - ¿Qué es el péndulo?
+  - ¿De qué se trata el péndulo?
+  - Cuéntame del péndulo
+  - ¿Qué hace el péndulo?
+  - Háblame del brazo con hélice
+  - ¿Conoces el péndulo?
+respuesta:
+  - Es un brazo con una hélice en la punta.
+  - Le pides un ángulo y la hélice lo sostiene justo ahí.
+mas:
+  - Un sensor mide la inclinación y un Arduino corrige la fuerza del motor muchas veces por segundo.

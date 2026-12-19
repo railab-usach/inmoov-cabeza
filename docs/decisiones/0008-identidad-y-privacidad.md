@@ -12,7 +12,7 @@ tags: [adr, privacidad, memoria]
 - **Evidencia:** README de Balter (identificar por QR o símbolos); mensajes de Balter del 14 y 15 nov (memoria selectiva: guardar «sujeto: Luis, estudiante: mecatrónica» y no la charla completa); arquitectura v2.
 
 ## Contexto
-Para recordar a alguien, primero hay que saber quién es. La cara y la voz son datos biométricos, es decir, datos personales sensibles: exigen consentimiento expreso. La Ley 21.719 de protección de datos rige en Chile desde diciembre de 2026 (**no verificado**). Además, un modelo chico se confunde si recibe todo el historial: la memoria tiene que ser corta y estructurada, como propuso Balter.
+Para recordar a alguien, primero hay que saber quién es. La cara y la voz son datos biométricos, es decir, datos personales sensibles: exigen consentimiento expreso. La Ley 21.719 de protección de datos rige en Chile desde el 15 de octubre de 2027 (la postergó la Ley 21.855, del 23 nov 2026; verificado el 18 dic). Además, un modelo chico se confunde si recibe todo el historial: la memoria tiene que ser corta y estructurada, como propuso Balter.
 
 ## Opciones
 | Opción | A favor | En contra |

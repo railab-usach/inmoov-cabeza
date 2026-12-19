@@ -1,0 +1,61 @@
+# Gemelo digital de la cara (ADR-0012). Todo en contenedores: no instala nada en el servidor.
+# Uso: cp .env.ejemplo .env  (y completa BIND_IP)  →  docker compose up -d --build
+# Abre en el navegador: http://<servidor>:8091 (editor de expresiones) y :8090 (visor 3D).
+# Todas las variables están explicadas en .env.ejemplo.
+name: inmoov-gemelo
+
+services:
+  mqtt:
+    image: eclipse-mosquitto:2.0.22
+    restart: unless-stopped
+    mem_limit: 128m
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${GEMELO_MQTT_PORT:-1884}:1883"   # 1884 para no chocar con S-05
+
+  ros:
+    build: ./ros
+    restart: unless-stopped
+    mem_limit: 2g
+    cpu_shares: 512   # la voz y la mirada van primero
+    depends_on: [mqtt]
+    environment:
+      MQTT_HOST: mqtt
+      MQTT_PORT: "1883"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      GEMELO_MODELO: ${GEMELO_MODELO:-i2head}
+    volumes:
+      - ../../config:/app/config:ro
+      - ../../herramientas:/app/herramientas:ro
+      # STL de la base del cuello que diseñó Vicente (del lab, no públicas). Sin GEMELO_PIEZAS_LAB se monta la
+      # carpeta vacía del repo y el cuello sale sin esas piezas (ver ros/modelos/lab/README.md).
+      - ${GEMELO_PIEZAS_LAB:-./ros/modelos/lab}:/opt/modelos/lab:ro
+    ports:
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${PUENTE_PUERTO:-8765}:8765"   # foxglove_bridge (lo lee el visor)
+
+  visor:
+    # fijada por su huella (la que corre desde el 17 dic): «latest» puede cambiar sola y necesita internet para revisarse
+    image: ghcr.io/lichtblick-suite/lichtblick@sha256:f0e751e59e6962bea6e21ace99489b1d1bb13ff8d89a18b678dca6ea2d7ac5d3
+    restart: unless-stopped
+    mem_limit: 128m
+    volumes:
+      - ./visor:/lichtblick   # carpeta, no archivo: así un git pull se ve al reiniciar (default-layout.json = vista de la cara)
+    ports:
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${VISOR_PUERTO:-8090}:8080"
+
+  editor:
+    build: ./editor
+    restart: unless-stopped
+    mem_limit: 256m
+    depends_on: [mqtt]
+    environment:
+      MQTT_HOST: mqtt
+      MQTT_PORT: "1883"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      VISOR_PUERTO: ${VISOR_PUERTO:-8090}     # la página arma el enlace al visor con estos dos
+      PUENTE_PUERTO: ${PUENTE_PUERTO:-8765}
+    volumes:
+      - ../../config:/app/config   # escribe config/expresiones.yaml
+    ports:
+      - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${EDITOR_PUERTO:-8091}:8081"

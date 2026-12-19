@@ -1,0 +1,16 @@
+id: robot-como-funcionas
+estado: maqueta
+fuente: https://github.com/railab-usach/inmoov-cabeza
+preguntas:
+  - ¿Cómo funcionas?
+  - ¿Cómo me entiendes?
+  - ¿Cómo sabes responder?
+  - ¿Usas inteligencia artificial?
+  - ¿Eres una inteligencia artificial?
+  - ¿Estás conectado a internet?
+  - ¿Cómo funciona la cabeza InMoov?
+respuesta:
+  - Un computador del laboratorio convierte tu voz en texto y busca la respuesta.
+  - Después lo digo en voz alta.
+mas:
+  - Las respuestas las escribieron personas, así evito inventar.

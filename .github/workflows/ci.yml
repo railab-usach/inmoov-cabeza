@@ -25,6 +25,32 @@ jobs:
         with:
           args: check --select E9,F63,F7,F82
 
+  borde:
+    name: Pruebas del borde (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: cd borde && uv run --frozen pytest -q
+
+  libro:
+    name: Examen del libro de respuestas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Fichas, examen y publicación
+        working-directory: servidor/simulador/voz
+        run: uv run --no-project --python 3.12 --with pytest==9.2.0 --with pyyaml==6.0.4 pytest -q -s test_libro.py test_limpieza.py
+      - name: Qué contestaría a las frases que juntó el equipo
+        if: always()
+        working-directory: servidor/simulador/voz
+        run: |
+          uv run --no-project --python 3.12 --with pyyaml==6.0.4 python examen.py --recolectadas >> "$GITHUB_STEP_SUMMARY"
+      - name: El libro dentro de Pipecat, con voz falsa
+        working-directory: servidor/simulador/voz
+        run: uv run --no-project --python 3.12 --with pytest==9.2.0 --with pyyaml==6.0.4 --with "pipecat-ai[piper]==1.19.0" pytest -q test_responder.py
+
   firmware:
     name: Compila el firmware (si existe)
     runs-on: ubuntu-latest

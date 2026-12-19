@@ -31,14 +31,15 @@ Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
 | E1-1 Firmware del Arduino: 2 PCA9685, interpolación, límites y watchdog | ★★★ | C++ embebido, I2C, tiempo real | `firmware/` y su especificación |
 | E1-2 Calibrar los 20 servos y llenar `servos.yaml` | ★★ | Límites mecánicos, cuidado de piezas | [`servos.yaml`](../config/servos.yaml) completo |
 | E1-3 Fuente de los servos, cableado y tierra común documentados | ★ | Potencia, seguridad eléctrica | Diagrama y fotos en [hardware](hardware/README.md) |
-| E1-4 Mezclador de animación en la Pi: parpadeo, microsacadas, «respiración» | ★★ | Animación por capas, ruido suave | Cabeza en reposo que parece viva |
+| E1-4 Mezclador de animación en la Pi: parpadeo, microsacadas, «respiración» ([estado del arte](estado-del-arte/animacion-en-reposo.md), [especificación](especificaciones/animacion-en-reposo.md); probado en el gemelo el 18 dic) | ★★ | Animación por capas, ruido suave | Cabeza en reposo que parece viva |
 | E1-5 Expresiones por unidades de acción (FACS): atento, pensando, contento, sorpresa, duda | ★★ | Cómo se describe una cara | Cinco expresiones que se llaman por nombre |
+| E1-6 Gemelo digital de la cara: URDF desde `servos.yaml`, puente MQTT → ROS 2 y visor en el navegador ([ADR-0012](decisiones/0012-gemelo-digital-de-la-cara.md)) | ★★ | ROS 2, URDF, cinemática | Probar expresiones y mirada sin el robot |
 
 ## E2 · Mirada: mirar a quien tiene al frente
 | Reto | ★ | Qué aprendes | Entregable |
 |---|---|---|---|
 | E2-1 Detectar caras con YuNet en la Pi y medir los cuadros por segundo | ★★ | OpenCV, redes neuronales en CPU | `inmoov/vision/caras` publicado |
-| E2-2 Seguir la cara: ojos rápidos, cuello lento, sin oscilar | ★★★ | Control (PID o filtro), cinemática del cuello de 3 servos | Sigue a una persona a 1 m |
+| E2-2 Seguir la cara: ojos rápidos, cuello lento, sin oscilar (primera versión en el [simulador](../servidor/simulador/README.md), 18 dic) | ★★★ | Control (PID o filtro), cinemática del cuello de 3 servos | Sigue a una persona a 1 m |
 | E2-3 Convergencia de los ojos según la distancia | ★★ | Geometría, estimación de distancia | Los ojos convergen al acercarse alguien |
 | E2-4 Orquestador, versión mínima: reposo ↔ atención | ★★ | Máquinas de estado | [Orquestador](especificaciones/orquestador.md) en marcha |
 | E2-5 Girar hacia quien habla con la dirección de llegada del arreglo | ★★ | Audio espacial, fusión con la cámara | Mira a quien habla aunque esté fuera de cámara ([ADR-0010](decisiones/0010-audio-de-la-cabeza.md)) |
@@ -47,10 +48,10 @@ Dificultad: ★ para empezar · ★★ con algo de base · ★★★ desafiante.
 | Reto | ★ | Qué aprendes | Entregable |
 |---|---|---|---|
 | E3-1 Arreglo de micrófonos en la Pi y audio continuo al servidor | ★★ | Audio digital, cancelación de eco | Audio limpio en el servidor, sin la voz del robot ([ADR-0010](decisiones/0010-audio-de-la-cabeza.md)) |
-| E3-2 Voz a texto con sherpa-onnx dentro del turno de voz | ★★ | STT, *pipelines* | Transcripción en vivo en `hp-node-01` |
-| E3-3 Turno completo con LLM en *streaming*, fin de turno con Smart Turn e interrupciones | ★★★ | Asincronía, LLM | Turno completo en menos de 3 s |
-| E3-4 Voz (sherpa-onnx) oración por oración y reproducción en la Pi | ★★ | TTS, colas | El robot habla mientras sigue pensando |
-| E3-5 Mandíbula según la envolvente del audio | ★★ | Procesamiento de señales | Boca sincronizada con la voz |
+| E3-2 Voz a texto con sherpa-onnx dentro del turno de voz (Parakeet v3 en el [simulador](../servidor/simulador/README.md), 18 dic) | ★★ | STT, *pipelines* | Transcripción en vivo en `hp-node-01` |
+| E3-3 Turno completo con LLM en *streaming*, fin de turno con Smart Turn e interrupciones (en el [simulador](../servidor/simulador/README.md), sin interrupciones todavía: por turnos) | ★★★ | Asincronía, LLM | Turno completo en menos de 3 s |
+| E3-4 Voz (sherpa-onnx) oración por oración y reproducción en la Pi (con Piper y en el navegador, en el [simulador](../servidor/simulador/README.md)) | ★★ | TTS, colas | El robot habla mientras sigue pensando |
+| E3-5 Mandíbula según la envolvente del audio (en el [simulador](../servidor/simulador/README.md): volumen medido en el navegador) | ★★ | Procesamiento de señales | Boca sincronizada con la voz |
 | E3-6 Emoción de la respuesta → expresión | ★★ | *Prompting*, salidas estructuradas | Pone cara según lo que dice |
 
 ## E4 · Memoria: reconocer y recordar

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InMoov · editor de expresiones</title>
+<style>
+  :root { --fondo:#f6f5f2; --tarjeta:#fff; --texto:#1d1d1b; --suave:#6b6a66; --acento:#c4572e; --borde:#e2e0da; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.4 system-ui, sans-serif; background:var(--fondo); color:var(--texto); }
+  header { padding:12px 20px; border-bottom:1px solid var(--borde); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header span { color:var(--suave); font-size:13px; }
+  main { display:grid; grid-template-columns: minmax(320px, 420px) 1fr; gap:16px; padding:16px; height:calc(100vh - 52px); }
+  #panel { overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:10px; padding:12px 14px; }
+  .tarjeta h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--suave); margin:0 0 8px; }
+  .servo { display:grid; grid-template-columns: 130px 1fr 44px; gap:8px; align-items:center; margin:4px 0; font-size:13px; }
+  .servo input { width:100%; accent-color:var(--acento); }
+  .servo output { text-align:right; font-variant-numeric:tabular-nums; }
+  .sin-cal { color:var(--suave); font-style:italic; }
+  button { font:inherit; border:1px solid var(--borde); background:#fff; border-radius:7px; padding:6px 10px; cursor:pointer; }
+  button.principal { background:var(--acento); color:#fff; border-color:var(--acento); }
+  .fila { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input[type=text] { font:inherit; padding:6px 8px; border:1px solid var(--borde); border-radius:7px; flex:1; min-width:120px; }
+  #lista div { display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid var(--borde); }
+  #vista { border:1px solid var(--borde); border-radius:10px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+  #vista iframe { flex:1; border:0; width:100%; }
+  #vista p { margin:6px 10px; font-size:12px; color:var(--suave); }
+  #estado { font-size:12px; color:var(--suave); }
+  @media (max-width: 800px) { main { grid-template-columns:1fr; height:auto; } #vista { height:70vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>InMoov · editor de expresiones</h1>
+  <span>Mueve los servos, mira la cara en 3D y guarda la expresión con un nombre. Gemelo digital, ADR-0012.</span>
+</header>
+<main>
+  <section id="panel">
+    <div class="tarjeta">
+      <h2>Expresión</h2>
+      <div class="fila">
+        <input type="text" id="nombre" placeholder="nombre: contento, sorpresa…">
+        <input type="text" id="autor" placeholder="tu nombre" style="max-width:120px">
+        <button class="principal" id="guardar">Guardar</button>
+      </div>
+      <div class="fila" style="margin-top:8px">
+        <button id="neutro">Volver a neutro</button>
+        <span id="estado"></span>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h2>Guardadas</h2>
+      <div id="lista"><span class="sin-cal">todavía no hay</span></div>
+    </div>
+    <div id="grupos"></div>
+  </section>
+  <section id="vista">
+    <iframe id="visor" title="Visor 3D (Lichtblick)"></iframe>
+    <p>Visor 3D: <a id="enlace-visor" target="_blank">abrir en otra pestaña</a>. Si el panel de ajustes tapa la cara, ciérralo con la <b>X</b> de arriba.
+      Para ver el mecanismo bajo la silicona, apaga el ojo de <b>Piel (silicona)</b> en <i>Custom layers</i> del panel de ajustes (el engranaje del panel 3D); el de <b>Tornillería</b> prende y apaga los tornillos.</p>
+  </section>
+</main>
+<script>
+const GRUPOS = [
+  ["Cuello", /^cuello/], ["Ojos", /^ojo/], ["Párpados", /^parpado/],
+  ["Boca y mejillas", /^(mandibula|labio|mejilla)/], ["Cejas y frente", /^(ceja|frente)/],
+];
+const host = location.hostname;
+const visorUrl = `http://${host}:__VISOR_PUERTO__/?ds=foxglove-websocket&ds.url=ws://${host}:__PUENTE_PUERTO__&v=${Date.now()}`;  // v: evita que el navegador use una copia vieja del visor
+document.getElementById("visor").src = visorUrl;
+document.getElementById("enlace-visor").href = visorUrl;
+
+let servos = [], pose = {}, pendiente = false, animando = null;
+const estado = t => { document.getElementById("estado").textContent = t; };
+
+async function api(ruta, cuerpo) {
+  const r = await fetch(ruta, cuerpo ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(cuerpo)} : {});
+  const datos = await r.json();
+  if (!r.ok) throw new Error(datos.error || r.status);
+  return datos;
+}
+
+// Manda la pose como máximo cada 60 ms, para no saturar la red.
+function enviar() {
+  if (pendiente) return;
+  pendiente = true;
+  setTimeout(async () => { pendiente = false; try { await api("/api/pose", {grados: pose}); } catch (e) { estado("sin conexión: " + e.message); } }, 60);
+}
+
+function pintar() {
+  for (const s of servos) {
+    document.getElementById("r-" + s.nombre).value = pose[s.nombre];
+    document.getElementById("o-" + s.nombre).value = Math.round(pose[s.nombre]);
+  }
+}
+
+function armar() {
+  const cont = document.getElementById("grupos");
+  for (const [titulo, re] of GRUPOS) {
+    const t = document.createElement("div"); t.className = "tarjeta";
+    t.innerHTML = `<h2>${titulo}</h2>`;
+    for (const s of servos.filter(s => re.test(s.nombre))) {
+      const f = document.createElement("div"); f.className = "servo";
+      const etiqueta = s.nombre.replaceAll("_", " ") + (s.calibrado ? "" : " *");
+      f.innerHTML = `<label for="r-${s.nombre}" class="${s.calibrado ? "" : "sin-cal"}">${etiqueta}</label>
+        <input type="range" id="r-${s.nombre}" min="${s.min}" max="${s.max}" step="1">
+        <output id="o-${s.nombre}"></output>`;
+      f.querySelector("input").addEventListener("input", e => {
+        cancelar(); pose[s.nombre] = Number(e.target.value);
+        document.getElementById("o-" + s.nombre).value = pose[s.nombre]; enviar();
+      });
+      t.appendChild(f);
+    }
+    cont.appendChild(t);
+  }
+  const nota = document.createElement("p"); nota.className = "sin-cal";
+  nota.textContent = "* sin calibrar: rango provisorio de 90 ± 45° hasta el reto E1-2.";
+  cont.appendChild(nota);
+}
+
+function cancelar() { if (animando) { cancelAnimationFrame(animando); animando = null; } }
+
+// Pasa de la pose actual a la de destino en ms milisegundos, con aceleración suave.
+function animarHacia(destino, ms = 500) {
+  cancelar();
+  const inicio = {...pose}, t0 = performance.now();
+  const paso = ahora => {
+    const x = Math.min(1, (ahora - t0) / ms), k = x * x * (3 - 2 * x);
+    for (const n in destino) if (n in pose) pose[n] = inicio[n] + (destino[n] - inicio[n]) * k;
+    pintar(); enviar();
+    animando = x < 1 ? requestAnimationFrame(paso) : null;
+  };
+  animando = requestAnimationFrame(paso);
+}
+
+async function listar() {
+  const todas = await api("/api/expresiones");
+  const lista = document.getElementById("lista"); lista.innerHTML = "";
+  const nombres = Object.keys(todas).sort();
+  if (!nombres.length) { lista.innerHTML = '<span class="sin-cal">todavía no hay</span>'; return; }
+  for (const n of nombres) {
+    const d = document.createElement("div");
+    // textContent, no innerHTML: el autor lo escribe cualquiera y no debe poder meter HTML en la página
+    const etiqueta = document.createElement("span"); etiqueta.textContent = n;
+    if (todas[n].autor) {
+      const a = document.createElement("span"); a.className = "sin-cal"; a.textContent = " · " + todas[n].autor;
+      etiqueta.appendChild(a);
+    }
+    d.appendChild(etiqueta);
+    const b = document.createElement("button"); b.textContent = "Probar";
+    b.onclick = () => { document.getElementById("nombre").value = n; animarHacia(todas[n].grados); };
+    d.appendChild(b); lista.appendChild(d);
+  }
+}
+
+document.getElementById("neutro").onclick = () =>
+  animarHacia(Object.fromEntries(servos.map(s => [s.nombre, s.neutro])));
+document.getElementById("guardar").onclick = async () => {
+  const nombre = document.getElementById("nombre").value.trim().toLowerCase();
+  try {
+    await api("/api/expresiones", {nombre, autor: document.getElementById("autor").value, grados: pose});
+    estado(`«${nombre}» guardada`); listar();
+  } catch (e) { estado("no se guardó: " + e.message); }
+};
+
+(async () => {
+  servos = await api("/api/servos");
+  pose = Object.fromEntries(servos.map(s => [s.nombre, s.neutro]));
+  armar(); pintar(); listar(); enviar();
+})();
+</script>
+</body>
+</html>

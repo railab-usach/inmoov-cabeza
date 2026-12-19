@@ -1,0 +1,12 @@
+id: pendulo-que-pasa-si-falla
+estado: maqueta
+fuente: https://github.com/railab-usach/pendulo-pid
+preguntas:
+  - ¿Qué pasa si el péndulo falla?
+  - ¿Es peligroso el péndulo?
+  - ¿El péndulo es seguro?
+  - ¿Qué pasa si se corta un cable del péndulo?
+  - ¿Qué pasa si choca la hélice del péndulo?
+respuesta:
+  - Si algo sale mal, el motor se apaga solo.
+  - La pantalla muestra cuál fue la falla.

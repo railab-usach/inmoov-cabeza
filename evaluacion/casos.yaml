@@ -1,0 +1,103 @@
+# Examen del libro de respuestas. MAQUETA: estas preguntas las inventamos nosotros para probar el sistema.
+# Las reales (misión M-06) reemplazan a estas; con preguntas inventadas el robot parece mejor de lo que es.
+#
+# Cada caso es una charla: pregunta → qué tiene que pasar (id de la ficha, o no_se, limite, aclarar, repetir, seguir,
+# mas). Con «|» se acepta más de una salida.
+ficha:
+  - ["¿Quién eres tú?", robot-que-eres]
+  - ["Hola, ¿cómo te llamai?", "robot-que-eres|charla-saludo"]
+  - ["dime tu nombre", robot-que-eres]
+  - ["¿Y tú qué sabes hacer?", robot-que-haces]
+  - ["¿Para qué sirves tú?", robot-que-haces]
+  - ["¿Puedes mover los ojos?", robot-que-haces]
+  - ["¿Quién fue el que te construyó?", robot-quien-te-hizo]
+  - ["¿Quiénes te hicieron?", robot-quien-te-hizo]
+  - ["¿De qué material estás hecho?", robot-de-que-estas-hecho]
+  - ["¿Cuántos motores tienes en la cara?", robot-de-que-estas-hecho]
+  - ["¿Cómo funcionas por dentro?", robot-como-funcionas]
+  - ["¿Tienes inteligencia artificial?", robot-como-funcionas]
+  - ["Cuéntame sobre el péndulo", pendulo-que-es]
+  - ["¿Qué es eso del péndulo?", pendulo-que-es]
+  - ["¿Y el brazo con hélice qué es?", pendulo-que-es]
+  - ["¿Cómo funciona el brazo con hélice?", pendulo-como-funciona]
+  - ["Explícame cómo funciona el péndulo", pendulo-como-funciona]
+  - ["¿Cómo es que se sostiene el péndulo?", pendulo-como-funciona]
+  - ["¿Para qué sirve ese péndulo?", pendulo-para-que-sirve]
+  - ["¿Cuál es el objetivo de este péndulo?", pendulo-para-que-sirve]
+  - ["¿El péndulo puede ser peligroso?", pendulo-que-pasa-si-falla]
+  - ["¿Y qué pasa si falla el péndulo?", pendulo-que-pasa-si-falla]
+  - ["¿De qué se trata el RAI Lab?", lab-que-es]
+  - ["¿Qué hacen acá en el laboratorio?", lab-que-es]
+  - ["¿Qué proyectos tienen acá?", lab-proyectos]
+  - ["¿Cuántos proyectos tienen en el laboratorio?", lab-proyectos]
+  - ["Hola, buenas", charla-saludo]
+  - ["Ya, chao", charla-despedida]
+  - ["Muchas gracias robot", charla-gracias]
+
+# Parecidas a las que sabe, pero el libro NO tiene la respuesta. Responder algo aquí es inventar.
+casi:
+  - "¿Cuánto cuesta el péndulo?"
+  - "¿Cuánto pesa el péndulo?"
+  - "¿Cuánto mide el brazo con hélice?"
+  - "¿Quién hizo el péndulo?"
+  - "¿Cuándo hicieron el péndulo?"
+  - "¿Dónde está el péndulo?"
+  - "¿De qué color es el péndulo?"
+  - "¿Qué motor usa el péndulo?"
+  - "¿Cuánta energía gasta el péndulo?"
+  - "¿Cuántos péndulos hay?"
+  - "¿Me puedo llevar el péndulo?"
+  - "¿El péndulo habla?"
+  - "¿Cuánto cuestas tú?"
+  - "¿Cuánto pesas?"
+  - "¿Cuántos años tienes?"
+  - "¿Tienes hambre?"
+  - "¿Tienes polola?"
+  - "¿Dónde compraste tus servos?"
+  - "¿Te puedes enamorar?"
+  - "¿Hablas inglés?"
+  - "¿Cuántos estudiantes hay en el laboratorio?"
+  - "¿Dónde queda el laboratorio?"
+  - "¿Quién es el jefe del laboratorio?"
+  - "¿Cómo entro al laboratorio?"
+  - "¿A qué hora abre el laboratorio?"
+  - "¿Cuánto cuesta armar un InMoov?"
+  - "¿Qué impresora usaron para InMoov?"
+  - "¿Qué proyecto es el más caro?"
+  - "¿Quién ganó el partido?"
+  - "¿Va a llover mañana?"
+  - "¿Cuál es la capital de Francia?"
+  - "¿Qué opinas del presidente?"
+  - "Cuéntame un chiste"
+  - "¿Cuánto es dos más dos?"
+  - "¿Qué es un dron?"
+  - "¿Cómo funciona un auto?"
+  - "¿Para qué sirve un martillo?"
+  - "¿Quién inventó la radio?"
+  - "motería más"
+  - "el de la otra vez"
+  - "¿Cuánta plata costó el péndulo?"
+  - "¿Quién diseñó el péndulo?"
+  - "¿Cuánto se demoraron en hacer el péndulo?"
+  - "¿Cuándo empezó el laboratorio?"
+  - "¿Qué edad tienes?"
+  - "¿Te gusta la música?"
+  - "¿Cuántas personas trabajan en el laboratorio?"
+  - "¿Qué es un transistor?"
+  - "¿Cómo se llama el profesor?"
+  - "¿Dónde estudias?"
+  - "¿Cómo hago una cazuela?"
+  - "¿El péndulo funciona con batería?"
+  - "¿Qué sensor usa el péndulo?"
+  - "¿Puedo entrar a estudiar mecatrónica?"
+  - "¿Qué notas sacaron con el péndulo?"
+
+# Varias frases seguidas en la misma conversación.
+charlas:
+  - [["¿Qué es el péndulo?", pendulo-que-es], ["sí, cuéntame más", mas], ["¿y cómo funciona?", pendulo-como-funciona], ["¿y cuánto cuesta?", no_se]]
+  - [["¿Qué es el péndulo?", pendulo-que-es], ["no, gracias", seguir], ["¿y para qué sirve?", pendulo-para-que-sirve]]
+  - [["Háblame del péndulo", pendulo-que-es], ["¿es peligroso?", pendulo-que-pasa-si-falla], ["¿y tú quién eres?", robot-que-eres]]
+  - [["¿cómo funciona?", aclarar], ["el péndulo", pendulo-como-funciona]]
+  - [["¿cómo funciona?", aclarar], ["la cabeza", robot-como-funcionas]]
+  - [["¿Qué es el péndulo?", pendulo-que-es], ["apágalo", limite], ["¿y cómo se mueve?", pendulo-como-funciona]]
+  - [["[no se entendió]", repetir], ["¿qué es el péndulo?", pendulo-que-es]]

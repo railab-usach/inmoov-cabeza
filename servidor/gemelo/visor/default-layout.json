@@ -1,0 +1,205 @@
+{
+  "configById": {
+    "3D!cara": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 0.75,
+        "phi": 80,
+        "thetaOffset": -90,
+        "targetOffset": [
+          0,
+          0,
+          0.2
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 100
+      },
+      "followMode": "follow-pose",
+      "followTf": "base",
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#f6f5f2",
+        "meshUpAxis": "y_up"
+      },
+      "transforms": {
+        "showLabel": false,
+        "editable": false,
+        "axisScale": 0.2,
+        "frame:base": {
+          "visible": false
+        },
+        "frame:cuello_giro": {
+          "visible": false
+        },
+        "frame:cuello_adelante": {
+          "visible": false
+        },
+        "frame:cuello_izq": {
+          "visible": false
+        },
+        "frame:cuello_der": {
+          "visible": false
+        },
+        "frame:cabeza": {
+          "visible": false
+        },
+        "frame:mandibula": {
+          "visible": false
+        },
+        "frame:labio_superior": {
+          "visible": false
+        },
+        "frame:mejilla_der": {
+          "visible": false
+        },
+        "frame:mejilla_izq": {
+          "visible": false
+        },
+        "frame:ojo_der_lateral": {
+          "visible": false
+        },
+        "frame:ojo_der_vertical": {
+          "visible": false
+        },
+        "frame:ojo_izq_lateral": {
+          "visible": false
+        },
+        "frame:ojo_izq_vertical": {
+          "visible": false
+        },
+        "frame:parpado_der_sup": {
+          "visible": false
+        },
+        "frame:parpado_der_inf": {
+          "visible": false
+        },
+        "frame:parpado_izq_sup": {
+          "visible": false
+        },
+        "frame:parpado_izq_inf": {
+          "visible": false
+        },
+        "frame:ceja_der": {
+          "visible": false
+        },
+        "frame:ceja_izq": {
+          "visible": false
+        },
+        "frame:frente_der": {
+          "visible": false
+        },
+        "frame:frente_izq": {
+          "visible": false
+        },
+        "frame:piston_frontal": {
+          "visible": false
+        },
+        "frame:piston_izq": {
+          "visible": false
+        },
+        "frame:piston_der": {
+          "visible": false
+        }
+      },
+      "topics": {
+        "/robot_description": {
+          "visible": false
+        }
+      },
+      "layers": {
+        "grilla": {
+          "visible": true,
+          "layerId": "foxglove.Grid",
+          "frameId": "base",
+          "size": 1,
+          "divisions": 20,
+          "lineWidth": 1,
+          "color": "#c9c6bf",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "order": 1
+        },
+        "mecanismo": {
+          "visible": true,
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "framePrefix": "",
+          "displayMode": "auto",
+          "fallbackColor": "#ffffff",
+          "url": "",
+          "filePath": "",
+          "parameter": "",
+          "label": "Mecanismo (piezas impresas)",
+          "instanceId": "mecanismo",
+          "topic": "/robot_description",
+          "order": 2
+        },
+        "piel": {
+          "visible": true,
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "framePrefix": "",
+          "displayMode": "auto",
+          "fallbackColor": "#ffffff",
+          "url": "",
+          "filePath": "",
+          "parameter": "",
+          "label": "Piel (silicona)",
+          "instanceId": "piel",
+          "topic": "/piel_description",
+          "order": 3
+        },
+        "tornilleria": {
+          "visible": true,
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "framePrefix": "",
+          "displayMode": "auto",
+          "fallbackColor": "#ffffff",
+          "url": "",
+          "filePath": "",
+          "parameter": "",
+          "label": "Tornillería",
+          "instanceId": "tornilleria",
+          "topic": "/tornilleria_description",
+          "order": 4
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26
+      }
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": "3D!cara"
+}
