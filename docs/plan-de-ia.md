@@ -6,7 +6,7 @@ nivel: publico
 ---
 # Plan de la inteligencia del robot
 
-**En una frase:** el robot contesta con un **libro de respuestas** revisado por personas y usa el modelo de lenguaje solo cuando el libro no alcanza. Todo corre en el servidor del lab, sin GPU y sin servicios de internet. **Esto es planificación: nada de lo que sigue está construido.** Las pruebas que deciden están en el [plan de pruebas](plan-de-pruebas.md).
+**En una frase:** el robot contesta con un **libro de respuestas** revisado por personas y usa el modelo de lenguaje solo cuando el libro no alcanza. Todo corre en el servidor del lab, sin GPU y sin servicios de internet. **Esto es planificación: nada de lo que sigue está construido.** Las pruebas que deciden están en el [plan de pruebas](plan-de-pruebas.md), y cómo se arma, en el [montaje](montaje.md).
 
 ## Cómo quedaría
 ```mermaid
