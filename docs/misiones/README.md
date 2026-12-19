@@ -10,6 +10,8 @@ Una misión es una tarea práctica de una tarde: vas al lab con la guía, montas
 
 Para tomar una, asígnate su issue y muévelo a «En curso» en el [tablero del lab](https://github.com/orgs/railab-usach/projects/1).
 
+**Empieza aquí:** [M-00, conéctate y conoce el simulador](M-00-conoce-el-simulador.md). 45 minutos, sin programar ([issue #17](https://github.com/railab-usach/inmoov-cabeza/issues/17)).
+
 | Misión | Qué se hace | ★ | Estado |
 |---|---|---|---|
 | [M-01](M-01-cuello-al-pca.md) | Pasar los 4 servos del cuello al segundo PCA9685 | ★ | disponible ([issue #1](https://github.com/railab-usach/inmoov-cabeza/issues/1)) |
