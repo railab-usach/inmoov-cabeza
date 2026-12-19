@@ -1,0 +1,16 @@
+id: robot-de-que-estas-hecho
+estado: maqueta
+fuente: https://github.com/railab-usach/inmoov-cabeza
+preguntas:
+  - ¿De qué estás hecho?
+  - ¿Qué piezas tienes?
+  - ¿Qué motores tienes?
+  - ¿Cuántos motores tienes?
+  - ¿Cómo te mueves?
+  - ¿Cómo está construida la cabeza InMoov?
+  - ¿Te imprimieron en 3D?
+respuesta:
+  - Mis piezas están impresas en 3D.
+  - Me muevo con veinte motores pequeños que se llaman servos.
+mas:
+  - Unos mueven los ojos y los párpados, y otros la boca, la cara y el cuello.

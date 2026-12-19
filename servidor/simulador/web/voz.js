@@ -51,12 +51,21 @@
 
   const NOMBRES = { atencion: "habla cuando quieras", escuchando: "escuchando…", pensando: "pensando…", hablando: "hablando…" };
 
+  // de dónde salió la respuesta: sirve para revisar el libro mientras se conversa
+  const RUTAS = {
+    ficha: "ficha", mas: "ficha, segunda parte", no_se: "no lo sabe; lo más parecido era", aclarar: "duda entre dos",
+    limite: "pedido de control, rechazado", repetir: "no se entendió", seguir: "sigue la charla", modelo: "modelo de lenguaje",
+  };
+
   function evento(m) {
     if (m.tipo === "estado") {
       sim.voz = m.estado; // app.js lo muestra arriba mientras dura la conversación
       $("#con-voz").textContent = NOMBRES[m.estado] || m.estado;
     } else if (m.tipo === "texto") linea(m.quien === "robot" ? "Robot" : "Tú", m.texto);
-    else if (m.tipo === "latencia") $("#latencia").textContent = `respondió en ${(m.ms / 1000).toFixed(1)} s`;
+    else if (m.tipo === "ruta") {
+      const que = RUTAS[m.ruta] || m.ruta;
+      $("#ruta").textContent = `Salió de: ${que}${m.ficha && m.ruta !== "modelo" ? ` · ${m.ficha} (${m.puntaje.toFixed(2)})` : ""}`;
+    } else if (m.tipo === "latencia") $("#latencia").textContent = `respondió en ${(m.ms / 1000).toFixed(1)} s`;
     else if (m.tipo === "interrumpir") callar();
   }
 
@@ -71,11 +80,15 @@
     mudo.gain.value = 0; // se conecta a la salida solo para que el navegador lo procese; no se escucha
     ctxMic.createMediaStreamSource(flujo).connect(nodo).connect(mudo).connect(ctxMic.destination);
     await sim.cadenaAudio().ctx.resume();
-    ws = new WebSocket(WS);
+    $("#dialogo").replaceChildren();
+    $("#ruta").textContent = $("#latencia").textContent = "";
+    ws = new WebSocket(`${WS}?modo=${$("#con-modelo").checked ? "completo" : "solo_libro"}`);
     ws.binaryType = "arraybuffer";
     ws.onopen = () => sim.marcar("#con-voz", true, "conectada: habla cuando quieras");
     ws.onmessage = (e) => (typeof e.data === "string" ? evento(JSON.parse(e.data)) : reproducir(e.data));
+    const este = ws;
     ws.onclose = (e) => {
+      if (ws !== este) return; // ya se abrió otra conversación: este cierre es de la anterior
       sim.marcar("#con-voz", false, e.code === 1000 || e.code === 1005 ? "terminada" : `se cortó (${e.code})`);
       colgar();
     };
@@ -84,6 +97,7 @@
     };
     aviso = setInterval(() => nodo.port.postMessage({ silencio: robotHablando() }), 50);
     $("#btn-voz").textContent = "Terminar conversación";
+    $("#btn-nueva").disabled = false;
   }
 
   function colgar() {
@@ -96,15 +110,23 @@
     sim.voz = null;
     callar();
     $("#btn-voz").textContent = "Hablar con el robot";
+    $("#btn-nueva").disabled = true;
   }
 
-  $("#btn-voz").onclick = async () => {
-    if (ws) return colgar();
+  async function empezar() {
     try {
       await iniciar();
     } catch (err) {
       alert("No se pudo abrir el micrófono: " + err.message);
       colgar();
     }
+  }
+
+  $("#btn-voz").onclick = () => (ws ? colgar() : empezar());
+  // El servidor parte de cero en cada conexión: colgar y volver a llamar borra todo lo conversado.
+  $("#btn-nueva").onclick = () => {
+    colgar();
+    empezar();
   };
+  $("#con-modelo").onchange = () => ws && $("#btn-nueva").click();
 })();

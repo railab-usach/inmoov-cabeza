@@ -6,7 +6,7 @@ nivel: publico
 ---
 # Cómo se monta la inteligencia del robot
 
-**En una frase:** al simulador que ya conversa se le agregan dos piezas, un **libro de respuestas** y una **voz con audios grabados**, y el modelo de lenguaje queda como ayuda opcional. **Es un plan: todavía no está construido.** Qué sabe y qué contesta está en el [plan de IA](plan-de-ia.md); cómo se decide, en el [plan de pruebas](plan-de-pruebas.md).
+**En una frase:** al simulador que ya conversa se le agregan dos piezas, un **libro de respuestas** y una **voz con audios grabados**, y el modelo de lenguaje queda como ayuda opcional. **El código del paso 1 está escrito y probado con una voz falsa; falta encenderlo en el servidor y medirlo.** Qué sabe y qué contesta está en el [plan de IA](plan-de-ia.md); cómo se decide, en el [plan de pruebas](plan-de-pruebas.md).
 
 ## El recorrido de una pregunta
 ```mermaid
@@ -34,6 +34,20 @@ Primero un robot mínimo que funcione de punta a punta **sin modelo**. Cada paso
 | **4 · Modelo y búsqueda por significado** | Se agregan de a uno | Cada uno mejora el examen; si no, no entra |
 | **5 · Ensayo de feria** | Arranque sin internet y con cosas caídas | Tres arranques seguidos sin tocar nada |
 
+### Cómo va el paso 1
+Con fichas de maqueta, al 18 dic 2026:
+
+| Qué | Cómo está |
+|---|---|
+| Fichas, búsqueda por palabras, «no lo sé» y límites | Escrito. El examen corre solo en cada cambio |
+| Pedidos de control rechazados | 84 de 84 |
+| Preguntas sin ficha en que se calla | 55 de 55 |
+| Preguntas con ficha que encuentra | 27 de 29 |
+| Audios grabados, registro de turnos, volver a la versión anterior | Escrito y probado sin el servidor |
+| 20 turnos dentro de la [meta de tiempo](requisitos.md#rnf-05-responde-rápido) | **Sin medir** |
+
+**Ojo con esos números:** las preguntas las inventamos nosotros y con ellas se ajustaron las reglas. Con 15 preguntas nuevas que sí tenían ficha encontró 8; en las otras dijo «no lo sé». Los números que valen saldrán de las misiones [M-06](misiones/M-06-preguntas-reales.md) y [M-07](misiones/M-07-hazlo-caer.md).
+
 ## Las piezas
 | Pieza | Qué hace | Con qué |
 |---|---|---|
@@ -54,7 +68,7 @@ El 18 dic 2026 armamos una prueba desechable con Pipecat 1.19, una voz falsa y u
 | Hay ficha | La dice completa y **no llama al modelo** |
 | La persona interrumpe en la segunda oración | En el historial queda solo la primera: lo que alcanzó a terminar |
 | No hay ficha | La pregunta pasa al modelo |
-| Con el filtro actual sin cambios | **Falla:** dice la ficha y después «no sé qué responder». Hay que corregir `LimpiarRespuesta` |
+| Con el filtro de entonces | **Fallaba:** decía la ficha y después «no sé qué responder». Ya se corrigió |
 
 Falta probarlo con la voz, el micrófono y el servidor reales.
 
@@ -123,8 +137,8 @@ Agentes, LangChain, llamadas a funciones, ramas paralelas, base de datos vectori
 
 ## Detalle técnico
 - **Dónde entra el libro:** un `FrameProcessor` entre `agregadores.user()` y el LLM. Recibe el `LLMContextFrame`; si hay ficha, emite `LLMFullResponseStartFrame`, un `AggregatedTextFrame` por oración y `LLMFullResponseEndFrame`.
-- **Choques con `bot.py`:** `LimpiarRespuesta` tiene que contar los `AggregatedTextFrame` (comprobado). `Estados` junta el texto al salir de la voz y no del parlante: con audios grabados mostraría la ficha completa aunque la corten (**no verificado**).
-- **Ruidos sin palabras:** si un ruido interrumpe al robot, Pipecat 1.19 llama al modelo con una instrucción en inglés. Se cambia por «¿Me lo repites?» (`empty_user_turn`).
+- **Choques con `bot.py`, ya corregidos:** `LimpiarRespuesta` cuenta los `AggregatedTextFrame`, y `Estados` junta el texto al salir del parlante. Si contara al salir de la voz, con audios grabados mostraría la ficha completa aunque la corten.
+- **Ruidos sin palabras:** si un ruido interrumpe al robot, Pipecat 1.19 llama al modelo con una instrucción en inglés. Se cambió por «¿Me lo repites?» (`empty_user_turn`).
 - **Contexto del modelo:** los turnos que contestó el libro se acumulan sin que el modelo los lea. Se le pasa uno corto: ficha, último turno y pregunta.
 - **Audios:** la clave combina texto, voz, versión y ajustes. Si algo cambia, se graba de nuevo.
 - **Motor:** la versión actual de Ollama usa `llama-server` por dentro, así que no esperamos más velocidad. La ventaja sería controlar la plantilla para no releer la respuesta anterior (**no verificado**). La imagen oficial trae una variante para procesadores con AVX sin AVX2.

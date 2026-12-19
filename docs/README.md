@@ -11,6 +11,7 @@ Este `docs/` es un vault de Obsidian y también se lee en GitHub: los enlaces so
 - [Hoja de ruta](hoja-de-ruta.md): los hitos, en qué orden y qué depende de qué. **Empieza aquí.**
 - [Requisitos](requisitos.md): qué tiene que hacer el robot y cómo se comprueba cada cosa.
 - [Plan de trabajo](plan-de-trabajo.md): cómo se toma un reto, quién hace qué y las incógnitas que hay que resolver antes de construir.
+- [Lo que el robot sabe decir](../contenido/README.md): las fichas con sus respuestas, y cómo escribir una.
 - [Misiones de lab](misiones/README.md): tareas prácticas de una tarde, paso a paso, para partir sin saber programar.
 - [Etapas y retos](etapas.md): qué se hace y en qué orden; elige tu reto aquí.
 - [Decisiones (ADR)](decisiones/README.md): qué se decidió, por qué y qué falta validar.

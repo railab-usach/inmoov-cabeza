@@ -15,6 +15,18 @@ Para tomar una, asígnate su issue y muévelo a «En curso» en el [tablero del 
 | [M-01](M-01-cuello-al-pca.md) | Pasar los 4 servos del cuello al segundo PCA9685 | ★ | disponible ([issue #1](https://github.com/railab-usach/inmoov-cabeza/issues/1)) |
 | [M-02](M-02-ficha-electrica.md) | Ficha eléctrica: modelo y rango de cada servo, fuente, tierra común y consumo | ★ | después de M-01 |
 
+**Para que el robot converse.** No hay que tocar cables ni programar:
+
+| Misión | Qué se hace | ★ | Estado |
+|---|---|---|---|
+| [M-06](M-06-preguntas-reales.md) | Juntar 80 preguntas que la gente le haría al robot | ★ | disponible, con el visto bueno del encargado |
+| [M-07](M-07-hazlo-caer.md) | Escribir 60 frases tramposas para hacerlo fallar | ★ | disponible |
+| [M-08](M-08-escribir-fichas.md) | Escribir y revisar lo que el robot cuenta de cada proyecto | ★ | disponible |
+| [M-09](M-09-consultar-etica.md) | Preguntar al comité de ética si se puede grabar | ★ | disponible |
+| [M-10](M-10-voces-con-ruido.md) | Grabar voces con ruido de feria | ★★ | bloqueada por M-09 |
+
+M-03 a M-05 están en la [hoja de ruta](../hoja-de-ruta.md), todavía sin guía.
+
 ## Plantilla
 Copia este bloque en `M-XX-nombre.md`:
 

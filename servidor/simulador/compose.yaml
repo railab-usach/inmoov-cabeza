@@ -24,7 +24,7 @@ services:
     volumes:
       - ../../config:/app/config:ro
 
-  # Escucha, piensa y habla (Pipecat): STT y TTS en la CPU; el LLM donde diga LLM_BASE_URL.
+  # Escucha, contesta con el libro de respuestas y habla (Pipecat). El LLM, solo con MODO=completo.
   voz:
     build: ./voz
     restart: unless-stopped
@@ -39,10 +39,18 @@ services:
       LLM_MANTENER: ${LLM_MANTENER:-1}
       FIN_TURNO_MAX_S: ${FIN_TURNO_MAX_S:-1.5}
       VAD_PAUSA_S: ${VAD_PAUSA_S:-0.3}
+      MODO: ${MODO:-solo_libro}
+      MODO_FIJO: ${MODO_FIJO:-0}
+      MAQUETAS: ${MAQUETAS:-1}
       STT_MOTOR: ${STT_MOTOR:-parakeet}
       STT_MODELO: ${STT_MODELO:-small-streaming}
       TTS_VOZ: ${TTS_VOZ:-es_ES-davefx-medium}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ../../contenido:/contenido:ro
+      - ../../evaluacion:/evaluacion:ro
+      - libros:/libros       # versiones publicadas, con sus audios
+      - registro:/registro   # una fila por turno, sin lo que se dijo
 
   # Una sola puerta para el navegador: la página, los dos WebSocket, el visor 3D y su puente. Un solo origen es lo
   # que pide el navegador para dejar usar la cámara y el micrófono por HTTPS (y los WebSocket como wss://).
@@ -62,3 +70,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./web:/srv:ro
+
+volumes:
+  libros:
+  registro:

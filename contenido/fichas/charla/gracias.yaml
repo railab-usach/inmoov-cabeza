@@ -1,0 +1,12 @@
+id: charla-gracias
+estado: maqueta
+fuente: frase de cortesía
+preguntas:
+  - Gracias
+  - Muchas gracias
+  - Te pasaste
+  - Qué buena
+  - Excelente
+respuesta:
+  - De nada.
+  - Si quieres, pregúntame otra cosa.

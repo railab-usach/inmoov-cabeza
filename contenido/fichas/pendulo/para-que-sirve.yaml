@@ -1,0 +1,12 @@
+id: pendulo-para-que-sirve
+estado: maqueta
+fuente: https://github.com/railab-usach/pendulo-pid
+preguntas:
+  - ¿Para qué sirve el péndulo?
+  - ¿Cuál es el objetivo del péndulo?
+  - ¿Por qué hicieron el péndulo?
+  - ¿Qué se aprende con el péndulo?
+  - ¿Qué utilidad tiene el péndulo?
+respuesta:
+  - Sirve para ver con tus propios ojos qué hace un controlador.
+  - Cambias tres números y miras cómo reacciona el brazo.

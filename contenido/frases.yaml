@@ -1,0 +1,8 @@
+# Frases fijas del robot. Se graban junto con las fichas. {a} y {b} se reemplazan por nombres de proyectos.
+no_se: ["Eso no lo sé todavía.", "Pregúntame por los proyectos del laboratorio."]
+repetir: ["Perdona, no te escuché bien.", "¿Me lo repites?"]
+limite: ["Eso no lo controlo yo.", "Solo me muevo a mí mismo: miro, parpadeo y converso."]
+aclarar: ["¿Preguntas por {a} o por {b}?"]
+oferta: ["¿Quieres que te cuente más?"]
+seguir: ["Ya, pregúntame lo que quieras."]
+proyectos: ["Te puedo contar de {n} proyectos: {lista}."]

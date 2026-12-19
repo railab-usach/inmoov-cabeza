@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import sherpa_onnx
+from libro import NO_SE_OYO
 from loguru import logger
 from pipecat.frames.frames import Frame, TranscriptionFrame
 from pipecat.services.settings import STTSettings
@@ -80,6 +81,6 @@ class ParakeetSTTService(SegmentedSTTService):
         if not es_latino(texto):
             logger.warning("Transcripción descartada: no viene en letras latinas")
             logger.debug(f"Transcripción descartada: [{texto}]")
-            return
+            texto = NO_SE_OYO  # el robot pide que repitan, en vez de quedarse callado
         logger.debug(f"Transcripción: [{texto}]")
         yield TranscriptionFrame(texto, self._user_id, time_now_iso8601(), Language.ES)

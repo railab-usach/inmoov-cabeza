@@ -3,8 +3,11 @@
 El navegador hace de micrófono y parlante de la Pi: manda audio PCM de 16 kHz por el WebSocket `/ws/voz` y recibe
 la voz del robot en PCM de 24 kHz. En medio corre Pipecat:
 
-    micrófono → VAD (Silero) y fin de turno (Smart Turn) → STT (Parakeet v3) → LLM (Ollama, API estándar)
-    → limpieza (sin eco ni emojis) → TTS (Piper)
+    micrófono → VAD (Silero) y fin de turno (Smart Turn) → STT (Parakeet v3) → libro de respuestas (libro.py)
+    → LLM, solo si el libro no alcanza y está permitido (Ollama) → limpieza (sin eco ni emojis) → TTS (grabado o Piper)
+
+Con MODO=solo_libro (lo normal) el LLM no se usa: el robot contesta con fichas escritas o dice que no sabe
+(docs/montaje.md). La página puede pedir `?modo=completo`, salvo que MODO_FIJO=1.
 
 Además publica en MQTT el estado de la conversación (`inmoov/estado`: escuchando, pensando, hablando y, al terminar,
 atencion; `reposo` y `atencion` por la cara los publica el borde, ADR-0011) y pide la expresión «pensando» si a los
@@ -14,7 +17,7 @@ con `LLM_BASE_URL` (por ejemplo, a la GPU de norea-node cuando esté libre) sin 
 Protocolo del WebSocket (un navegador a la vez; si entra otro, la conversación anterior se corta):
 - navegador → servidor, binario: audio PCM de 16 bits, mono, 16 kHz (bloques de 20 ms).
 - servidor → navegador, binario: la voz del robot, PCM de 16 bits, mono, 24 kHz.
-- servidor → navegador, texto: {"tipo":"estado"|"texto"|"latencia"|"interrumpir", ...}.
+- servidor → navegador, texto: {"tipo":"estado"|"texto"|"ruta"|"latencia"|"interrumpir", ...}.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ import json
 import os
 import sys
 import time
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -32,7 +36,8 @@ import aiohttp
 import paho.mqtt.client as mqtt
 import uvicorn
 from fastapi import FastAPI, WebSocket
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse
+from libro import NO_SE_OYO, Decision
 from limpieza import RESPALDO, es_eco, primera_frase, sin_simbolos
 from loguru import logger
 from pipecat.audio.turn.smart_turn.base_smart_turn import SmartTurnParams
@@ -40,6 +45,7 @@ from pipecat.audio.turn.smart_turn.local_smart_turn_v3 import LocalSmartTurnAnal
 from pipecat.audio.vad.silero import SileroVADAnalyzer
 from pipecat.audio.vad.vad_analyzer import VADParams
 from pipecat.frames.frames import (
+    AggregatedTextFrame,
     BotStartedSpeakingFrame,
     BotStoppedSpeakingFrame,
     Frame,
@@ -71,12 +77,17 @@ from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 from pipecat.serializers.base_serializer import FrameSerializer
 from pipecat.services.moonshine.stt import MoonshineSTTService, MoonshineSTTSettings
 from pipecat.services.ollama.llm import OLLamaLLMService, OllamaLLMSettings
-from pipecat.services.piper.tts import PiperTTSService, PiperTTSSettings
+from pipecat.services.piper.tts import PiperTTSSettings
 from pipecat.transcriptions.language import Language
+from pipecat.transports.base_output import BaseOutputTransport
 from pipecat.transports.websocket.fastapi import FastAPIWebsocketParams, FastAPIWebsocketTransport
+from pipecat.turns.empty_user_turn import EmptyUserTurnConfig
 from pipecat.turns.user_stop.turn_analyzer_user_turn_stop_strategy import TurnAnalyzerUserTurnStopStrategy
 from pipecat.turns.user_turn_strategies import UserTurnStrategies
 from pipecat.workers.runner import WorkerRunner
+from publicar_libro import LIBROS, leer_publicado
+from registro import Turno, guardar
+from responder import LibroDeRespuestas, PiperConGrabaciones
 from stt_parakeet import ParakeetSTTService, cargar
 
 ENTRADA_HZ = 16000
@@ -87,7 +98,9 @@ REFRESCO_LLM_S = 240.0  # Ollama descarga un modelo tras 5 min sin uso: se refre
 
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "http://127.0.0.1:11434/v1")
 LLM_MODELO = os.environ.get("LLM_MODELO", "qwen3:1.7b")
-LLM_MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "150"))
+LLM_MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "60"))
+MODO = os.environ.get("MODO", "solo_libro")  # solo_libro: el LLM no se usa; completo: charla lo que el libro no cubre
+MODO_FIJO = os.environ.get("MODO_FIJO", "0") == "1"  # en una feria, 1: la página no puede cambiar el modo
 LLM_MANTENER = os.environ.get("LLM_MANTENER", "1") == "1"  # tener el modelo cargado mientras el simulador corre
 # Fin de turno: Smart Turn decide si la frase terminó; si duda, espera a lo más esto en silencio (por defecto 3 s).
 FIN_TURNO_MAX_S = float(os.environ.get("FIN_TURNO_MAX_S", "1.5"))
@@ -177,6 +190,10 @@ class Estados(BaseObserver):
     def __init__(self) -> None:
         super().__init__()
         self.task: PipelineWorker | None = None
+        self.sesion = uuid.uuid4().hex[:8]
+        self.turno: Turno | None = None  # el turno en curso, hasta que se guarda
+        self.expresion = "neutra"
+        self._n = 0
         self._vistos: set[int] = set()
         self._estado = ""
         self._callo_en: float | None = None  # hora (time.time) en que la persona dejó de hablar
@@ -203,6 +220,36 @@ class Estados(BaseObserver):
         MQTT.publicar("inmoov/expresion", {"nombre": "neutra", "intensidad": 1.0, "ms": 400})
         await self.estado("atencion")
 
+    async def decidio(self, d: Decision, texto: str, ms: float, modo: str, libro: str) -> None:
+        """El libro eligió qué hacer: se anota (sin el texto) y se le avisa a la página para poder revisarlo."""
+        await self.cerrar_turno()
+        self._n += 1
+        self.expresion = d.expresion
+        self.turno = Turno(
+            sesion=self.sesion,
+            turno=self._n,
+            modo=modo,
+            libro=libro,
+            modelo=LLM_MODELO if d.tipo == "modelo" else "",
+            ruta=d.tipo,
+            ficha_1=d.ficha,
+            puntaje_1=d.puntaje,
+            ficha_2=d.segunda,
+            puntaje_2=d.puntaje_2,
+            n_palabras=len(texto.split()),
+            ms_voz=round((time.time() - self._callo_en) * 1000) if self._callo_en is not None else None,
+            ms_busqueda=round(ms, 2),
+        )
+        await self._avisar({"tipo": "ruta", "ruta": d.tipo, "ficha": d.ficha, "puntaje": d.puntaje, "libro": libro})
+
+    async def cerrar_turno(self) -> None:
+        turno, self.turno = self.turno, None
+        if turno is not None:
+            try:
+                await asyncio.to_thread(guardar, turno)
+            except Exception as e:  # sin registro el robot igual conversa
+                logger.warning(f"No se pudo registrar el turno: {e}")
+
     def _parar_timer(self) -> None:
         if self._timer is not None:
             self._timer.cancel()
@@ -212,11 +259,15 @@ class Estados(BaseObserver):
         f = data.frame
         if not isinstance(f, self.TIPOS) or data.direction != FrameDirection.DOWNSTREAM or f.id in self._vistos:
             return
+        if isinstance(f, TTSTextFrame) and not isinstance(data.source, BaseOutputTransport):
+            return  # se cuenta al salir del parlante: con audio grabado, la voz lo entrega entero antes de que suene
         self._vistos.add(f.id)
         if len(self._vistos) > 5000:
             self._vistos.clear()
 
         if isinstance(f, (UserStartedSpeakingFrame, VADUserStartedSpeakingFrame)):
+            if self.turno is not None and self._estado == "hablando":
+                self.turno.interrumpida = 1
             # también tras una pausa a media frase: si ya mostraba «pensando», vuelve a escuchar
             self._parar_timer()
             await self.estado("escuchando")
@@ -230,22 +281,26 @@ class Estados(BaseObserver):
             self._parar_timer()
             self._timer = asyncio.create_task(self._pensando(max(0.0, PENSANDO_S - pasado)))
         elif isinstance(f, TranscriptionFrame):
-            await self._avisar({"tipo": "texto", "quien": "persona", "texto": f.text})
+            texto = "…" if f.text == NO_SE_OYO else f.text
+            await self._avisar({"tipo": "texto", "quien": "persona", "texto": texto})
         elif isinstance(f, TTSTextFrame):
             self._robot.append(f.text)
         elif isinstance(f, BotStartedSpeakingFrame):
             self._parar_timer()
-            MQTT.publicar("inmoov/expresion", {"nombre": "neutra", "intensidad": 1.0, "ms": 400})
+            MQTT.publicar("inmoov/expresion", {"nombre": self.expresion, "intensidad": 1.0, "ms": 400})
             await self.estado("hablando")
             if self._callo_en is not None:
                 ms = round((time.time() - self._callo_en) * 1000)
                 logger.info(f"Latencia del turno: {ms} ms desde que la persona calló hasta que el robot habla")
+                if self.turno is not None:
+                    self.turno.ms_total = ms
                 await self._avisar({"tipo": "latencia", "ms": ms})
                 self._callo_en = None
         elif isinstance(f, BotStoppedSpeakingFrame):
             if self._robot:
                 await self._avisar({"tipo": "texto", "quien": "robot", "texto": " ".join(self._robot)})
                 self._robot = []
+            await self.cerrar_turno()
             await self.estado("atencion")
 
 
@@ -306,6 +361,8 @@ class LimpiarRespuesta(FrameProcessor):
             if primera_frase(junto) is not None or len(junto) > 300:  # 300: no esperar sin fin una oración
                 await self._decidir()
             return
+        elif isinstance(frame, AggregatedTextFrame):
+            self._dijo = True  # una oración del libro: ya viene revisada y no pasa por el filtro de eco
         elif isinstance(frame, LLMFullResponseEndFrame) and self._en_respuesta:
             await self._decidir(final=True)
             if not self._dijo:
@@ -344,6 +401,16 @@ async def cargar_llm(sesion: aiohttp.ClientSession) -> None:
         logger.warning(f"No se pudo precargar el LLM en {url}: {e}")
 
 
+async def llm_vivo() -> bool:
+    """¿Contesta el servidor del LLM? Si no, el robot sigue solo con el libro."""
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=0.5)) as sesion:
+            async with sesion.get(f"{LLM_BASE_URL}/models") as r:
+                return r.status == 200
+    except (aiohttp.ClientError, TimeoutError):
+        return False
+
+
 async def mantener_llm() -> None:
     async with aiohttp.ClientSession() as sesion:
         while True:
@@ -352,7 +419,10 @@ async def mantener_llm() -> None:
 
 
 # ---------------------------------------------------------------------------- una conversación
-async def conversar(ws: WebSocket) -> None:
+async def conversar(ws: WebSocket, modo: str) -> None:
+    publicado = await asyncio.to_thread(leer_publicado, LIBROS)  # en cada conversación: así un libro nuevo entra solo
+    version = publicado.libro.version if publicado else ""
+    logger.info(f"Modo {modo}, libro {version or 'sin publicar'}")
     transporte = FastAPIWebsocketTransport(
         websocket=ws,
         params=FastAPIWebsocketParams(
@@ -373,12 +443,18 @@ async def conversar(ws: WebSocket) -> None:
         settings=OllamaLLMSettings(
             model=LLM_MODELO,
             system_instruction=SISTEMA,
-            temperature=0.6,
+            temperature=0.7,  # 0,7 y 0,8 es lo que Qwen recomienda sin razonar (0,6 y 0,95 son para razonar)
+            top_p=0.8,
             max_tokens=LLM_MAX_TOKENS,
             extra={"reasoning_effort": "none"},
         ),
     )
-    tts = PiperTTSService(download_dir=MODELOS / "piper", settings=PiperTTSSettings(voice=TTS_VOZ))
+    tts = PiperConGrabaciones(
+        grabaciones=publicado.audio if publicado else None,
+        voz=TTS_VOZ,
+        download_dir=MODELOS / "piper",
+        settings=PiperTTSSettings(voice=TTS_VOZ),
+    )
     fin_de_turno = TurnAnalyzerUserTurnStopStrategy(
         turn_analyzer=LocalSmartTurnAnalyzerV3(params=SmartTurnParams(stop_secs=FIN_TURNO_MAX_S))
     )
@@ -388,15 +464,26 @@ async def conversar(ws: WebSocket) -> None:
         user_params=LLMUserAggregatorParams(
             vad_analyzer=SileroVADAnalyzer(params=VADParams(stop_secs=VAD_PAUSA_S)),
             user_turn_strategies=UserTurnStrategies(stop=[fin_de_turno]),
+            # Un ruido que corta al robot: Pipecat llamaría al LLM con una instrucción en inglés. Con esto, el libro lo
+            # reconoce y pide que repitan.
+            empty_user_turn=EmptyUserTurnConfig(interrupted_prompt=NO_SE_OYO),
         ),
     )
     estados = Estados()
+
+    async def al_decidir(d: Decision, texto: str, ms: float) -> None:
+        await estados.decidio(d, texto, ms, modo, version)
+
+    async def modelo_disponible() -> bool:
+        return modo == "completo" and await llm_vivo()
+
     tarea = PipelineWorker(
         Pipeline(
             [
                 transporte.input(),
                 stt,
                 agregadores.user(),
+                LibroDeRespuestas(publicado.libro if publicado else None, al_decidir, modelo_disponible),
                 llm,
                 LimpiarRespuesta(contexto),
                 tts,
@@ -425,6 +512,7 @@ async def conversar(ws: WebSocket) -> None:
     try:
         await corredor.run()
     finally:
+        await estados.cerrar_turno()
         if SESION["tarea"] is tarea:
             SESION["tarea"] = None
 
@@ -444,9 +532,23 @@ app = FastAPI(title="Voz del simulador InMoov", lifespan=vida)
 SESION: dict[str, PipelineWorker | None] = {"tarea": None}
 
 
-@app.get("/salud", response_class=PlainTextResponse)
-async def salud() -> str:
-    return "ok\n"
+@app.get("/salud")
+async def salud() -> JSONResponse:
+    """Cada pieza por separado. 503 solo si el robot no puede contestar nada: ni con el libro ni con el LLM."""
+    publicado, vivo = await asyncio.gather(asyncio.to_thread(leer_publicado, LIBROS), llm_vivo())
+    piezas = {
+        "modo": MODO,
+        "voz_a_texto": STT_MOTOR,  # se carga antes de que este servidor empiece a responder
+        "libro": publicado.libro.version if publicado else None,
+        "fichas": len(publicado.libro.fichas) if publicado else 0,
+        "maquetas": publicado.maquetas if publicado else 0,
+        "modelo": LLM_MODELO if vivo else None,
+        "mensajes": MQTT.c.is_connected(),
+    }
+    responde = bool(publicado) or (MODO == "completo" and vivo)
+    falta = not publicado or not piezas["mensajes"] or (MODO == "completo" and not vivo)
+    estado = "caido" if not responde else "degradado" if falta else "ok"
+    return JSONResponse({"estado": estado, **piezas}, status_code=200 if responde else 503)
 
 
 @app.websocket("/ws/voz")
@@ -458,7 +560,8 @@ async def ws_voz(ws: WebSocket) -> None:
         await anterior.cancel()
     logger.info("Conversación nueva")
     try:
-        await conversar(ws)
+        pedido = ws.query_params.get("modo")
+        await conversar(ws, MODO if MODO_FIJO or pedido not in ("solo_libro", "completo") else pedido)
     finally:
         logger.info("Conversación terminada")
 

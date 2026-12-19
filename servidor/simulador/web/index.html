@@ -67,13 +67,20 @@
       <h2>Conversación</h2>
       <div class="fila">
         <button id="btn-voz">Hablar con el robot</button>
+        <button id="btn-nueva" disabled>Nueva conversación</button>
         <span id="con-voz" class="chico">apagada</span>
         <span id="latencia" class="chico"></span>
       </div>
+      <div class="fila chico">
+        <label><input id="con-modelo" type="checkbox"> Dejar que el modelo de lenguaje converse de otros temas (más lento)</label>
+      </div>
+      <p id="ruta" class="chico"></p>
       <p class="chico">Reconocimiento de voz: Parakeet TDT 0.6B v3 de NVIDIA (CC-BY-4.0), con sherpa-onnx. Voz del
-        robot: Piper, voz «davefx» (CC0). LLM: Qwen3 1.7B (Apache-2.0) en el servidor del lab.</p>
+        robot: Piper, voz «davefx» (CC0). Contesta con fichas escritas; hoy son de
+        maqueta. Modelo opcional: Qwen3 1.7B (Apache-2.0) en el servidor del lab.</p>
       <p class="chico">Usa audífonos si puedes. Mientras el robot habla, el micrófono se silencia (como la cabeza real,
-        que no puede oír y hablar a la vez sin un micrófono con cancelación de eco). Nada se graba (ADR-0008).</p>
+        que no puede oír y hablar a la vez sin un micrófono con cancelación de eco). Se anota qué ficha salió y cuánto demoró,
+        nunca lo que dijiste (ADR-0008).</p>
       <div id="dialogo" class="chico" style="margin-top:8px; max-height:160px; overflow:auto"></div>
     </section>
   </div>

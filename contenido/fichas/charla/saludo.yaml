@@ -1,0 +1,15 @@
+id: charla-saludo
+estado: maqueta
+fuente: frase de cortesía
+preguntas:
+  - Hola
+  - Hola robot
+  - Buenos días
+  - Buenas tardes
+  - Hola, ¿cómo estás?
+  - ¿Cómo estás?
+  - ¿Cómo te va?
+  - ¿Qué tal?
+respuesta:
+  - ¡Hola! Qué bueno verte.
+  - ¿Qué quieres saber del laboratorio?

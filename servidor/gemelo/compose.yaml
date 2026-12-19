@@ -32,7 +32,8 @@ services:
       - "${BIND_IP:?Falta BIND_IP: copia .env.ejemplo a .env}:${PUENTE_PUERTO:-8765}:8765"   # foxglove_bridge (lo lee el visor)
 
   visor:
-    image: ghcr.io/lichtblick-suite/lichtblick:latest
+    # fijada por su huella (la que corre desde el 17 dic): «latest» puede cambiar sola y necesita internet para revisarse
+    image: ghcr.io/lichtblick-suite/lichtblick@sha256:f0e751e59e6962bea6e21ace99489b1d1bb13ff8d89a18b678dca6ea2d7ac5d3
     restart: unless-stopped
     volumes:
       - ./visor:/lichtblick   # carpeta, no archivo: así un git pull se ve al reiniciar (default-layout.json = vista de la cara)

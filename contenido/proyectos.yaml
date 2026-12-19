@@ -1,0 +1,15 @@
+# De qué sabe hablar el robot. «nombre» es como lo dice en voz alta; «alias», las formas en que la gente lo nombra
+# (incluye cómo lo escribe el transcriptor cuando lo oye mal); «relacionadas», partes del proyecto que también lo delatan.
+# «contable: true» lo suma a «¿cuántos proyectos hay?».
+robot:
+  nombre: la cabeza InMoov
+  alias: [inmoov, in moov, inmuv, la cabeza, cabeza robótica, cabeza robot]
+  contable: true
+pendulo:
+  nombre: el péndulo con hélice
+  alias: [péndulo, brazo con hélice, el brazo]
+  relacionadas: [hélice, pid, pe i de]
+  contable: true
+lab:
+  nombre: el laboratorio
+  alias: [laboratorio, rai lab, railab, el lab]

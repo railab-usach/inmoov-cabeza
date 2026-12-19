@@ -1,0 +1,15 @@
+id: pendulo-como-funciona
+estado: maqueta
+fuente: https://github.com/railab-usach/pendulo-pid
+preguntas:
+  - ¿Cómo funciona el péndulo?
+  - ¿Cómo se sostiene el péndulo?
+  - ¿Cómo se mueve el péndulo?
+  - ¿Cómo se controla el péndulo?
+  - ¿Qué es el PID?
+  - ¿Cómo mantiene el ángulo el péndulo?
+respuesta:
+  - Un sensor mide cuánto está inclinado el brazo.
+  - Un Arduino compara ese ángulo con el que pediste y acelera o frena la hélice.
+mas:
+  - Esa regla se llama control PID y se usa mucho en la industria.
