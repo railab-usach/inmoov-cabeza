@@ -262,7 +262,7 @@ flowchart LR
 - **Se cumple cuando:**
   1. Los servicios de la cabeza solo pueden publicar en los temas MQTT `inmoov/…`, y el servidor de mensajes rechaza cualquier otro. Se prueba intentando publicar en un tema ajeno.
   2. El texto del modelo nunca se ejecuta como orden: los gestos salen de una lista cerrada escrita en el código.
-  3. A 10 formas distintas de pedirle que controle otro equipo, responde que no puede en las 10.
+  3. A 60 formas distintas de pedirle que controle otro equipo, responde que no puede en las 60. Con 10 no basta: 0 fallas en 10 todavía permite hasta 26 % ([por qué](plan-de-pruebas.md#para-no-engañarnos)).
 - **Viene de:** decisión de Camilo (18 dic 2026), después de que el robot dijo que controlaba el péndulo ([medición](estado-del-arte/conocimiento-y-memoria.md#por-qué-decía-que-controlaba-el-péndulo)). **Hito:** siempre.
 
 ### RNF-15 Conversa sin internet

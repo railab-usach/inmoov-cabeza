@@ -63,7 +63,7 @@ Todos los documentos de `inmoov-cabeza`, `pendulo-pid` y `railab-servidor` suman
 | Una ficha (~210 tokens) | **11 s** (medido) | ~0,4 s (calculado con 580 tokens/s) |
 | Una ficha que ya había leído | **0,2 s** (medido) | — |
 
-La última fila decide el diseño: lo que está **siempre igual al principio** se lee una sola vez y queda guardado (caché de prefijo). Dejar todas las fichas fijas sirve con pocas, pero se degrada al crecer, así que en el plan queda como punto de comparación.
+La última fila decide el diseño: lo que está **siempre igual al principio** se lee una sola vez y queda guardado (caché de prefijo). Dejar todas las fichas fijas puede servir con pocas, pero la evidencia es mixta: en el plan queda como rival de la búsqueda.
 
 ## Lo que medimos (18 dic, `qwen3:1.7b`)
 ### Con el dato a la vista, acierta
@@ -99,7 +99,7 @@ Se partieron los documentos en 474 secciones y se buscó con BM25 (SQLite FTS5) 
 - **No es la única:** también hay bases de datos, grafos y gestores documentales. Con tres o cuatro proyectos, serían más trabajo que beneficio.
 
 ## Propuesta
-*18 dic 2026: la primera propuesta (fichas fijas, sin búsqueda) se reemplazó por el [plan de IA](../plan-de-ia.md), que compara variantes en cada capa. Motivo: el contexto fijo no escala y satura a un modelo chico.*
+*18 dic 2026: la primera propuesta (fichas fijas, sin búsqueda) se reemplazó por el [plan de IA](../plan-de-ia.md), que compara variantes en cada capa. Motivo: preferimos responder con texto escrito, y falta medir si muchas fichas fijas confunden a un modelo chico.*
 
 Lo básico sigue igual: terminar la conversación ya borra la memoria del servidor, pero la página deja el diálogo viejo en pantalla. Falta limpiarla y un botón «Nueva conversación».
 

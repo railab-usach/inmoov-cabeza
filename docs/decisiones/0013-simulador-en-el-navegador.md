@@ -87,7 +87,7 @@ flowchart LR
 - Los temas `inmoov/voz/*` e `inmoov/audio/vad` del [contrato MQTT](../especificaciones/contrato-mqtt.md) quedan reemplazados por el WebSocket de la voz, como anticipaba el ADR-0007.
 - Entran un programa GPL (Piper) y un modelo de licencia comunitaria (ver tabla). Antes de distribuir una imagen o el robot, se revisa esta tabla.
 - Pipecat cambia rápido (de la 1.17 a la 1.19 en un mes, con clases que pasan a obsoletas): las versiones quedan fijas en la imagen.
-- Con solo la CPU del servidor, el robot tarda unos 8 s en responder y `qwen3:1.7b` a veces repite la pregunta o pone emojis aunque el prompt lo prohíba; un filtro fijo entre el LLM y la voz (`voz/limpieza.py`) los quita. Sirve para probar la cadena completa, no para medir la experiencia final: eso se mide con la GPU de norea-node.
+- Con solo la CPU del servidor, el robot tarda unos 8 s en responder y `qwen3:1.7b` a veces repite la pregunta o pone emojis aunque el prompt lo prohíba; un filtro fijo entre el LLM y la voz (`voz/limpieza.py`) los quita. Sirve para probar la cadena completa, no para medir la experiencia final: eso se mide con la GPU de norea-node. *18 dic 2026: la GPU pasa a ser opcional ([ADR-0014](0014-conversacion-local.md)).*
 - Sin autenticación: cualquiera que llegue a la página controla la mirada y habla con el robot. Por eso escucha solo en `127.0.0.1`.
 
 Relacionado: [simulador](../../servidor/simulador/README.md) · [especificación](../especificaciones/simulador.md) · [ADR-0007](0007-voz-y-conversacion.md) · [ADR-0012](0012-gemelo-digital-de-la-cara.md) · [índice de decisiones](README.md)
