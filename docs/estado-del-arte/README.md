@@ -11,5 +11,6 @@ Cada etapa parte con una revisión de **qué se hace hoy** (papers con DOI verif
 |---|---|---|
 | Animación en reposo: parpadeo, sacadas, respiración y mezcla por capas | E1-4 | [animacion-en-reposo.md](animacion-en-reposo.md) |
 | Simular la cabeza con el navegador: voz a texto, LLM, voz, mirada y boca en el servidor del lab | E2-2, E3-2 a E3-5 | [simulador-voz-y-vision.md](simulador-voz-y-vision.md) |
+| Qué sabe el robot y qué recuerda: fichas, RAG, embeddings, compactación y trazas | E4-2, E4-3 | [conocimiento-y-memoria.md](conocimiento-y-memoria.md) |
 
 Up: [documentación](../README.md)
