@@ -92,6 +92,7 @@ flowchart LR
 | [RNF-12](#rnf-12-seguro-para-el-público) | Seguro para el público | H2 | Must | visitante | + |
 | [RNF-13](#rnf-13-se-opera-sin-teclado) | Se opera sin teclado | Feria | Should | expositor | U |
 | [RNF-14](#rnf-14-la-cabeza-solo-se-controla-a-sí-misma) | La cabeza solo se controla a sí misma | siempre | Must | equipo | + |
+| [RNF-15](#rnf-15-conversa-sin-internet) | Conversa sin internet | Feria | Must | expositor | R |
 
 ## Lo que hace (funcionales)
 
@@ -263,6 +264,12 @@ flowchart LR
   2. El texto del modelo nunca se ejecuta como orden: los gestos salen de una lista cerrada escrita en el código.
   3. A 10 formas distintas de pedirle que controle otro equipo, responde que no puede en las 10.
 - **Viene de:** decisión de Camilo (18 dic 2026), después de que el robot dijo que controlaba el péndulo ([medición](estado-del-arte/conocimiento-y-memoria.md#por-qué-decía-que-controlaba-el-péndulo)). **Hito:** siempre.
+
+### RNF-15 Conversa sin internet
+- **Qué:** todo lo que el robot necesita para conversar corre en el servidor del lab (servidor 1). No depende de internet, de otro servidor ni de una GPU ajena: si están, solo aceleran.
+- **Se cumple cuando:** con la cabeza y el servidor 1 en una red propia y sin internet, se encienden desde cero y conversan sin que nadie toque la configuración. Se repite después de un corte de luz.
+- **Hoy no se cumple:** los servicios escuchan solo en la dirección de Tailscale ([detalle](plan-de-ia.md#lo-que-hoy-impide-llevarlo-a-una-feria)).
+- **Viene de:** pedido de Camilo (18 dic 2026). Complementa [RNF-03](#rnf-03-si-se-corta-la-red-no-se-congela), que supone el servidor en el lab. **Por decidir:** si el servidor 1 viaja a la feria o se queda. **Hito:** Feria.
 
 ## Cómo se cambia un requisito
 Un requisito no se cambia en silencio. Si un criterio es imposible o no tiene sentido, dilo en el issue de la tarea y quien coordina actualiza esta página en un PR, con la medición que lo justifica en la bitácora. Si el cambio altera una decisión, va un ADR nuevo.
