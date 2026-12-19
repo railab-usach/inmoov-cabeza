@@ -6,7 +6,7 @@ nivel: publico
 ---
 # Estado del arte: qué sabe el robot y qué recuerda
 
-**En una frase:** un modelo de lenguaje no «aprende» los proyectos del lab. En cada turno lee un texto que le armamos, y el trabajo está en elegir bien qué poner ahí. Este documento explica las piezas que se usan hoy, cuáles caben en nuestro servidor y en qué orden conviene construirlas. **Es solo teoría y pruebas chicas: todavía no hay nada implementado.**
+**En una frase:** un modelo de lenguaje no «aprende» los proyectos del lab. En cada turno lee un texto que le armamos, y el trabajo está en elegir bien qué poner ahí. Este documento explica las piezas que se usan hoy, cuáles caben en nuestro servidor y en qué orden conviene construirlas. **Es solo teoría y pruebas chicas: todavía no hay nada implementado.** Qué montar y en qué orden está en el [plan de IA](../plan-de-ia.md).
 
 ## El dibujo completo
 ```mermaid
@@ -63,7 +63,7 @@ Todos los documentos de `inmoov-cabeza`, `pendulo-pid` y `railab-servidor` suman
 | Una ficha (~210 tokens) | **11 s** (medido) | ~0,4 s (calculado con 580 tokens/s) |
 | Una ficha que ya había leído | **0,2 s** (medido) | — |
 
-La última fila decide el diseño: lo que está **siempre igual al principio** se lee una sola vez y queda guardado (caché de prefijo). Con pocos proyectos, conviene dejar todas las fichas fijas y no buscar nada.
+La última fila decide el diseño: lo que está **siempre igual al principio** se lee una sola vez y queda guardado (caché de prefijo). Dejar todas las fichas fijas sirve con pocas, pero se degrada al crecer, así que en el plan queda como punto de comparación.
 
 ## Lo que medimos (18 dic, `qwen3:1.7b`)
 ### Con el dato a la vista, acierta
@@ -98,31 +98,13 @@ Se partieron los documentos en 474 secciones y se buscó con BM25 (SQLite FTS5) 
 - **La práctica que nos sirve** es la que describe Karpathy (abril 2026): un modelo grande **compila una vez** las fuentes en páginas cortas y al día, en lugar de buscar en los originales en cada pregunta. Según él, un índice simple alcanza para unas 100 fuentes.
 - **No es la única:** también hay bases de datos, grafos y gestores documentales. Con tres o cuatro proyectos, serían más trabajo que beneficio.
 
-## Propuesta, en orden
-```mermaid
-flowchart TD
-  A["1 · Arreglar lo básico<br/>límites por código y botón «Nueva conversación»"] --> B["2 · Fichas fijas<br/>una por proyecto, sin búsqueda"]
-  B --> C["3 · Memoria corta<br/>últimos 3 turnos + resumen"]
-  C --> D["4 · Memoria por persona<br/>con consentimiento"]
-  B --> E{"¿Las fichas ya no caben<br/>o fallan las preguntas?"}
-  E -- "sí" --> G["5 · Buscar la ficha por palabras"]
-  G --> H{"¿Sigue fallando?"}
-  H -- "sí" --> J["6 · Sumar embeddings"]
-```
+## Propuesta
+*18 dic 2026: la primera propuesta (fichas fijas, sin búsqueda) se reemplazó por el [plan de IA](../plan-de-ia.md), que compara variantes en cada capa. Motivo: el contexto fijo no escala y satura a un modelo chico.*
 
-1. **Lo básico.** Terminar la conversación ya borra la memoria del servidor, pero la página deja el diálogo viejo en pantalla y no avisa. Falta limpiar la pantalla y un botón «Nueva conversación».
-2. **Fichas fijas.** Unas 150 palabras por proyecto: qué es, cómo funciona, quién lo hizo, resultados, fecha y fuente. Las redacta un modelo grande desde los documentos y las revisa una persona.
-3. **Memoria corta y compactación.** Guardar 3 turnos tal cual y resumir el resto **mientras nadie habla**: cada resumen cambia el texto y obliga a releer.
-4. **Memoria por persona.** Como dice el [ADR-0008](../decisiones/0008-identidad-y-privacidad.md): hechos cortos, solo de integrantes que consienten; lo de visitantes se borra al final del día.
-5. **Búsqueda por palabras** sobre las fichas, cuando no quepan todas.
-6. **Embeddings**, solo si las pruebas muestran que las palabras no bastan. Hay modelos chicos: EmbeddingGemma (300M) y Qwen3-Embedding (0,6B). **No se probó** su velocidad en nuestro servidor.
-
-Que el modelo busque solo, paso a paso, queda para cuando haya GPU y un modelo más grande: cada paso es otra lectura.
-
-**Antes de construir:** escribir 30 preguntas reales con su respuesta, incluidas 10 que el robot **no** debe saber. Sin esa lista no se puede decir si un cambio mejora algo.
+Lo básico sigue igual: terminar la conversación ya borra la memoria del servidor, pero la página deja el diálogo viejo en pantalla. Falta limpiarla y un botón «Nueva conversación».
 
 ## Trazas y privacidad
-Las trazas sirven para mejorar el robot, pero guardar lo que dice la gente es tratar datos personales. Propuesta: por defecto, solo datos técnicos (tiempos, ficha usada, versión). El texto se guarda únicamente en sesiones de prueba, con aviso y permiso. La Ley 21.719 tenía como fecha el 1 de diciembre de 2026 y hay un proyecto para postergarla (boletín 18623-07); **no se verificó** si se publicó la prórroga, así que se diseña como si rigiera.
+Las trazas sirven para mejorar el robot, pero guardar lo que dice la gente es tratar datos personales. Propuesta: por defecto, solo datos técnicos (tiempos, ficha usada, versión). El texto se guarda únicamente en sesiones de prueba, con aviso y permiso. La Ley 21.719 rige desde el 15 de octubre de 2027: la Ley 21.855, publicada el 23 de noviembre de 2026, la postergó ([Diario Constitucional](https://www.diarioconstitucional.cl/legislativo/publican-ley-que-posterga-la-entrada-en-vigor-de-la-normativa-sobre-proteccion-de-datos-personales)). Se diseña como si ya rigiera.
 
 ## Palabras
 - **Token:** pedazo de palabra; el modelo lee y escribe en tokens.

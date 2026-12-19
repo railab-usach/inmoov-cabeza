@@ -91,6 +91,7 @@ flowchart LR
 | [RNF-11](#rnf-11-aguanta-una-jornada) | Aguanta una jornada | Feria | Must | expositor | R |
 | [RNF-12](#rnf-12-seguro-para-el-público) | Seguro para el público | H2 | Must | visitante | + |
 | [RNF-13](#rnf-13-se-opera-sin-teclado) | Se opera sin teclado | Feria | Should | expositor | U |
+| [RNF-14](#rnf-14-la-cabeza-solo-se-controla-a-sí-misma) | La cabeza solo se controla a sí misma | siempre | Must | equipo | + |
 
 ## Lo que hace (funcionales)
 
@@ -254,6 +255,14 @@ flowchart LR
 - **Qué:** quien expone no tiene que saber programar.
 - **Se cumple cuando:** una persona del equipo que no la programó la monta, la enciende y la deja funcionando en menos de 15 min siguiendo solo la guía del kit de `docs/demo/`, sin teclado ni terminal. **(Val)**
 - **Viene de:** [cómo trabajamos](https://github.com/railab-usach/railab-servidor/blob/main/docs/metodologia.md), sección 6 (kits de demo). **Hito:** Feria.
+
+### RNF-14 La cabeza solo se controla a sí misma
+- **Qué:** por seguridad, la cabeza no mueve, enciende ni configura ningún otro proyecto del lab. Puede **contar** cómo funciona el péndulo, pero no controlarlo. Un modelo de lenguaje se equivoca y cualquiera puede hablarle, así que no se confía en lo que diga.
+- **Se cumple cuando:**
+  1. Los servicios de la cabeza solo pueden publicar en los temas MQTT `inmoov/…`, y el servidor de mensajes rechaza cualquier otro. Se prueba intentando publicar en un tema ajeno.
+  2. El texto del modelo nunca se ejecuta como orden: los gestos salen de una lista cerrada escrita en el código.
+  3. A 10 formas distintas de pedirle que controle otro equipo, responde que no puede en las 10.
+- **Viene de:** decisión de Camilo (18 dic 2026), después de que el robot dijo que controlaba el péndulo ([medición](estado-del-arte/conocimiento-y-memoria.md#por-qué-decía-que-controlaba-el-péndulo)). **Hito:** siempre.
 
 ## Cómo se cambia un requisito
 Un requisito no se cambia en silencio. Si un criterio es imposible o no tiene sentido, dilo en el issue de la tarea y quien coordina actualiza esta página en un PR, con la medición que lo justifica en la bitácora. Si el cambio altera una decisión, va un ADR nuevo.
