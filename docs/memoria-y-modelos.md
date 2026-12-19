@@ -65,8 +65,16 @@ En el servidor:
 
 El comparador revisa la memoria antes de cargar cada modelo y se salta el que dejaría menos de 4 GB libres.
 
-## Falla conocida
-**La primera frase después de encender se pierde o se corta** (4 de 4 veces). La primera conversación demora unos 4 s en estar lista, porque recién ahí carga los detectores de voz. Mientras se arregla: después de encender, aprieta «Hablar con el robot» y espera 5 segundos antes de la primera frase (**no verificado**).
+## Falla resuelta: la primera frase se perdía (19 dic 2026)
+El programa que pasa la voz a texto **se cargaba dos veces**: una al encender y otra en la primera conversación. Mientras cargaba la segunda copia, el robot no oía.
+
+| Primera conversación después de encender | Antes | Ahora |
+|---|---|---|
+| Demora en estar lista | 3,4 s | 0,7 s |
+| Si le hablas apenas se conecta | Perdía la frase (2 de 2) | La entiende (2 de 2) |
+| Memoria de la voz | 1,7 GB | 1,0 GB |
+
+Medido en `hp-node-01` con una voz de computador, en una copia del servicio recién encendida. La tabla de memoria de más arriba es de antes del arreglo. La página ahora dice «preparando…» y cambia a «habla cuando quieras» cuando el robot de verdad está listo.
 
 ## Palabras
 - **Token:** un pedazo de palabra. El modelo escribe de a uno.

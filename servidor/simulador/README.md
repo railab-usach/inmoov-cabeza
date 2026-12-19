@@ -48,7 +48,7 @@ flowchart LR
 ¿Por qué el túnel? El navegador solo deja usar la cámara y el micrófono en páginas `https://` o en `localhost`. Para entrar sin SSH hay dos caminos, los dos con decisión pendiente (ADR-0013): HTTPS del lab con `tailscale serve`, o marcar la dirección como segura en Chrome (`chrome://flags/#unsafely-treat-insecure-origin-as-secure`), solo en tu navegador.
 
 ## Probar sin micrófono
-Conectado a la red del lab (Tailscale), sin túnel ni permisos de cámara:
+Conectado a la red del lab (Tailscale), sin túnel ni permisos de cámara. Si no te abre el nombre corto, usa el completo que muestra Tailscale; con el túnel abierto, las mismas páginas están en `http://localhost:8092/equipo/`.
 
 | Página | Para qué |
 |---|---|

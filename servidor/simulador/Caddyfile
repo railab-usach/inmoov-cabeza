@@ -5,19 +5,9 @@
 	auto_https off
 }
 
-:{$SIM_PUERTO:8092} {
-	# 127.0.0.1: se entra por el túnel SSH o por `tailscale serve` (HTTPS). Ver el README.
-	bind {$SIM_BIND:127.0.0.1}
-
-	# cámara y boca → borde (el programa de la Pi)
-	handle /ws/vision {
-		reverse_proxy 127.0.0.1:{$BORDE_PUERTO:8094}
-	}
-	# micrófono y parlante → servicio de voz
-	handle /ws/voz {
-		reverse_proxy 127.0.0.1:{$VOZ_PUERTO:8093}
-	}
-	# visor 3D del gemelo (Lichtblick) y su puente ROS (foxglove_bridge), servidos bajo este mismo origen
+# Lo que usan las dos puertas: el visor 3D del gemelo (Lichtblick) con su puente ROS (foxglove_bridge), y las páginas del
+# equipo (probar escribiendo y la pantalla para la tele). Todo sale del mismo origen que la página.
+(comun) {
 	redir /visor /visor/
 	handle_path /visor/* {
 		reverse_proxy {$GEMELO_IP}:{$VISOR_PUERTO:8090}
@@ -25,16 +15,6 @@
 	handle /puente {
 		reverse_proxy {$GEMELO_IP}:{$PUENTE_PUERTO:8765}
 	}
-	# la página
-	handle {
-		root * /srv
-		file_server
-	}
-}
-
-:{$EQUIPO_PUERTO:8095} {
-	bind {$EQUIPO_BIND}
-
 	@probar {
 		method POST
 		path /probar
@@ -51,13 +31,32 @@
 	handle /ws/pantalla {
 		reverse_proxy 127.0.0.1:{$VOZ_PUERTO:8093}
 	}
-	redir /visor /visor/
-	handle_path /visor/* {
-		reverse_proxy {$GEMELO_IP}:{$VISOR_PUERTO:8090}
+}
+
+:{$SIM_PUERTO:8092} {
+	# 127.0.0.1: se entra por el túnel SSH o por `tailscale serve` (HTTPS). Ver el README.
+	bind {$SIM_BIND:127.0.0.1}
+	import comun
+
+	# cámara y boca → borde (el programa de la Pi)
+	handle /ws/vision {
+		reverse_proxy 127.0.0.1:{$BORDE_PUERTO:8094}
 	}
-	handle /puente {
-		reverse_proxy {$GEMELO_IP}:{$PUENTE_PUERTO:8765}
+	# micrófono y parlante → servicio de voz
+	handle /ws/voz {
+		reverse_proxy 127.0.0.1:{$VOZ_PUERTO:8093}
 	}
+	# la página; las del equipo quedan en /equipo/
+	handle {
+		root * /srv
+		file_server
+	}
+}
+
+:{$EQUIPO_PUERTO:8095} {
+	bind {$EQUIPO_BIND}
+	import comun
+
 	handle {
 		root * /srv/equipo
 		file_server

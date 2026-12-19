@@ -84,7 +84,7 @@
     $("#ruta").textContent = $("#latencia").textContent = "";
     ws = new WebSocket(`${WS}?modo=${$("#con-modelo").checked ? "completo" : "solo_libro"}`);
     ws.binaryType = "arraybuffer";
-    ws.onopen = () => sim.marcar("#con-voz", true, "conectada: habla cuando quieras");
+    ws.onopen = () => sim.marcar("#con-voz", true, "preparando…"); // «habla cuando quieras» lo avisa el servidor (atencion)
     ws.onmessage = (e) => (typeof e.data === "string" ? evento(JSON.parse(e.data)) : reproducir(e.data));
     const este = ws;
     ws.onclose = (e) => {

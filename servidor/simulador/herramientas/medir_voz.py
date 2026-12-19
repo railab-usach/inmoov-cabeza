@@ -95,7 +95,9 @@ async def main() -> None:
                     eventos.put_nowait(json.loads(m))
 
         tareas = [asyncio.create_task(microfono()), asyncio.create_task(oido())]
-        await asyncio.sleep(1.5)
+        async with asyncio.timeout(30):  # como la página: se habla cuando el robot avisa que está listo
+            while (await eventos.get()).get("estado") != "atencion":
+                pass
         filas, distintas, charla = [], 0, Charla()
         for texto, audio in zip(preguntas, audios, strict=True):
             while not eventos.empty():

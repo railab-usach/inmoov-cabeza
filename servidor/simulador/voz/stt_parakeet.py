@@ -24,6 +24,7 @@ from pipecat.transcriptions.language import Language
 from pipecat.utils.time import time_now_iso8601
 
 HZ = 16000
+HILOS = 4
 
 
 def es_latino(texto: str) -> bool:
@@ -32,14 +33,18 @@ def es_latino(texto: str) -> bool:
 
 
 @functools.cache
-def cargar(carpeta: Path, hilos: int = 4) -> sherpa_onnx.OfflineRecognizer:
-    """Se carga una sola vez (640 MB, ~2,4 s) y la comparten todas las conversaciones."""
+def cargar(carpeta: Path) -> sherpa_onnx.OfflineRecognizer:
+    """Se carga una sola vez (640 MB, ~2,4 s) y la comparten todas las conversaciones.
+
+    Un solo argumento, a propósito: para functools.cache, `cargar(c)` y `cargar(c, 4)` son llamadas distintas. Con los
+    hilos como segundo argumento se cargaba otra copia en la primera conversación, y se perdía la primera frase.
+    """
     return sherpa_onnx.OfflineRecognizer.from_transducer(
         encoder=str(carpeta / "encoder.int8.onnx"),
         decoder=str(carpeta / "decoder.int8.onnx"),
         joiner=str(carpeta / "joiner.int8.onnx"),
         tokens=str(carpeta / "tokens.txt"),
-        num_threads=hilos,
+        num_threads=HILOS,
         model_type="nemo_transducer",
     )
 
@@ -53,14 +58,14 @@ class ParakeetSTTService(SegmentedSTTService):
     def segment_sample_rate(self) -> int:
         return HZ
 
-    def __init__(self, *, carpeta: Path, hilos: int = 4, **kwargs) -> None:
+    def __init__(self, *, carpeta: Path, **kwargs) -> None:
         # SegmentedSTTService marca como final el texto de cada tramo, así que el turno se cierra apenas llega; este
         # tiempo es solo la red de seguridad si no llega. Medido el 18 dic en el simulador: el texto llega 1,5–1,7 s
         # después de que la persona calla (0,3 s del VAD más 1,2–1,4 s de Parakeet).
         kwargs.setdefault("ttfs_p99_latency", 2.0)
         kwargs.setdefault("settings", STTSettings(model="parakeet-tdt-0.6b-v3-int8", language="es"))
         super().__init__(**kwargs)
-        self._rec = cargar(carpeta, hilos)
+        self._rec = cargar(carpeta)
 
     def can_generate_metrics(self) -> bool:
         return True

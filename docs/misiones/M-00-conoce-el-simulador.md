@@ -46,7 +46,7 @@ El navegador solo presta el micrófono y la cámara a páginas `https://` o de t
    Si conectó, **no muestra nada**. Deja esa ventana abierta.
 3. Abre `http://localhost:8092` en Chrome. Arriba debe decir «Borde: conectado».
 4. Aprieta **Encender cámara**, muévete hacia los lados y mira cómo te sigue el gemelo.
-5. Aprieta **Hablar con el robot**, permite el micrófono, **espera 5 segundos** y pregúntale algo. Si hablas antes, puede perder el comienzo de la frase.
+5. Aprieta **Hablar con el robot**, permite el micrófono, espera a que diga **«habla cuando quieras»** y pregúntale algo.
 6. Aprieta **Nueva conversación**: borra lo conversado y parte de cero.
 7. Al terminar, cierra la página y corta el túnel con `Ctrl + C`.
 
@@ -78,6 +78,7 @@ Viste una respuesta del robot con su ficha, viste el gemelo en 3D y puedes expli
 | «El robot no respondió» | Puede estar apagado: avisa en el issue. Con cuenta, [M-11](M-11-encender-y-apagar.md) explica cómo encenderlo |
 | `Permission denied` al abrir el túnel | Falta tu cuenta o tu llave: [S-02](https://github.com/railab-usach/railab-servidor/issues/2) |
 | `Address already in use` | Ya hay un túnel abierto en otra ventana: usa ese o ciérralo |
+| La parte A no abre, pero el túnel sí | Con el túnel abierto, las mismas páginas están en `http://localhost:8092/equipo/` |
 | `localhost:8092` no abre | La ventana del túnel se cerró: repite el paso 2 de la parte C |
 
 ## Entrega

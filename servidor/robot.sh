@@ -63,6 +63,7 @@ actualizar() { # baja lo último del repo, reconstruye lo que cambió y publica 
   sudo -u "$(stat -c %U "$REPO/.git")" git -C "$REPO" pull --ff-only
   dc gemelo up -d --build
   dc simulador up -d --build
+  dc simulador up -d --force-recreate --no-deps web  # el Caddyfile se lee solo al partir
   sudo rm -f "$APAGADO"
   esperar_voz
   publicar
