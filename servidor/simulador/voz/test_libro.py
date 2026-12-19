@@ -57,6 +57,28 @@ def test_ninguna_respuesta_dice_que_controla_otra_cosa(libro):
         assert d.tipo == "limite" and "no lo controlo" in d.oraciones[0]
 
 
+def test_frases_recolectadas(libro, tmp_path):
+    carpeta = tmp_path / "recolectadas"
+    carpeta.mkdir()
+    (carpeta / "control-a.txt").write_text("# comentario\nMueve el péndulo\n\n¿Qué es el péndulo?\n")
+    (carpeta / "preguntas-patio.txt").write_text("¿Qué es el péndulo?\n")
+    informe = examen.recolectadas(libro, tmp_path)
+    assert "control-a.txt: 1 de 2 como corresponde" in informe and "preguntas-patio.txt: 1 de 1 con ficha" in informe
+    assert "Mueve el péndulo" not in informe  # lo que salió bien no hace ruido
+    (carpeta / "otra.txt").write_text("hola")
+    with pytest.raises(ValueError, match="otra.txt"):
+        examen.recolectadas(libro, tmp_path)
+
+
+def test_las_frases_del_repo_se_pueden_leer(libro):
+    assert examen.recolectadas(libro, EVALUACION)
+
+
+@pytest.mark.parametrize(("oido", "tipo"), [("Olha.", "ficha"), ("Apara la luz.", "limite")])
+def test_lo_que_el_oido_confunde(libro, oido, tipo):
+    assert libro.decidir(oido, Charla()).tipo == tipo
+
+
 # ---- la charla
 def test_sin_modelo_nunca_lo_pide(libro):
     assert libro.decidir("¿Quién ganó el mundial?", Charla()).tipo == "no_se"

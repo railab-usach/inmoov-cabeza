@@ -35,10 +35,15 @@ NUMEROS = "cero un dos tres cuatro cinco seis siete ocho nueve diez".split()
 
 
 # ---------------------------------------------------------------------------- texto
+# Lo que Parakeet escribe cuando oye mal una palabra corta, medido en el servidor (18 dic, voz sintética).
+_OIDO = {"olha": "hola", "apara": "apaga"}
+
+
 def normalizar(texto: str) -> str:
     """Minúsculas, sin tildes ni signos: «¿Qué es el PÉNDULO?» → «que es el pendulo»."""
     t = "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
-    return " ".join(re.findall(r"[a-z0-9]+", t))
+    t = " ".join(re.findall(r"[a-z0-9]+", t))
+    return " ".join(_OIDO.get(p, p) for p in t.split())
 
 
 _VACIAS = frozenset(

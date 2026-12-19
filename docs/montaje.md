@@ -84,7 +84,7 @@ flowchart LR
 - **Un archivo por ficha,** en `contenido/fichas/<proyecto>/`. El formato se revisa solo.
 - **Cada libro publicado es una carpeta nueva** que no se edita. Publicar es apuntar a la nueva; volver atrás, a la anterior.
 - **Quien no programa** usa un formulario de GitHub. Es público: nada de frases de visitantes.
-- **Las 100 preguntas reservadas del examen no van en el repo,** para no ajustar las fichas a ellas.
+- **Las frases que junta el equipo van en [`evaluacion/recolectadas/`](../evaluacion/recolectadas/README.md).** Vale el primer resultado, antes de ajustar nada con ellas.
 
 ## Dónde corre cada cosa
 **Docker Compose en cada servidor.** Es lo que ya usamos y basta.

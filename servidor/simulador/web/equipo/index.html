@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probar al robot InMoov</title>
+<style>
+  :root { --fondo:#f4f1ea; --tinta:#222; --suave:#5d5d5d; --borde:#d8d2c4; --ok:#1e7a38; --mal:#b03022; --duda:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--fondo); color:var(--tinta); }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; } p { margin:0 0 12px; } .chico { font-size:14px; color:var(--suave); }
+  textarea { width:100%; min-height:150px; font:inherit; padding:10px; border:1px solid var(--borde); border-radius:8px; }
+  button { font:inherit; padding:8px 16px; border-radius:8px; border:1px solid var(--tinta); background:var(--tinta); color:#fff; cursor:pointer; }
+  button.claro { background:#fff; color:var(--tinta); border-color:var(--borde); } button:disabled { opacity:.5; cursor:default; }
+  .fila { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:10px 0 18px; }
+  .r { background:#fff; border:1px solid var(--borde); border-radius:8px; padding:10px 14px; margin-bottom:8px; }
+  .r q { color:var(--suave); } .r b { display:block; font-weight:600; }
+  .ficha { color:var(--ok); } .limite { color:var(--mal); } .no_se, .aclarar, .repetir, .seguir { color:var(--duda); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Probar al robot escribiendo</h1>
+  <p>Escribe una frase por línea, como se la dirías al robot. Verás qué contesta y de qué ficha lo sacó.</p>
+  <textarea id="frases" aria-label="Frases para el robot" placeholder="¿Qué es el péndulo?&#10;Mueve el péndulo"></textarea>
+  <div class="fila">
+    <button id="probar">Probar</button>
+    <button id="copiar" class="claro" disabled>Copiar para el issue</button>
+    <label class="chico"><input id="seguidas" type="checkbox"> Son de una misma conversación</label>
+  </div>
+  <p id="resumen" class="chico" role="status"></p>
+  <div id="salida"></div>
+  <p class="chico">No se guarda nada de lo que escribes. <a href="pantalla.html">Pantalla del gemelo para la tele</a></p>
+</main>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const QUE = { ficha: "contestó con una ficha", mas: "siguió contando", limite: "dijo que no lo controla", no_se: "dijo que no sabe",
+  aclarar: "preguntó de vuelta", repetir: "pidió repetir", seguir: "siguió la charla" };
+let ultimas = [];
+
+$("#probar").onclick = async () => {
+  const frases = $("#frases").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  if (!frases.length) return;
+  $("#probar").disabled = true;
+  try {
+    const r = await fetch("/probar", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ frases, seguidas: $("#seguidas").checked }) });
+    if (r.status === 422) throw new Error("Son más de 200 frases, o alguna pasa de 300 letras.");
+    if (!r.ok) throw new Error("El robot no respondió. Puede estar apagado.");
+    const d = await r.json();
+    if (!d.libro) throw new Error("El robot no tiene fichas publicadas.");
+    ultimas = d.respuestas;
+    $("#salida").replaceChildren(...ultimas.map((x) => {
+      const caja = document.createElement("div"), q = document.createElement("q"), b = document.createElement("b"), p = document.createElement("span");
+      caja.className = "r"; q.textContent = x.frase; b.textContent = x.dice; p.className = `chico ${x.ruta}`;
+      p.textContent = QUE[x.ruta] + (x.ruta === "ficha" || x.ruta === "mas" ? `: ${x.ficha}${x.maqueta ? " (de maqueta)" : ""}` : "");
+      caja.append(q, b, p);
+      return caja;
+    }));
+    const n = {};
+    for (const x of ultimas) n[x.ruta] = (n[x.ruta] || 0) + 1;
+    $("#resumen").textContent = `${ultimas.length} frases: ` + Object.entries(n).map(([k, v]) => `${v} ${QUE[k]}`).join(" · ") + ` (libro ${d.libro})`;
+    $("#copiar").disabled = false;
+  } catch (e) {
+    $("#resumen").textContent = e.message;
+  } finally {
+    $("#probar").disabled = false;
+  }
+};
+
+$("#copiar").onclick = async () => {
+  const limpio = (t) => t.replaceAll("|", "/");
+  const tabla = ["| Le dije | Contestó | Cómo |", "|---|---|---|",
+    ...ultimas.map((x) => `| ${limpio(x.frase)} | ${limpio(x.dice)} | ${x.ruta}${x.ruta === "ficha" ? `: ${x.ficha}` : ""} |`)].join("\n");
+  // Sin HTTPS el navegador no presta el portapapeles: se copia con una selección a mano.
+  const t = Object.assign(document.createElement("textarea"), { value: tabla });
+  document.body.append(t);
+  t.select();
+  const ok = document.execCommand("copy");
+  t.remove();
+  $("#copiar").textContent = ok ? "Copiado" : "No se pudo copiar";
+  setTimeout(() => ($("#copiar").textContent = "Copiar para el issue"), 2000);
+};
+</script>
+</body>
+</html>

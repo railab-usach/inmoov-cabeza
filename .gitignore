@@ -12,3 +12,6 @@ __pycache__/
 
 # Expresiones que guarda el editor del gemelo en el servidor: no se versionan para que git pull no choque
 config/expresiones.yaml
+
+# La marca que deja «robot.sh apagar» para que no se encienda solo al reiniciar el servidor
+servidor/.apagado

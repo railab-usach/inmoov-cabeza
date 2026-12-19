@@ -36,8 +36,20 @@ Tienes cerca de 80 preguntas, y en las hojas no hay ningún nombre.
 | La persona se queda en blanco | Espera. Si no sale nada, deja la línea vacía |
 | No juntas 20 personas | Con 15 ya sirve: anótalo en el issue |
 
+## Cómo se sube (desde el navegador)
+1. Abre la carpeta [`evaluacion/recolectadas`](https://github.com/railab-usach/inmoov-cabeza/tree/ingeso-y-gemelo/evaluacion/recolectadas) en GitHub.
+2. **Add file → Create new file**, con el nombre `preguntas-<lugar>.txt` (por ejemplo, `preguntas-patio-eime.txt`).
+3. Pega las frases, **una por línea**, sin numerarlas.
+4. **Commit changes… → Create a new branch** y después **Create pull request**. Comprueba que arriba diga *base: `ingeso-y-gemelo`*.
+5. Pega el enlace del pull request en el issue.
+
+GitHub las prueba solo y muestra qué contestaría el robot: en el pull request, **Checks → Examen del libro de respuestas → Summary**.
+
+**¿No te resulta?** Pega las frases en un comentario del issue, una por línea, y otra persona las sube.
+
 ## Entrega
-- Una foto de cada hoja, **por mensaje a quien coordina la misión**. No se suben al repo ni al issue: parte de estas preguntas se guarda para el examen final.
-- En el issue, solo cuántas personas y cuántas preguntas juntaste.
+- El archivo con las preguntas, escritas tal cual. **No subas fotos de las hojas:** podría aparecer un nombre.
+- En el issue, cuántas personas respondieron y cuántas eran del lab.
+- Las hojas de papel se botan cuando el archivo esté aceptado.
 
 Up: [misiones](README.md)

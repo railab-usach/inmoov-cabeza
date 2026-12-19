@@ -9,9 +9,13 @@ name: inmoov-simulador
 
 services:
   # El programa de la Pi, el mismo código, corriendo en el servidor: recibe la cámara y la boca del navegador.
+  # mem_limit: si un programa se descontrola, se reinicia él solo y no ahoga al servidor. cpu_shares: quién va primero
+  # cuando el procesador no alcanza (1024 es lo normal). Lo medido está en docs/memoria-y-modelos.md.
   borde:
     build: ../../borde
     restart: unless-stopped
+    mem_limit: 512m
+    cpu_shares: 1536
     network_mode: host
     environment:
       MQTT_HOST: "${GEMELO_IP:?Falta GEMELO_IP (copia .env.ejemplo a .env)}"
@@ -28,6 +32,8 @@ services:
   voz:
     build: ./voz
     restart: unless-stopped
+    mem_limit: 4g
+    cpu_shares: 2048
     network_mode: host
     environment:
       MQTT_HOST: "${GEMELO_IP:?Falta GEMELO_IP (copia .env.ejemplo a .env)}"
@@ -57,6 +63,7 @@ services:
   web:
     image: caddy:2.11.9-alpine
     restart: unless-stopped
+    mem_limit: 256m
     network_mode: host
     depends_on: [borde, voz]
     environment:
@@ -67,6 +74,8 @@ services:
       VOZ_PUERTO: ${VOZ_PUERTO:-8093}
       VISOR_PUERTO: ${VISOR_PUERTO:-8090}
       PUENTE_PUERTO: ${PUENTE_PUERTO:-8765}
+      EQUIPO_BIND: ${EQUIPO_BIND:-${GEMELO_IP}}
+      EQUIPO_PUERTO: ${EQUIPO_PUERTO:-8095}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./web:/srv:ro

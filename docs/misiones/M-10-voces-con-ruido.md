@@ -33,6 +33,7 @@ Solo mayores de 18, con consentimiento firmado y fecha de borrado. Los audios **
 Hay 4 versiones de cada frase por persona y micrófono, y se escuchan completas.
 
 ## Entrega
-Los audios, en la carpeta privada que indique quien coordina. En el issue, solo cuántas personas y qué micrófonos.
+- **Los audios, en el servidor, nunca en el repo** (que es público): `scp *.wav <tu-usuario>@hp-node-01:/srv/inmoov-lab/voces/`. Quien administra el servidor crea antes la carpeta, con permiso solo para el equipo.
+- En el issue, cuántas personas, qué micrófonos y la fecha en que se borran los audios.
 
 Up: [misiones](README.md)

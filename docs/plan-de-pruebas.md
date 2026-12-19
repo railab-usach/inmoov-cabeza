@@ -29,12 +29,12 @@ flowchart LR
 | **X7** | ¿Arranca sin internet? | Servidor junto a la cabeza, sin red y tras un corte de luz; y en el lab, por Tailscale | Tres veces seguidas sin tocar nada |
 | **X8** | ¿Qué espera aguanta la gente? | Una persona elige las respuestas a escondidas («mago de Oz»), con demoras de 2, 5 y 8 s | Problemas que se ven con 8 personas; no demuestra preferencias |
 
-**Cierre:** el robot mínimo (sin modelo) contra el recomendado, una sola vez, con las preguntas reservadas. Si el modelo no mejora, no se usa.
+**Cierre:** el robot mínimo (sin modelo) contra el recomendado, una sola vez, con frases nuevas, que nadie haya usado para ajustar. Si el modelo no mejora, no se usa.
 
 **Se puede partir hoy, sin hardware ni código:** X1. X2 necesita micrófonos; X7 y X8, la cabeza o el simulador.
 
 ## El examen
-150 preguntas: **50 para ajustar y 100 guardadas** hasta el cierre, separadas por tema. Ninguna puede ser de las que están escritas en las fichas.
+Las frases que junta el equipo van en [`evaluacion/recolectadas/`](../evaluacion/recolectadas/README.md), a la vista de todos. **Vale el primer resultado de cada archivo,** antes de arreglar nada. Después esas frases se usan para mejorar, y para volver a medir se juntan otras. Ninguna puede estar escrita en las fichas.
 
 - **Deben ser reales.** En una universidad, las preguntas de estudiantes tenían 6,8 palabras y las inventadas por un modelo, 15,7. Con las inventadas, el sistema parecía mejor de lo que era.
 - **Cada pregunta trae** los datos que debe decir, los que no debe decir y si tenía que callar. Se corrige con pasa o no pasa.

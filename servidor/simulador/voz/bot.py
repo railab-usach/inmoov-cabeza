@@ -31,13 +31,14 @@ import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
 import aiohttp
 import paho.mqtt.client as mqtt
 import uvicorn
-from fastapi import FastAPI, WebSocket
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
-from libro import NO_SE_OYO, Decision
+from libro import NO_SE_OYO, Charla, Decision
 from limpieza import RESPALDO, es_eco, primera_frase, sin_simbolos
 from loguru import logger
 from pipecat.audio.turn.smart_turn.base_smart_turn import SmartTurnParams
@@ -85,6 +86,7 @@ from pipecat.turns.empty_user_turn import EmptyUserTurnConfig
 from pipecat.turns.user_stop.turn_analyzer_user_turn_stop_strategy import TurnAnalyzerUserTurnStopStrategy
 from pipecat.turns.user_turn_strategies import UserTurnStrategies
 from pipecat.workers.runner import WorkerRunner
+from pydantic import BaseModel, Field, StringConstraints
 from publicar_libro import LIBROS, leer_publicado
 from registro import Turno, guardar
 from responder import LibroDeRespuestas, PiperConGrabaciones
@@ -168,6 +170,30 @@ class SerializadorPCM(FrameSerializer):
         return []  # el navegador no manda texto por ahora
 
 
+# ---------------------------------------------------------------------------- pantalla para el público
+class Pantallas:
+    """Las teles que muestran el gemelo (web/equipo/pantalla.html). Solo miran: no oyen ni cortan la conversación.
+
+    Reciben el estado y lo que dice el robot, nunca lo que dijo la persona: en una feria lo vería todo el mundo.
+    """
+
+    def __init__(self) -> None:
+        self.abiertas: set[WebSocket] = set()
+        self.estado = "reposo"
+
+    async def mandar(self, mensaje: dict) -> None:
+        if mensaje["tipo"] == "estado":
+            self.estado = mensaje["estado"]
+        for ws in list(self.abiertas):
+            try:
+                await asyncio.wait_for(ws.send_json(mensaje), 0.5)
+            except Exception:  # se cerró o no responde: una tele lenta no puede atrasar al robot
+                self.abiertas.discard(ws)
+
+
+PANTALLAS = Pantallas()
+
+
 # ---------------------------------------------------------------------------- estados de la conversación
 class Estados(BaseObserver):
     """Mira los frames que pasan y avisa al navegador y a MQTT: escuchando, pensando, hablando, textos y latencia.
@@ -199,10 +225,17 @@ class Estados(BaseObserver):
         self._callo_en: float | None = None  # hora (time.time) en que la persona dejó de hablar
         self._timer: asyncio.Task | None = None
         self._robot: list[str] = []
+        self._envios: set[asyncio.Task] = set()
 
     async def _avisar(self, mensaje: dict) -> None:
         if self.task is not None:
             await self.task.queue_frames([OutputTransportMessageUrgentFrame(message=mensaje)])
+
+    def _a_pantallas(self, mensaje: dict) -> None:
+        if PANTALLAS.abiertas or mensaje["tipo"] == "estado":
+            tarea = asyncio.create_task(PANTALLAS.mandar(mensaje))  # aparte: la voz no espera a la tele
+            self._envios.add(tarea)
+            tarea.add_done_callback(self._envios.discard)
 
     async def estado(self, estado: str) -> None:
         if estado == self._estado:
@@ -210,6 +243,7 @@ class Estados(BaseObserver):
         self._estado = estado
         MQTT.publicar("inmoov/estado", {"estado": estado}, retener=True)
         await self._avisar({"tipo": "estado", "estado": estado})
+        self._a_pantallas({"tipo": "estado", "estado": estado})
 
     async def _pensando(self, espera: float) -> None:
         await asyncio.sleep(espera)
@@ -285,6 +319,7 @@ class Estados(BaseObserver):
             await self._avisar({"tipo": "texto", "quien": "persona", "texto": texto})
         elif isinstance(f, TTSTextFrame):
             self._robot.append(f.text)
+            self._a_pantallas({"tipo": "dice", "texto": f.text})
         elif isinstance(f, BotStartedSpeakingFrame):
             self._parar_timer()
             MQTT.publicar("inmoov/expresion", {"nombre": self.expresion, "intensidad": 1.0, "ms": 400})
@@ -522,7 +557,8 @@ async def conversar(ws: WebSocket, modo: str) -> None:
 async def vida(_app: FastAPI) -> AsyncIterator[None]:
     if STT_MOTOR != "moonshine":
         await asyncio.to_thread(cargar, PARAKEET)  # al encender, no en la primera conversación
-    refresco = asyncio.create_task(mantener_llm()) if LLM_MANTENER else None
+    usa_llm = MODO == "completo" or not MODO_FIJO  # en feria con solo_libro no se carga: son casi 2 GB de RAM
+    refresco = asyncio.create_task(mantener_llm()) if LLM_MANTENER and usa_llm else None
     yield
     if refresco is not None:
         refresco.cancel()
@@ -551,6 +587,48 @@ async def salud() -> JSONResponse:
     return JSONResponse({"estado": estado, **piezas}, status_code=200 if responde else 503)
 
 
+class Frases(BaseModel):
+    frases: list[Annotated[str, StringConstraints(max_length=300)]] = Field(max_length=200)
+    seguidas: bool = False  # True: es una sola charla, y «¿y cómo funciona?» se entiende por la frase anterior
+
+
+@app.post("/probar")
+async def probar(pedido: Frases) -> dict:
+    """Qué contestaría el robot si le dijeran esto, sin voz (web/equipo/). No se guarda nada."""
+    publicado = await asyncio.to_thread(leer_publicado, LIBROS)
+    if publicado is None:
+        return {"libro": None, "respuestas": []}
+    libro, charla, salida = publicado.libro, Charla(), []
+    for frase in pedido.frases:
+        d = libro.decidir(frase, charla if pedido.seguidas else Charla())
+        ficha = libro.fichas.get(d.ficha) if d.ficha else None
+        salida.append(
+            {
+                "frase": frase,
+                "ruta": d.tipo,
+                "ficha": d.ficha,
+                "puntaje": round(d.puntaje, 2),
+                "dice": " ".join(d.oraciones),
+                "maqueta": bool(ficha and ficha.estado == "maqueta" and d.tipo in ("ficha", "mas")),
+            }
+        )
+    return {"libro": libro.version, "respuestas": salida}
+
+
+@app.websocket("/ws/pantalla")
+async def ws_pantalla(ws: WebSocket) -> None:
+    await ws.accept()
+    await ws.send_json({"tipo": "estado", "estado": PANTALLAS.estado})
+    PANTALLAS.abiertas.add(ws)
+    try:
+        while True:
+            await ws.receive_text()  # no manda nada: sirve para saber cuándo se fue
+    except WebSocketDisconnect:
+        pass
+    finally:
+        PANTALLAS.abiertas.discard(ws)
+
+
 @app.websocket("/ws/voz")
 async def ws_voz(ws: WebSocket) -> None:
     await ws.accept()
@@ -563,6 +641,7 @@ async def ws_voz(ws: WebSocket) -> None:
         pedido = ws.query_params.get("modo")
         await conversar(ws, MODO if MODO_FIJO or pedido not in ("solo_libro", "completo") else pedido)
     finally:
+        await PANTALLAS.mandar({"tipo": "estado", "estado": "reposo"})
         logger.info("Conversación terminada")
 
 

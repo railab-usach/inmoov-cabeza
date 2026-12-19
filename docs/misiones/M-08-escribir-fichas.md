@@ -34,6 +34,10 @@ La revisión automática queda en verde. Si queda en rojo, el mensaje dice qué 
 | Una pregunta del examen pasó a responderse mal | Tu ficha se parece a otra: cambia las preguntas, no el examen |
 
 ## Entrega
-Un pull request con las fichas. Si no usas git, escribe el texto en el issue y otra persona lo sube.
+Un pull request con las fichas, hacia la rama `ingeso-y-gemelo`. Desde el navegador: abre la ficha en GitHub, aprieta el lápiz, corrige y elige **Commit changes… → Create a new branch → Create pull request**. Pega el enlace en el issue.
+
+Si no te resulta, escribe en un comentario del issue la pregunta, la respuesta y la fuente, y otra persona la sube.
+
+**Para oírla en el robot,** cuando el pull request esté aceptado: `bash /srv/inmoov-cabeza/servidor/robot.sh actualizar` en el servidor, y después se prueba en `http://hp-node-01:8095`.
 
 Up: [misiones](README.md)

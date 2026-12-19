@@ -1,4 +1,5 @@
-# Una sola puerta, en 127.0.0.1, para todo lo que usa la página del simulador.
+# Dos puertas. La del simulador (cámara y micrófono), en 127.0.0.1; y la del equipo (probar escribiendo y la pantalla
+# para la tele), en la red del lab: no usa cámara ni micrófono, así que no necesita túnel ni HTTPS.
 {
 	admin off
 	auto_https off
@@ -27,6 +28,38 @@
 	# la página
 	handle {
 		root * /srv
+		file_server
+	}
+}
+
+:{$EQUIPO_PUERTO:8095} {
+	bind {$EQUIPO_BIND}
+
+	@probar {
+		method POST
+		path /probar
+	}
+	handle @probar {
+		request_body {
+			max_size 100KB
+		}
+		reverse_proxy 127.0.0.1:{$VOZ_PUERTO:8093}
+	}
+	handle /salud {
+		reverse_proxy 127.0.0.1:{$VOZ_PUERTO:8093}
+	}
+	handle /ws/pantalla {
+		reverse_proxy 127.0.0.1:{$VOZ_PUERTO:8093}
+	}
+	redir /visor /visor/
+	handle_path /visor/* {
+		reverse_proxy {$GEMELO_IP}:{$VISOR_PUERTO:8090}
+	}
+	handle /puente {
+		reverse_proxy {$GEMELO_IP}:{$PUENTE_PUERTO:8765}
+	}
+	handle {
+		root * /srv/equipo
 		file_server
 	}
 }

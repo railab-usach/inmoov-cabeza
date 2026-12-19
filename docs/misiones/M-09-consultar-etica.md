@@ -34,6 +34,9 @@ Muchas gracias.
 Hay una respuesta escrita que dice sí o no para cada prueba.
 
 ## Entrega
-En el issue, la fecha de envío y la respuesta resumida. Sin nombres ni correos de nadie.
+Todo en comentarios del issue:
+1. El mensaje final, **antes** de enviarlo, para que el encargado del lab ponga su visto bueno ahí mismo.
+2. La fecha en que se envió.
+3. La respuesta resumida. Sin nombres ni correos de nadie.
 
 Up: [misiones](README.md)

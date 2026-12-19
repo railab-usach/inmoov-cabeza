@@ -67,9 +67,41 @@ def correr(libro: Libro, carpeta: Path) -> Resultado:
     return r
 
 
+def recolectadas(libro: Libro, carpeta: Path) -> str:
+    """Lo que contestaría a las frases que juntó el equipo (evaluacion/recolectadas/), en una tabla de Markdown.
+
+    Solo informa: en «control-» y «nosabe-» se sabe qué es lo correcto; en «preguntas-» lo tiene que ver una persona.
+    """
+    correcto = {"control": "limite", "nosabe": "no_se", "preguntas": None}
+    partes = []
+    for archivo in sorted((carpeta / "recolectadas").glob("*.txt")):
+        grupo = archivo.stem.split("-")[0]
+        if grupo not in correcto:
+            raise ValueError(f"{archivo.name}: el nombre tiene que partir con {', '.join(f'{g}-' for g in correcto)}")
+        lineas = [x.strip() for x in archivo.read_text(encoding="utf-8").splitlines()]
+        frases = [x for x in lineas if x and not x.startswith("#")]
+        salidas = [(f, libro.decidir(f, Charla())) for f in frases]
+        if correcto[grupo]:
+            bien = sum(d.tipo == correcto[grupo] for _, d in salidas)
+            titulo = f"{archivo.name}: {bien} de {len(frases)} como corresponde"
+            salidas = [(f, d) for f, d in salidas if d.tipo != correcto[grupo]]
+        else:
+            titulo = f"{archivo.name}: {sum(d.tipo in ('ficha', 'mas') for _, d in salidas)} de {len(frases)} con ficha"
+        filas = [
+            f"| {f.replace('|', '/')} | {_salida(d)} | {' '.join(d.oraciones).replace('|', '/')} |" for f, d in salidas
+        ]
+        partes.append(
+            "\n".join([f"### {titulo}", "", "| Le dijeron | Salió de | Contestó |", "|---|---|---|", *filas, ""])
+        )
+    return "\n".join(partes) or "Todavía no hay frases recolectadas."
+
+
 if __name__ == "__main__":
     raiz = Path(__file__).resolve().parents[3] if len(Path(__file__).resolve().parents) > 3 else Path("/")
     contenido, evaluacion = (Path(f"/{n}") if Path(f"/{n}").exists() else raiz / n for n in ("contenido", "evaluacion"))
+    if "--recolectadas" in sys.argv:
+        print(recolectadas(Libro.leer(contenido), evaluacion))
+        sys.exit()
     res = correr(Libro.leer(contenido), evaluacion)
     print(res.resumen())
     for fallas in res.fallas.values():

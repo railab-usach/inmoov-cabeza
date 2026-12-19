@@ -27,6 +27,15 @@ Para tomar una, asígnate su issue y muévelo a «En curso» en el [tablero del 
 
 M-03 a M-05 están en la [hoja de ruta](../hoja-de-ruta.md), todavía sin guía.
 
+**Para ir a una feria:**
+
+| Misión | Qué se hace | ★ | Estado |
+|---|---|---|---|
+| [M-11](M-11-encender-y-apagar.md) | Encender y apagar el robot, y que vuelva solo tras reiniciar | ★★ | disponible, con cuenta en el servidor |
+| [M-12](M-12-pantalla-en-la-tele.md) | Mostrar el gemelo en una tele | ★ | disponible |
+
+**Dónde se entrega todo:** en el issue de la misión o en un pull request, nunca por mensaje. La única excepción son los audios de M-10, que van en el servidor porque este repo es público.
+
 ## Plantilla
 Copia este bloque en `M-XX-nombre.md`:
 

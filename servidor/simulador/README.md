@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 ## Cómo se usa (para todos)
-1. Pide a quien administra el servidor que el simulador esté encendido (abajo, «Cómo se levanta»).
+1. Pide a quien administra el servidor que el simulador esté encendido ([«Encender y apagar»](#encender-y-apagar)).
 2. Abre el túnel desde tu computador (necesitas acceso SSH a `hp-node-01` por Tailscale) y déjalo abierto:
    ```bash
    ssh -N -L 8092:127.0.0.1:8092 <tu-usuario>@hp-node-01
@@ -47,7 +47,18 @@ flowchart LR
 
 ¿Por qué el túnel? El navegador solo deja usar la cámara y el micrófono en páginas `https://` o en `localhost`. Para entrar sin SSH hay dos caminos, los dos con decisión pendiente (ADR-0013): HTTPS del lab con `tailscale serve`, o marcar la dirección como segura en Chrome (`chrome://flags/#unsafely-treat-insecure-origin-as-secure`), solo en tu navegador.
 
-## Cómo se levanta (quien administra el servidor)
+## Probar sin micrófono
+Conectado a la red del lab (Tailscale), sin túnel ni permisos de cámara:
+
+| Página | Para qué |
+|---|---|
+| `http://hp-node-01:8095` | Escribirle al robot una o muchas frases y ver qué contesta, de qué ficha, y copiar el resultado a un issue |
+| `http://hp-node-01:8095/pantalla.html` | El gemelo a pantalla completa y lo que dice el robot, para una [tele](../../docs/ferias.md) |
+
+## Encender y apagar
+`bash /srv/inmoov-cabeza/servidor/robot.sh` muestra todas las órdenes: `estado`, `encender`, `apagar`, `actualizar`… La guía es la misión [M-11](../../docs/misiones/M-11-encender-y-apagar.md).
+
+## Cómo se levanta la primera vez (quien administra el servidor)
 Todo va en contenedores; necesita el [gemelo](../gemelo/README.md) encendido y Ollama con el modelo `qwen3:1.7b`.
 1. `cd /srv/inmoov-cabeza/servidor/simulador`
 2. `cp .env.ejemplo .env` y completa `GEMELO_IP` (la IP de Tailscale del servidor: `tailscale ip -4`) y `LLM_BASE_URL` (`http://<esa IP>:11434/v1`). Cada variable está explicada dentro del archivo; si falta una obligatoria, `docker compose` se detiene y lo dice.
@@ -81,7 +92,7 @@ Todo va en contenedores; necesita el [gemelo](../gemelo/README.md) encendido y O
 ## Lo técnico
 | Servicio | Qué es | Escucha en |
 |---|---|---|
-| `web` | Caddy 2.11.9: la página y una sola puerta para todo (mismo origen) | `127.0.0.1:8092` (`SIM_BIND`, `SIM_PUERTO`) |
+| `web` | Caddy 2.11.9: la página y una sola puerta para todo (mismo origen) | `127.0.0.1:8092` (`SIM_BIND`, `SIM_PUERTO`); la página del equipo y la pantalla, en la red del lab, `:8095` (`EQUIPO_BIND`, `EQUIPO_PUERTO`) |
 | `borde` | `borde/` con `python -m inmoov_borde.sim`: YuNet, seguimiento, atención, mirada y mezclador | `127.0.0.1:8094` (`/ws/vision`) |
 | `voz` | Pipecat 1.19.0: Silero VAD + Smart Turn v3.2 → Parakeet v3 (sherpa-onnx) → libro de respuestas (`libro.py`) → LLM por `LLM_BASE_URL`, solo con `MODO=completo` → filtro de eco y emojis → audio grabado o Piper | `127.0.0.1:8093` (`/ws/voz`) |
 
