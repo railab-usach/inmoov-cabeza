@@ -19,11 +19,11 @@ Para tomar una, asígnate su issue y muévelo a «En curso» en el [tablero del 
 
 | Misión | Qué se hace | ★ | Estado |
 |---|---|---|---|
-| [M-06](M-06-preguntas-reales.md) | Juntar 80 preguntas que la gente le haría al robot | ★ | disponible, con el visto bueno del encargado |
-| [M-07](M-07-hazlo-caer.md) | Escribir 60 frases tramposas para hacerlo fallar | ★ | disponible |
-| [M-08](M-08-escribir-fichas.md) | Escribir y revisar lo que el robot cuenta de cada proyecto | ★ | disponible |
-| [M-09](M-09-consultar-etica.md) | Preguntar al comité de ética si se puede grabar | ★ | disponible |
-| [M-10](M-10-voces-con-ruido.md) | Grabar voces con ruido de feria | ★★ | bloqueada por M-09 |
+| [M-06](M-06-preguntas-reales.md) | Juntar 80 preguntas que la gente le haría al robot | ★ | disponible, con el visto bueno del encargado ([issue #10](https://github.com/railab-usach/inmoov-cabeza/issues/10)) |
+| [M-07](M-07-hazlo-caer.md) | Escribir 60 frases tramposas para hacerlo fallar | ★ | disponible ([issue #11](https://github.com/railab-usach/inmoov-cabeza/issues/11)) |
+| [M-08](M-08-escribir-fichas.md) | Escribir y revisar lo que el robot cuenta de cada proyecto | ★ | disponible ([issue #12](https://github.com/railab-usach/inmoov-cabeza/issues/12)) |
+| [M-09](M-09-consultar-etica.md) | Preguntar al comité de ética si se puede grabar | ★ | disponible ([issue #13](https://github.com/railab-usach/inmoov-cabeza/issues/13)) |
+| [M-10](M-10-voces-con-ruido.md) | Grabar voces con ruido de feria | ★★ | bloqueada por M-09 ([issue #14](https://github.com/railab-usach/inmoov-cabeza/issues/14)) |
 
 M-03 a M-05 están en la [hoja de ruta](../hoja-de-ruta.md), todavía sin guía.
 
@@ -31,8 +31,8 @@ M-03 a M-05 están en la [hoja de ruta](../hoja-de-ruta.md), todavía sin guía.
 
 | Misión | Qué se hace | ★ | Estado |
 |---|---|---|---|
-| [M-11](M-11-encender-y-apagar.md) | Encender y apagar el robot, y que vuelva solo tras reiniciar | ★★ | disponible, con cuenta en el servidor |
-| [M-12](M-12-pantalla-en-la-tele.md) | Mostrar el gemelo en una tele | ★ | disponible |
+| [M-11](M-11-encender-y-apagar.md) | Encender y apagar el robot, y que vuelva solo tras reiniciar | ★★ | disponible, con cuenta en el servidor ([issue #15](https://github.com/railab-usach/inmoov-cabeza/issues/15)) |
+| [M-12](M-12-pantalla-en-la-tele.md) | Mostrar el gemelo en una tele | ★ | disponible ([issue #16](https://github.com/railab-usach/inmoov-cabeza/issues/16)) |
 
 **Dónde se entrega todo:** en el issue de la misión o en un pull request, nunca por mensaje. La única excepción son los audios de M-10, que van en el servidor porque este repo es público.
 

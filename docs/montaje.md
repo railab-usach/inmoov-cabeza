@@ -6,7 +6,7 @@ nivel: publico
 ---
 # Cómo se monta la inteligencia del robot
 
-**En una frase:** al simulador que ya conversa se le agregan dos piezas, un **libro de respuestas** y una **voz con audios grabados**, y el modelo de lenguaje queda como ayuda opcional. **El código del paso 1 está escrito y probado con una voz falsa; falta encenderlo en el servidor y medirlo.** Qué sabe y qué contesta está en el [plan de IA](plan-de-ia.md); cómo se decide, en el [plan de pruebas](plan-de-pruebas.md).
+**En una frase:** al simulador que ya conversa se le agregan dos piezas, un **libro de respuestas** y una **voz con audios grabados**, y el modelo de lenguaje queda como ayuda opcional. **El paso 1 ya corre en el servidor con fichas de maqueta y cumple la meta de tiempo; faltan las fichas verdaderas y probarlo con personas.** Qué sabe y qué contesta está en el [plan de IA](plan-de-ia.md); cómo se decide, en el [plan de pruebas](plan-de-pruebas.md).
 
 ## El recorrido de una pregunta
 ```mermaid
@@ -43,8 +43,9 @@ Con fichas de maqueta, al 18 dic 2026:
 | Pedidos de control rechazados | 84 de 84 |
 | Preguntas sin ficha en que se calla | 55 de 55 |
 | Preguntas con ficha que encuentra | 27 de 29 |
-| Audios grabados, registro de turnos, volver a la versión anterior | Escrito y probado sin el servidor |
-| 20 turnos dentro de la [meta de tiempo](requisitos.md#rnf-05-responde-rápido) | **Sin medir** |
+| Audios grabados y registro de turnos | Andando en el servidor |
+| Volver a la versión anterior | Con pruebas automáticas; falta hacerlo en el servidor |
+| 20 turnos dentro de la [meta de tiempo](requisitos.md#rnf-05-responde-rápido) | Mediana 1,35 s y 90 % bajo 1,5 s, con voz de computador ([detalle](memoria-y-modelos.md)) |
 
 **Ojo con esos números:** las preguntas las inventamos nosotros y con ellas se ajustaron las reglas. Con 15 preguntas nuevas que sí tenían ficha encontró 8; en las otras dijo «no lo sé». Los números que valen saldrán de las misiones [M-06](misiones/M-06-preguntas-reales.md) y [M-07](misiones/M-07-hazlo-caer.md).
 

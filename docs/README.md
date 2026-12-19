@@ -19,6 +19,7 @@ Este `docs/` es un vault de Obsidian y también se lee en GitHub: los enlaces so
 - [Estado del arte](estado-del-arte/README.md): qué se hace hoy en cada tema y qué cabe en nuestro hardware, antes de diseñar.
 - [Plan de IA](plan-de-ia.md): cómo el robot responde sin inventar, con un libro de respuestas y un modelo chico, todo local.
 - [Cómo se monta](montaje.md): las piezas, el orden para construirlas y cómo queda corriendo sin internet.
+- [Memoria y modelos](memoria-y-modelos.md): cuánto demora y cuánta memoria usa cada modelo, medido en el servidor.
 - [Qué llevamos a una feria](ferias.md): con o sin servidor, con o sin tele, y qué falta para cada forma.
 - [Plan de pruebas de la inteligencia](plan-de-pruebas.md): qué probar, en qué orden y qué decide cada prueba.
 - [Especificaciones](especificaciones/README.md): el diseño a nivel de pseudocódigo, versiones y variables.
