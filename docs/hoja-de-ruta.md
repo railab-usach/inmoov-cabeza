@@ -75,7 +75,7 @@ flowchart LR
 
 ## Feria
 **Cómo va:** la cabeza (Pi, Uno y servos) viaja al recinto y conversa con el servidor del lab por Tailscale, que está siempre encendido. Antes se mide la latencia desde fuera del lab ([RNF-05](requisitos.md#rnf-05-responde-rápido)). Si el Wi-Fi del recinto falla, la cabeza sigue viva ([RNF-03](requisitos.md#rnf-03-si-se-corta-la-red-no-se-congela)) y queda el video de respaldo del kit de demo.
-*18 dic 2026: se pide que en la feria todo corra local ([RNF-15](requisitos.md#rnf-15-conversa-sin-internet)). Falta decidir si el servidor 1 viaja con la cabeza.*
+*18 dic 2026: se pide que en la feria todo corra local ([RNF-15](requisitos.md#rnf-15-conversa-sin-internet)). El servidor 1 puede viajar con la cabeza o quedarse en el lab y usarse por Tailscale: se preparan [los dos modos](plan-de-ia.md#dos-formas-de-ir-a-una-feria).*
 **Termina cuando:** se cumple [RNF-10](requisitos.md#rnf-10-lista-para-feria).
 
 ## De dónde salen las tareas

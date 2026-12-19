@@ -6,7 +6,7 @@ nivel: publico
 ---
 # Plan de la inteligencia del robot
 
-**En una frase:** el modelo de lenguaje es chico y lento, así que el sistema que lo rodea tiene que hacer casi todo el trabajo: reconocer la pregunta, encontrar el dato exacto, entregarle poco texto y revisar lo que va a decir. Todo corre en el servidor del lab, sin internet ni GPU. **Esto es planificación: nada de lo que sigue está construido y los experimentos no han partido.**
+**En una frase:** el modelo de lenguaje es chico y lento, así que el sistema que lo rodea tiene que hacer casi todo el trabajo: reconocer la pregunta, encontrar el dato exacto, entregarle poco texto y revisar lo que va a decir. Todo corre en el servidor del lab, sin GPU y sin servicios de internet. **Esto es planificación: nada de lo que sigue está construido y los experimentos no han partido.**
 
 ## Cómo quedaría
 ```mermaid
@@ -153,7 +153,7 @@ Van en este orden; el número es solo el nombre. Cada uno cambia **una sola capa
 | **E2** | Modelo | Los cinco candidatos, con la ficha correcta a la vista | Más respuestas correctas sin inventar; si empatan, el más rápido |
 | **E5** | Revisión | Con y sin comparación de datos | Menos datos inventados, sin callar de más |
 | **E8** | Espera | Silencio, gesto, gesto + frase | La prefieren visitantes reales |
-| **E12** | Feria sin internet | Encender todo sin red externa, cortar la luz y tres demos seguidas | Conversa sin tocar nada |
+| **E12** | Los dos modos de feria | Servidor junto a la cabeza y sin internet, con un corte de luz; y servidor en el lab, por Tailscale con internet de celular | Conversa en los dos sin tocar la configuración, y se anota cuánto más demora por Tailscale |
 | **E6** | Hilo de la charla | Cortar, cortar + datos, resumir | Responde «¿y quién lo hizo?» tras 10 turnos sin demorar más |
 | **E7** | Personas | Tabla propia, escrita a mano y por el modelo | Una corrección reemplaza el dato viejo siempre |
 | **E9** | Ajuste fino | El mejor modelo con y sin LoRA | Solo si E3 y E5 dejan fallas |
@@ -194,6 +194,22 @@ flowchart LR
 - **No conviene unir los dos para un solo modelo.** La herramienta de `llama.cpp` para eso se declara prueba de concepto, frágil e insegura, y no encontramos mediciones de una mejora en equipos como estos.
 - **Docker Compose en cada uno, sin Swarm ni k3s por ahora.** Con dos computadores, Swarm no da respaldo real: si los dos mandan y cae uno, no se puede administrar nada; si manda uno, todo depende de él. Se revisa con tres o más. Docker Swarm **no está detenido**, como decía el [ADR-0005 del servidor](https://github.com/railab-usach/railab-servidor/blob/main/docs/decisiones/0005-orquestacion-cluster.md): tuvo 132 cambios en 2026, contra 33 en 2025.
 - **La GPU, con un desvío automático:** un proxy (Caddy, que ya usamos) manda el pedido a la GPU si responde y al servidor 1 si no. En la feria va apagado.
+
+### Dos formas de ir a una feria
+El servidor 1 puede viajar o quedarse. Se preparan las dos y se elige en cada feria.
+
+| | El servidor viaja | El servidor se queda en el lab |
+|---|---|---|
+| Conexión | Router propio, por cable | Tailscale, por el internet del recinto |
+| Si falla el internet | No se nota | La cabeza sigue mirando y parpadeando, y avisa que está sin red; no conversa |
+| Hay que llevar | El computador, su pantalla y el router | Solo la cabeza y un buen internet, ojalá con un celular de respaldo |
+| El resto del lab | Se queda sin ese servidor | Sigue igual |
+| Cuándo conviene | Recinto con mala red o sin red | Feria corta, con buena red ya probada |
+
+**Cómo se logra con un solo programa:**
+- Dentro del servidor, los servicios se hablan por direcciones locales, nunca por la de Tailscale. Así arrancan con o sin internet.
+- La cabeza tiene una lista de direcciones: prueba primero la red local y después Tailscale. Cambiar de modo no exige tocar el código.
+- Antes de abrir los mensajes a la red local hay que ponerles usuario y clave ([RNF-14](requisitos.md#rnf-14-la-cabeza-solo-se-controla-a-sí-misma)): en un recinto hay gente desconocida en la red.
 
 ### Lo que hoy impide llevarlo a una feria
 El modelo, los mensajes y el gemelo **escuchan solo en la dirección de Tailscale** (revisado en la configuración del servidor). Sin internet, al encender, podrían no encontrarse entre ellos (**no verificado**: se prueba en E12). Además, los mensajes del robot viven dentro del gemelo y una imagen usa la versión `latest`. Hay que separar los mensajes, usar direcciones locales y fijar versiones ([RNF-15](requisitos.md#rnf-15-conversa-sin-internet)).

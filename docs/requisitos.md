@@ -267,9 +267,9 @@ flowchart LR
 
 ### RNF-15 Conversa sin internet
 - **Qué:** todo lo que el robot necesita para conversar corre en el servidor del lab (servidor 1). No depende de internet, de otro servidor ni de una GPU ajena: si están, solo aceleran.
-- **Se cumple cuando:** con la cabeza y el servidor 1 en una red propia y sin internet, se encienden desde cero y conversan sin que nadie toque la configuración. Se repite después de un corte de luz.
+- **Se cumple cuando:** con el servidor 1 junto a la cabeza, en una red propia y sin internet, se encienden desde cero y conversan sin que nadie toque la configuración. Se repite después de un corte de luz.
 - **Hoy no se cumple:** los servicios escuchan solo en la dirección de Tailscale ([detalle](plan-de-ia.md#lo-que-hoy-impide-llevarlo-a-una-feria)).
-- **Viene de:** pedido de Camilo (18 dic 2026). Complementa [RNF-03](#rnf-03-si-se-corta-la-red-no-se-congela), que supone el servidor en el lab. **Por decidir:** si el servidor 1 viaja a la feria o se queda. **Hito:** Feria.
+- **Viene de:** pedido de Camilo (18 dic 2026). Complementa [RNF-03](#rnf-03-si-se-corta-la-red-no-se-congela), que supone el servidor en el lab. **Alcance:** el servidor 1 puede viajar a la feria o quedarse en el lab, y los dos modos tienen que funcionar ([cómo](plan-de-ia.md#dos-formas-de-ir-a-una-feria)). Este requisito vale para el primero; en el segundo manda RNF-03. **Hito:** Feria.
 
 ## Cómo se cambia un requisito
 Un requisito no se cambia en silencio. Si un criterio es imposible o no tiene sentido, dilo en el issue de la tarea y quien coordina actualiza esta página en un PR, con la medición que lo justifica en la bitácora. Si el cambio altera una decisión, va un ADR nuevo.
